@@ -1,0 +1,40 @@
+name: Publish free public gallery
+on:
+  push:
+    branches: [main]
+    paths: [public-site.zip]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: public-gallery
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and unpack the reviewed static gallery
+        run: |
+          echo 'e29efafae63b3a8dc2868f72700f04fbdaf6987f1c0bbb5e14cf18018c6f6b97  public-site.zip' | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/public-gallery"
+          unzip -q public-site.zip -d "$RUNNER_TEMP/public-gallery"
+          test -f "$RUNNER_TEMP/public-gallery/index.html"
+          test -f "$RUNNER_TEMP/public-gallery/.nojekyll"
+      - name: Publish generated files to gh-pages without artifact or cache storage
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
+            git fetch origin gh-pages
+            git worktree add --detach "$RUNNER_TEMP/gallery-deploy" FETCH_HEAD
+          else
+            git worktree add --detach "$RUNNER_TEMP/gallery-deploy" HEAD
+            git -C "$RUNNER_TEMP/gallery-deploy" switch --orphan gh-pages
+          fi
+          rsync -a --delete --exclude=.git "$RUNNER_TEMP/public-gallery/" "$RUNNER_TEMP/gallery-deploy/"
+          git -C "$RUNNER_TEMP/gallery-deploy" add --all
+          if git -C "$RUNNER_TEMP/gallery-deploy" diff --cached --quiet; then exit 0; fi
+          git -C "$RUNNER_TEMP/gallery-deploy" commit -m 'Publish reviewed static gallery'
+          git -C "$RUNNER_TEMP/gallery-deploy" push origin HEAD:gh-pages
