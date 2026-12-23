@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify and unpack the reviewed static gallery
         run: |
-          echo 'e29efafae63b3a8dc2868f72700f04fbdaf6987f1c0bbb5e14cf18018c6f6b97  public-site.zip' | sha256sum --check
+          echo '99ca4fa4cf8124423e2acc36563a8208321a45f8af76515f45bab596976acfa9  public-site.zip' | sha256sum --check
           mkdir -p "$RUNNER_TEMP/public-gallery"
           unzip -q public-site.zip -d "$RUNNER_TEMP/public-gallery"
           test -f "$RUNNER_TEMP/public-gallery/index.html"
