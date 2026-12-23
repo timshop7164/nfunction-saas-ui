@@ -35,3 +35,9 @@ TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hook
 MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
 
 원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.2 (MIT).
+
+## 원본 묶음
+
+https://timshop7164.github.io/nfunction-saas-ui/r/bundles/dropdown-menu.json
+
+TSX·CSS·JSON·테마·공통 UI를 한 파일에서 받습니다. dependencies에 나열된 외부 런타임 패키지는 프로젝트에 준비되어 있어야 합니다.

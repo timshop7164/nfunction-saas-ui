@@ -1,0 +1,44 @@
+{
+  "format": "nfunction-registry-bundle-v1",
+  "name": "alert-dialog",
+  "sourceVersion": "0.1.0-beta.2",
+  "entry": null,
+  "includedItems": [
+    "ui-utils",
+    "button",
+    "alert-dialog"
+  ],
+  "dependencies": [
+    "class-variance-authority",
+    "clsx",
+    "radix-ui",
+    "react",
+    "tailwind-merge"
+  ],
+  "files": [
+    {
+      "path": "src/lib/utils.ts",
+      "target": "@lib/utils.ts",
+      "type": "registry:lib",
+      "content": "import { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\nexport function cn(...inputs: ClassValue[]) { return twMerge(clsx(inputs)) }\n"
+    },
+    {
+      "path": "src/hooks/use-mobile.ts",
+      "target": "@hooks/use-mobile.ts",
+      "type": "registry:hook",
+      "content": "import * as React from \"react\"\n\nconst MOBILE_BREAKPOINT = 768\n\nexport function useIsMobile() {\n  const [isMobile, setIsMobile] = React.useState<boolean | undefined>(undefined)\n\n  React.useEffect(() => {\n    const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`)\n    const onChange = () => {\n      setIsMobile(window.innerWidth < MOBILE_BREAKPOINT)\n    }\n    mql.addEventListener(\"change\", onChange)\n    setIsMobile(window.innerWidth < MOBILE_BREAKPOINT)\n    return () => mql.removeEventListener(\"change\", onChange)\n  }, [])\n\n  return !!isMobile\n}\n"
+    },
+    {
+      "path": "src/components/ui/button.tsx",
+      "target": "@ui/button.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\nimport { cva, type VariantProps } from \"class-variance-authority\"\nimport { cn } from \"@/lib/utils\"\nimport { Slot } from \"radix-ui\"\n\nconst buttonVariants = cva(\n  \"inline-flex shrink-0 items-center justify-center gap-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4\",\n  {\n    variants: {\n      variant: {\n        default: \"bg-primary text-primary-foreground hover:bg-primary/90\",\n        destructive:\n          \"bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40\",\n        outline:\n          \"border border-input bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50\",\n        secondary:\n          \"border border-border bg-secondary text-secondary-foreground hover:bg-secondary/80\",\n        ghost:\n          \"hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50\",\n        link: \"text-primary underline underline-offset-4 hover:decoration-2\",\n      },\n      size: {\n        default: \"h-9 px-4 py-2 has-[>svg]:px-3\",\n        xs: \"h-6 gap-1 rounded-md px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3\",\n        sm: \"h-8 gap-1.5 rounded-md px-3 has-[>svg]:px-2.5\",\n        lg: \"h-10 rounded-md px-6 has-[>svg]:px-4\",\n        icon: \"size-9\",\n        \"icon-xs\": \"size-6 rounded-md [&_svg:not([class*='size-'])]:size-3\",\n        \"icon-sm\": \"size-8\",\n        \"icon-lg\": \"size-10\",\n      },\n    },\n    defaultVariants: {\n      variant: \"default\",\n      size: \"default\",\n    },\n  }\n)\n\nfunction Button({\n  className,\n  variant = \"default\",\n  size = \"default\",\n  asChild = false,\n  ...props\n}: React.ComponentProps<\"button\"> &\n  VariantProps<typeof buttonVariants> & {\n    asChild?: boolean\n  }) {\n  const Comp = asChild ? Slot.Root : \"button\"\n\n  return (\n    <Comp\n      data-slot=\"button\"\n      data-variant={variant}\n      data-size={size}\n      className={cn(buttonVariants({ variant, size, className }))}\n      {...props}\n    />\n  )\n}\n\nexport { Button, buttonVariants }\n"
+    },
+    {
+      "path": "src/components/ui/alert-dialog.tsx",
+      "target": "@ui/alert-dialog.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\"\nimport * as React from 'react'\nimport { AlertDialog as Primitive } from 'radix-ui'\nimport { cn } from '@/lib/utils'\nimport { buttonVariants } from '@/components/ui/button'\nconst AlertDialog = Primitive.Root\nconst AlertDialogTrigger = Primitive.Trigger\nfunction AlertDialogContent({ className, ...props }: React.ComponentProps<typeof Primitive.Content>) {\n  return <Primitive.Portal><Primitive.Overlay data-slot=\"alert-dialog-overlay\" className=\"fixed inset-0 z-50 bg-black/50\"/><Primitive.Content data-slot=\"alert-dialog-content\" className={cn('fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain gap-5 rounded-xl border border-border bg-background p-6 shadow-lg sm:max-w-lg',className)} {...props}/></Primitive.Portal>\n}\nfunction AlertDialogHeader({className,...props}:React.ComponentProps<'div'>){return <div className={cn('flex flex-col gap-2',className)} {...props}/>}\nfunction AlertDialogFooter({className,...props}:React.ComponentProps<'div'>){return <div className={cn('flex flex-col-reverse gap-2 sm:flex-row sm:justify-end',className)} {...props}/>}\nfunction AlertDialogTitle({className,...props}:React.ComponentProps<typeof Primitive.Title>){return <Primitive.Title className={cn('text-lg font-semibold',className)} {...props}/>}\nfunction AlertDialogDescription({className,...props}:React.ComponentProps<typeof Primitive.Description>){return <Primitive.Description className={cn('text-sm text-muted-foreground',className)} {...props}/>}\nfunction AlertDialogAction({className,...props}:React.ComponentProps<typeof Primitive.Action>){return <Primitive.Action className={cn(buttonVariants(),className)} {...props}/>}\nfunction AlertDialogCancel({className,...props}:React.ComponentProps<typeof Primitive.Cancel>){return <Primitive.Cancel className={cn(buttonVariants({variant:'outline'}),className)} {...props}/>}\nexport {AlertDialog,AlertDialogTrigger,AlertDialogContent,AlertDialogHeader,AlertDialogFooter,AlertDialogTitle,AlertDialogDescription,AlertDialogAction,AlertDialogCancel}\n"
+    }
+  ]
+}
