@@ -1,0 +1,39 @@
+name: Publish public npm Registry
+on:
+  push:
+    branches: [main]
+    paths: [publish-registry.mjs, .github/workflows/registry.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: public-gallery
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the pinned public npm source without lifecycle scripts
+        run: |
+          npm pack nfunction-saas-ui-mcp@0.1.0-beta.1 --ignore-scripts --pack-destination "$RUNNER_TEMP" --silent
+          node --input-type=module -e 'import fs from "node:fs"; import crypto from "node:crypto"; const actual=crypto.createHash("sha512").update(fs.readFileSync(process.argv[1])).digest("base64"); if(actual!=="+LLDWnPXoCxiDjNyaSCbWEy/AsJUAPg/q6cQfodTZqsxcCICd/QydWy+ejLcxRq1TZOOjyJGsPUQ7q+V7ossww==") throw Error("Unexpected npm archive integrity")' "$RUNNER_TEMP/nfunction-saas-ui-mcp-0.1.0-beta.1.tgz"
+          tar -xzf "$RUNNER_TEMP/nfunction-saas-ui-mcp-0.1.0-beta.1.tgz" -C "$RUNNER_TEMP"
+          node publish-registry.mjs "$RUNNER_TEMP/package" "$RUNNER_TEMP/public-registry"
+      - name: Publish static Registry without artifacts or caches
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
+            git fetch origin gh-pages
+            git worktree add --detach "$RUNNER_TEMP/registry-deploy" FETCH_HEAD
+          else
+            git worktree add --detach "$RUNNER_TEMP/registry-deploy" HEAD
+            git -C "$RUNNER_TEMP/registry-deploy" switch --orphan gh-pages
+          fi
+          rsync -a --delete --exclude=.git "$RUNNER_TEMP/public-registry/" "$RUNNER_TEMP/registry-deploy/"
+          git -C "$RUNNER_TEMP/registry-deploy" add --all
+          if git -C "$RUNNER_TEMP/registry-deploy" diff --cached --quiet; then exit 0; fi
+          git -C "$RUNNER_TEMP/registry-deploy" commit -m 'Publish public npm UI Registry'
+          git -C "$RUNNER_TEMP/registry-deploy" push origin HEAD:gh-pages
