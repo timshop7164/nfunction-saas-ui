@@ -13,6 +13,50 @@ const catalog = await loadCatalog()
 const entries = [...catalog.entries.values()].filter(e => ['registry:block','registry:ui','registry:style','library:ui','library:example'].includes(e.type))
 const names = new Set(entries.map(e => e.name))
 const origin = 'https://timshop7164.github.io/nfunction-saas-ui'
+const mcpGuideText = `# NFunction 로컬 MCP 설치·연결 안내
+
+우리 MCP는 사용자의 PC에서 실행되며 원본 코드·CSS·사용법을 AI 도구에 제공합니다.
+프로젝트 전체 소스나 별도 웹 서버를 설치할 필요가 없습니다.
+MCP 자체는 무료입니다. 연결하는 AI 도구의 요금·사용 한도는 별개입니다.
+
+1. Node.js 22.13 이상과 npm, 로컬 stdio MCP를 지원하는 AI 도구를 준비하세요.
+2. 사용하는 도구의 설정에 아래 항목을 추가하세요. 기존 MCP 설정은 유지하세요.
+   같은 이름이 이미 있으면 재등록 전에 기존 설정부터 확인하세요.
+3. AI 도구를 다시 연결하거나 앱을 다시 열고 nfunction_ui 연결 상태를 확인하세요.
+4. 적용할 프로젝트 폴더를 AI 도구에서 열고 아래 사용 요청을 붙여 넣으세요.
+
+## Codex · Windows
+터미널의 어느 폴더에서 실행해도 됩니다. Codex가 설치되어 있어야 합니다.
+codex mcp add nfunction_ui --env LAB_REGISTRY_URL=${origin} -- npx.cmd -y ${pkg.name}@${pkg.version}
+
+## Codex · macOS / Linux
+codex mcp add nfunction_ui --env LAB_REGISTRY_URL=${origin} -- npx -y ${pkg.name}@${pkg.version}
+
+## Cursor · Claude Desktop · Windows
+사용 중인 AI 도구의 MCP 서버 설정에 병합하세요. macOS/Linux에서는 npx.cmd를 npx로 바꾸세요.
+${JSON.stringify({mcpServers:{nfunction_ui:{command:'npx.cmd',args:['-y',pkg.name+'@'+pkg.version],env:{LAB_REGISTRY_URL:origin}}}},null,2)}
+
+## VS Code · Windows
+대상 프로젝트의 .vscode/mcp.json에 병합하세요. macOS/Linux에서는 npx.cmd를 npx로 바꾸세요.
+${JSON.stringify({servers:{nfunction_ui:{type:'stdio',command:'npx.cmd',args:['-y',pkg.name+'@'+pkg.version],env:{LAB_REGISTRY_URL:origin}}}},null,2)}
+
+## AI에게 요청하기
+연결된 NFunction MCP에서 sidebar-layout의 실제 원본·CSS·사용법을 조회하고 내 프로젝트에 적용해줘. 기존 디자인과 기능은 유지하고 필요한 부분만 수정해줘.
+
+아코디언 단일 펼침 예제는 sidebar-layout 대신 example-accordion-0을 사용하세요.
+전체 목록은 MCP의 list_items로 찾을 수 있습니다. MCP는 읽기 전용이므로 실제 파일 수정은 AI 도구의 프로젝트 접근 기능이 수행합니다.
+
+## ChatGPT에서 열기와의 관계
+사이트의 ChatGPT에서 열기는 공개 Registry 설치 요청을 전달합니다.
+이 버튼이 로컬 MCP를 브라우저 ChatGPT에 자동 설치·연결하지는 않습니다.
+로컬 MCP는 Codex·Cursor·Claude Desktop·VS Code 등 지원 도구에 별도로 등록하세요.
+MCP가 없는 환경에서도 공개 Registry 설치 명령과 사용 예제를 사용할 수 있습니다.
+
+## 연결이 안 되면
+Node.js와 npm이 실행되는지, AI 도구가 해당 설정을 불러왔는지 확인하세요.
+Windows에서 npx 실행 파일을 찾지 못하면 위 npx.cmd 설정을 사용하세요.
+MCP 등록은 서버 연결만 설정합니다. 컴포넌트를 프로젝트에 적용하려면 프로젝트 폴더 접근도 필요합니다.
+`
 const url = name => origin + '/r/' + name + '.json'
 const dependency = value => {
   const name = value.startsWith('http://127.0.0.1:4173/r/') ? value.split('/').at(-1).replace(/\.json$/, '') : value
@@ -42,7 +86,10 @@ for (const e of entries) {
 }
 await writeFile(resolve(output,'r/registry.json'),JSON.stringify({$schema:'https://ui.shadcn.com/schema/registry.json',name:'nfunction-saas-ui',homepage:origin,items},null,2)+'\n')
 await writeFile(resolve(output,'.nojekyll'),'')
+await writeFile(resolve(output,'guide/local-mcp.html'),'<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>로컬 MCP 설치·연결 안내 — NFunction</title><style>body{font:16px/1.7 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 monospace}</style><p><a href="../">공개 UI Registry</a></p><pre>'+escape(mcpGuideText)+'</pre></html>')
 await writeFile(resolve(output,'index.html'),'<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFunction 공개 UI Registry</title><style>body{font:16px/1.7 system-ui;max-width:960px;margin:auto;padding:32px}li{margin:12px 0}code{overflow-wrap:anywhere}</style><h1>NFunction 공개 UI Registry</h1><p>MCP 없이 설치하는 UI 원본·스타일·사용 예제입니다. React·TypeScript·Tailwind v4·shadcn/Radix 프로젝트에서 사용하세요.</p><p>설치: <code>npx shadcn@4.22.1 add '+origin+'/r/sidebar-layout.json</code></p><p>공개 npm 원본: nfunction-saas-ui-mcp@'+pkg.version+' · MIT</p><ul>'+entries.map(e=>'<li>'+escape(e.title)+' — <a href="r/'+e.name+'.json">Registry</a> · <a href="guide/registry/'+e.name+'.html">사용법</a></li>').join('')+'</ul></html>')
+const indexPath=resolve(output,'index.html')
+await writeFile(indexPath,(await readFile(indexPath,'utf8')).replace('<ul>','<p><a href="guide/local-mcp.html">로컬 MCP 설치·연결 안내 — Codex · Cursor · Claude Desktop · VS Code</a></p><ul>'))
 for (const file of ['LICENSE','THIRD-PARTY-NOTICES.md','SHADCN-LICENSE.md']) await copyFile(resolve(packageRoot,file),resolve(output,file))
 if (items.length !== 173) throw Error('Unexpected registry item count')
 console.log(JSON.stringify({items:items.length,blocks:20,examples:108,source:pkg.name+'@'+pkg.version}))
