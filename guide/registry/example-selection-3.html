@@ -1,6 +1,6 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFunction usage</title><pre style="white-space:pre-wrap;overflow-wrap:anywhere"># NFunction — 선택 입력 · 결과 없음
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>선택 입력 · 결과 없음 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 선택 입력 · 결과 없음
 
-항목 ID: example-selection-3
+ID: example-selection-3
 
 Select &amp; Combobox 필요한 항목을 찾고, 고르고, 모으는 방법. select combobox 선택 검색 다중 멀티 담당자 프로젝트
 
@@ -12,29 +12,29 @@ React·TypeScript·Tailwind v4 프로젝트에서 NFunction 전용 도구로 설
 npx nfunction-saas-ui-mcp@0.1.0-beta.2 add example-selection-3
 ```
 
-원본 Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-selection-3.json
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-selection-3.json
 
-전용 TSX·CSS 및 필요한 지원 파일을 함께 설치합니다. 경로의 @components·@ui·@lib·@hooks는 대상 nfunction-ui.json의 경로·별칭을 따릅니다. src/theme.css도 설치됩니다. 사용 중인 전역 CSS에서 이 파일을 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 변경점을 확인해 병합하세요.
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 nfunction-ui.json의 경로·별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
 
 ## 사용 예제
 
-아래 예제는 공개 기본 설정입니다. 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 실제 데이터·라우터·API는 호스트에서 연결합니다.
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
 
 ### NoSearchResultsExample.tsx
 
 설치 위치: @components/nfunction/example-selection-3/NoSearchResultsExample.tsx
 
 ```
-"use client"
+&quot;use client&quot;
 
 /** 선택 입력 · 결과 없음
  * NoSearchResultsExample.tsx는 선택한 예제 하나의 진입 파일입니다.
  * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
  */
 
-import { useState } from "react"
-import { SelectionView } from "./selection-shared"
-import sampleData from "./selection-demo.samples.json"
+import { useState } from &quot;react&quot;
+import { SelectionView } from &quot;./selection-shared&quot;
+import sampleData from &quot;./selection-demo.samples.json&quot;
 
 export default function NoSearchResultsExample({onNotice}:{onNotice?:(message:string)=&gt;void} = {}) {
   const [value,setValue] = useState&lt;string[]&gt;([])
@@ -48,7 +48,7 @@ export default function NoSearchResultsExample({onNotice}:{onNotice?:(message:st
     /&gt;
   )
 }
-export * from "./selection-shared"
+export * from &quot;./selection-shared&quot;
 
 ```
 
@@ -57,25 +57,25 @@ export * from "./selection-shared"
 설치 위치: @components/nfunction/example-selection-3/selection-shared.tsx
 
 ```
-"use client"
+&quot;use client&quot;
 
 /** 공통 구현 파일입니다. 선택한 화면의 첫 TSX와 같은 폴더에 두세요.
  * 화면에 표시되는 공통 틀·CSS·JSON도 함께 저장합니다.
  * 아래의 공개 View와 타입은 서비스 연결에 재사용할 수 있습니다.
  */
-import { useCallback, useId, useState } from "react"
-import { ListFilter, X } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { useCallback, useId, useState } from &quot;react&quot;
+import { ListFilter, X } from &quot;lucide-react&quot;
+import { Button } from &quot;@/components/ui/button&quot;
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { SearchSelect, type SearchOption } from "@/components/ui/search-select"
-import { Field, FieldLabel, FieldDescription } from "@/components/ui/field"
-import { InputExampleFrame, InputExampleNote } from "./InputExampleFrame"
+} from &quot;@/components/ui/select&quot;
+import { SearchSelect, type SearchOption } from &quot;@/components/ui/search-select&quot;
+import { Field, FieldLabel, FieldDescription } from &quot;@/components/ui/field&quot;
+import { InputExampleFrame, InputExampleNote } from &quot;./InputExampleFrame&quot;
 
 export type SelectionProject = {
   id: string
@@ -135,44 +135,44 @@ export function SelectionView({
     &lt;InputExampleFrame
       title={
         [
-          "하나를 고르는 간단한 시작.",
-          "이름을 찾아, 빠르게 선택.",
-          "함께 볼 프로젝트를 모으세요.",
-          "검색 결과가 없어도 자연스럽게.",
-        ][variant] ?? "프로젝트를 선택하세요."
+          &quot;하나를 고르는 간단한 시작.&quot;,
+          &quot;이름을 찾아, 빠르게 선택.&quot;,
+          &quot;함께 볼 프로젝트를 모으세요.&quot;,
+          &quot;검색 결과가 없어도 자연스럽게.&quot;,
+        ][variant] ?? &quot;프로젝트를 선택하세요.&quot;
       }
       description={
         [
-          "기본 선택창의 열기, 키보드 탐색, 선택 해제를 확인하세요.",
-          "프로젝트 이름이나 팀 이름으로 검색할 수 있습니다.",
-          "여러 항목을 선택하고 개별 태그를 지워 보세요.",
-          "검색어를 지우거나 바꿔서 목록을 다시 확인하세요.",
-        ][variant] ?? ""
+          &quot;기본 선택창의 열기, 키보드 탐색, 선택 해제를 확인하세요.&quot;,
+          &quot;프로젝트 이름이나 팀 이름으로 검색할 수 있습니다.&quot;,
+          &quot;여러 항목을 선택하고 개별 태그를 지워 보세요.&quot;,
+          &quot;검색어를 지우거나 바꿔서 목록을 다시 확인하세요.&quot;,
+        ][variant] ?? &quot;&quot;
       }
-      icon={&lt;ListFilter aria-hidden="true" /&gt;}
+      icon={&lt;ListFilter aria-hidden=&quot;true&quot; /&gt;}
     &gt;
-      &lt;Field className="input-example-field"&gt;
+      &lt;Field className=&quot;input-example-field&quot;&gt;
         &lt;FieldLabel htmlFor={id}&gt;
           프로젝트
           {multiple &amp;&amp; (
-            &lt;span className="input-example-hint"&gt;여러 개 선택 가능&lt;/span&gt;
+            &lt;span className=&quot;input-example-hint&quot;&gt;여러 개 선택 가능&lt;/span&gt;
           )}
         &lt;/FieldLabel&gt;
         {variant === 0 ? (
           &lt;Select
-            value={selected[0] ?? ""}
+            value={selected[0] ?? &quot;&quot;}
             onValueChange={(key) =&gt; change([key])}
             disabled={disabled}
           &gt;
             &lt;SelectTrigger
               id={id}
-              aria-describedby={id + "-hint"}
+              aria-describedby={id + &quot;-hint&quot;}
             &gt;
-              &lt;SelectValue placeholder="프로젝트를 선택하세요" /&gt;
+              &lt;SelectValue placeholder=&quot;프로젝트를 선택하세요&quot; /&gt;
             &lt;/SelectTrigger&gt;
             &lt;SelectContent&gt;
               {projects
-                .filter((project) =&gt; project.id !== "")
+                .filter((project) =&gt; project.id !== &quot;&quot;)
                 .map((project) =&gt; (
                   &lt;SelectItem
                     key={project.id}
@@ -187,66 +187,66 @@ export function SelectionView({
         ) : multiple ? (
           &lt;SearchSelect
             id={id}
-            label="프로젝트"
+            label=&quot;프로젝트&quot;
             multiple
             value={selected}
             onValueChange={change}
             options={asOptions(projects)}
             loadOptions={loader}
             disabled={disabled}
-            aria-describedby={id + "-hint"}
-            placeholder="프로젝트를 검색하세요"
+            aria-describedby={id + &quot;-hint&quot;}
+            placeholder=&quot;프로젝트를 검색하세요&quot;
           /&gt;
         ) : (
           &lt;SearchSelect
             id={id}
-            label="프로젝트"
+            label=&quot;프로젝트&quot;
             value={selected[0] ?? null}
             onValueChange={(key) =&gt; change(key === null ? [] : [key])}
             options={asOptions(projects)}
             loadOptions={loader}
-            initialQuery={variant === 3 ? "없는 프로젝트" : ""}
+            initialQuery={variant === 3 ? &quot;없는 프로젝트&quot; : &quot;&quot;}
             disabled={disabled}
-            aria-describedby={id + "-hint"}
-            placeholder="프로젝트를 검색하세요"
+            aria-describedby={id + &quot;-hint&quot;}
+            placeholder=&quot;프로젝트를 검색하세요&quot;
           /&gt;
         )}
-        &lt;FieldDescription id={id + "-hint"}&gt;
+        &lt;FieldDescription id={id + &quot;-hint&quot;}&gt;
           {projects.length
-            ? "프로젝트 이름·팀 이름으로 선택 목록을 확인하세요."
-            : "선택 가능한 프로젝트가 없습니다."}
+            ? &quot;프로젝트 이름·팀 이름으로 선택 목록을 확인하세요.&quot;
+            : &quot;선택 가능한 프로젝트가 없습니다.&quot;}
         &lt;/FieldDescription&gt;
       &lt;/Field&gt;
       {multiple &amp;&amp; selected.length &gt; 0 &amp;&amp; (
-        &lt;div className="input-example-tags"&gt;
+        &lt;div className=&quot;input-example-tags&quot;&gt;
           {selected.map((key, index) =&gt; (
             &lt;span key={key}&gt;
               {names[index]}
               &lt;Button
-                type="button"
-                variant="ghost"
-                size="icon"
+                type=&quot;button&quot;
+                variant=&quot;ghost&quot;
+                size=&quot;icon&quot;
                 disabled={disabled}
                 aria-label={`${names[index]} 선택 해제`}
                 onClick={() =&gt; change(selected.filter((item) =&gt; item !== key))}
               &gt;
-                &lt;X aria-hidden="true" /&gt;
+                &lt;X aria-hidden=&quot;true&quot; /&gt;
               &lt;/Button&gt;
             &lt;/span&gt;
           ))}
         &lt;/div&gt;
       )}
       &lt;div
-        className="input-example-result"
-        role="status"
+        className=&quot;input-example-result&quot;
+        role=&quot;status&quot;
       &gt;
         &lt;span&gt;선택한 프로젝트&lt;/span&gt;
-        &lt;strong&gt;{names.join(", ") || "아직 선택하지 않았어요."}&lt;/strong&gt;
+        &lt;strong&gt;{names.join(&quot;, &quot;) || &quot;아직 선택하지 않았어요.&quot;}&lt;/strong&gt;
       &lt;/div&gt;
       {variant === 0 &amp;&amp; (
         &lt;Button
-          type="button"
-          variant="outline"
+          type=&quot;button&quot;
+          variant=&quot;outline&quot;
           disabled={disabled || !selected.length}
           onClick={() =&gt; change([])}
         &gt;
@@ -261,7 +261,7 @@ export function SelectionView({
   )
 }
 
-function useProjectLoader(loadProjects: SelectionViewProps["loadProjects"]) {
+function useProjectLoader(loadProjects: SelectionViewProps[&quot;loadProjects&quot;]) {
   const loader = useCallback(
     async (query: string, signal: AbortSignal) =&gt;
       asOptions(await loadProjects!(query, signal)),
@@ -278,14 +278,14 @@ function useProjectLoader(loadProjects: SelectionViewProps["loadProjects"]) {
 설치 위치: @components/nfunction/example-selection-3/InputExampleFrame.tsx
 
 ```
-"use client"
+&quot;use client&quot;
 
 /** 공통 화면 틀 TSX와 전용 CSS를 함께 제공합니다.
  * 선택별 진입 TSX / 공통 구현, 이 파일, input-example.css, 샘플 JSON을 같은 폴더에 두세요.
  * 이 화면 틀이 CSS를 import합니다. 사이트 전체 CSS나 내부 데모는 필요하지 않습니다.
  */
-import type { ReactNode } from "react"
-import "./input-example.css"
+import type { ReactNode } from &quot;react&quot;
+import &quot;./input-example.css&quot;
 
 export function InputExampleFrame({
   title,
@@ -299,18 +299,18 @@ export function InputExampleFrame({
   children: ReactNode
 }) {
   return (
-    &lt;section className="sul-input-example"&gt;
-      &lt;header className="input-example-heading"&gt;
-        &lt;div className="input-example-icon"&gt;{icon}&lt;/div&gt;
+    &lt;section className=&quot;sul-input-example&quot;&gt;
+      &lt;header className=&quot;input-example-heading&quot;&gt;
+        &lt;div className=&quot;input-example-icon&quot;&gt;{icon}&lt;/div&gt;
         &lt;h3&gt;{title}&lt;/h3&gt;
         &lt;p&gt;{description}&lt;/p&gt;
       &lt;/header&gt;
-      &lt;div className="input-example-content"&gt;{children}&lt;/div&gt;
+      &lt;div className=&quot;input-example-content&quot;&gt;{children}&lt;/div&gt;
     &lt;/section&gt;
   )
 }
 export function InputExampleNote({ children }: { children: ReactNode }) {
-  return &lt;p className="input-example-note"&gt;{children}&lt;/p&gt;
+  return &lt;p className=&quot;input-example-note&quot;&gt;{children}&lt;/p&gt;
 }
 
 ```
@@ -386,8 +386,8 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
   padding: 0 var(--space-26) var(--space-12);
 }
 
-.sul-input-example [data-slot="button"],
-.sul-input-example [data-slot="select-trigger"] {
+.sul-input-example [data-slot=&quot;button&quot;],
+.sul-input-example [data-slot=&quot;select-trigger&quot;] {
   height: auto;
   min-height: calc(var(--theme-control-height) * 44 / 36);
   font-size: var(--font-14);
@@ -395,7 +395,7 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
   overflow-wrap: anywhere;
 }
 
-.sul-input-example [data-slot="select-trigger"] {
+.sul-input-example [data-slot=&quot;select-trigger&quot;] {
   width: 100%;
 }
 
@@ -507,7 +507,7 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
   font-size: var(--font-14);
 }
 
-.sul-input-example .input-example-calendar [data-slot="button"] {
+.sul-input-example .input-example-calendar [data-slot=&quot;button&quot;] {
   min-height: var(--cell-size);
   height: var(--cell-size);
 }
@@ -560,30 +560,30 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
   min-width: 0;
 }
 
-.sul-input-example .auth-form [data-slot="field"] {
+.sul-input-example .auth-form [data-slot=&quot;field&quot;] {
   min-width: 0;
   gap: var(--space-8);
 }
 
-.sul-input-example .auth-form [data-slot="input"],
-.sul-input-example .auth-form [data-slot="input-group-control"] {
+.sul-input-example .auth-form [data-slot=&quot;input&quot;],
+.sul-input-example .auth-form [data-slot=&quot;input-group-control&quot;] {
   min-height: calc(var(--theme-control-height) * 44 / 36);
   font-size: var(--font-16);
 }
 
-.sul-input-example .auth-form [data-slot="input-group"] {
+.sul-input-example .auth-form [data-slot=&quot;input-group&quot;] {
   flex-wrap: nowrap;
   min-height: calc(var(--theme-control-height) * 46 / 36);
 }
 
-.sul-input-example .auth-form [data-slot="input-group-button"] {
+.sul-input-example .auth-form [data-slot=&quot;input-group-button&quot;] {
   width: calc(var(--theme-control-height) * 44 / 36);
   height: calc(var(--theme-control-height) * 44 / 36);
   flex-shrink: 0;
 }
 
-.sul-input-example .auth-form [data-slot="field-error"],
-.sul-input-example .auth-form [data-slot="field-description"] {
+.sul-input-example .auth-form [data-slot=&quot;field-error&quot;],
+.sul-input-example .auth-form [data-slot=&quot;field-description&quot;] {
   font-size: var(--font-12);
   line-height: 1.8;
 }
@@ -598,12 +598,12 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
   gap: var(--space-10);
 }
 
-.sul-input-example .auth-consent [data-slot="checkbox"] {
+.sul-input-example .auth-consent [data-slot=&quot;checkbox&quot;] {
   flex-shrink: 0;
   margin-top: var(--space-5);
 }
 
-.sul-input-example .auth-consent [data-slot="field-label"] {
+.sul-input-example .auth-consent [data-slot=&quot;field-label&quot;] {
   min-height: calc(var(--theme-control-height) * 44 / 36);
   align-items: flex-start;
   padding-block: var(--space-2);
@@ -700,20 +700,20 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
   gap: var(--space-20);
 }
 
-.sul-input-example .business-form [data-slot="input"],
-.sul-input-example .business-form [data-slot="input-group"] {
+.sul-input-example .business-form [data-slot=&quot;input&quot;],
+.sul-input-example .business-form [data-slot=&quot;input-group&quot;] {
   min-height: calc(var(--theme-control-height) * 44 / 36);
   font-size: var(--font-14);
 }
 
 .sul-input-example
   .business-form
-  [data-slot="input-group"]
-  [data-slot="input"] {
+  [data-slot=&quot;input-group&quot;]
+  [data-slot=&quot;input&quot;] {
   min-height: calc(var(--theme-control-height) * 42 / 36);
 }
 
-.sul-input-example .business-form [data-slot="input-group-button"] {
+.sul-input-example .business-form [data-slot=&quot;input-group-button&quot;] {
   min-width: var(--space-44);
   min-height: calc(var(--theme-control-height) * 44 / 36);
 }
@@ -748,31 +748,31 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
 
 ```
 {
-  "projects": [
+  &quot;projects&quot;: [
     {
-      "id": "website",
-      "name": "웹사이트 리뉴얼",
-      "detail": "디자인 팀"
+      &quot;id&quot;: &quot;website&quot;,
+      &quot;name&quot;: &quot;웹사이트 리뉴얼&quot;,
+      &quot;detail&quot;: &quot;디자인 팀&quot;
     },
     {
-      "id": "dashboard",
-      "name": "고객 대시보드",
-      "detail": "제품 팀"
+      &quot;id&quot;: &quot;dashboard&quot;,
+      &quot;name&quot;: &quot;고객 대시보드&quot;,
+      &quot;detail&quot;: &quot;제품 팀&quot;
     },
     {
-      "id": "mobile",
-      "name": "모바일 앱",
-      "detail": "개발 팀"
+      &quot;id&quot;: &quot;mobile&quot;,
+      &quot;name&quot;: &quot;모바일 앱&quot;,
+      &quot;detail&quot;: &quot;개발 팀&quot;
     },
     {
-      "id": "brand",
-      "name": "브랜드 가이드",
-      "detail": "디자인 팀"
+      &quot;id&quot;: &quot;brand&quot;,
+      &quot;name&quot;: &quot;브랜드 가이드&quot;,
+      &quot;detail&quot;: &quot;디자인 팀&quot;
     },
     {
-      "id": "research",
-      "name": "사용자 리서치",
-      "detail": "제품 팀"
+      &quot;id&quot;: &quot;research&quot;,
+      &quot;name&quot;: &quot;사용자 리서치&quot;,
+      &quot;detail&quot;: &quot;제품 팀&quot;
     }
   ]
 }
@@ -785,33 +785,33 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
 
 ```
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "selection-demo preview samples",
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "projects"
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;title&quot;: &quot;selection-demo preview samples&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;projects&quot;
   ],
-  "properties": {
-    "projects": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id",
-          "name",
-          "detail"
+  &quot;properties&quot;: {
+    &quot;projects&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;additionalProperties&quot;: false,
+        &quot;required&quot;: [
+          &quot;id&quot;,
+          &quot;name&quot;,
+          &quot;detail&quot;
         ],
-        "properties": {
-          "id": {
-            "type": "string"
+        &quot;properties&quot;: {
+          &quot;id&quot;: {
+            &quot;type&quot;: &quot;string&quot;
           },
-          "name": {
-            "type": "string"
+          &quot;name&quot;: {
+            &quot;type&quot;: &quot;string&quot;
           },
-          "detail": {
-            "type": "string"
+          &quot;detail&quot;: {
+            &quot;type&quot;: &quot;string&quot;
           }
         }
       }
@@ -847,7 +847,7 @@ export type SelectionViewProps = {
 }
 ```
 
-## 원본 파일
+## 설치 파일
 
 - @components/nfunction/example-selection-3/NoSearchResultsExample.tsx
 - @components/nfunction/example-selection-3/selection-shared.tsx
@@ -856,5 +856,7 @@ export type SelectionViewProps = {
 - @components/nfunction/example-selection-3/selection-demo.samples.json
 - @components/nfunction/example-selection-3/selection-demo.schema.json
 
-MCP는 선택 사항입니다. MCP가 없어도 위 설치 명령과 예제로 사용할 수 있습니다. 네트워크나 프로젝트 파일 접근이 없으면 적용했다고 주장하지 말고 필요한 작업을 안내하세요.
-</pre>
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.2 (MIT).
+</pre></article></html>

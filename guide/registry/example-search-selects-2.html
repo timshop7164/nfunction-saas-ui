@@ -1,6 +1,6 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFunction usage</title><pre style="white-space:pre-wrap;overflow-wrap:anywhere"># NFunction — 검색·다중 선택 · 비동기 검색·재시도
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>검색·다중 선택 · 비동기 검색·재시도 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 검색·다중 선택 · 비동기 검색·재시도
 
-항목 ID: example-search-selects-2
+ID: example-search-selects-2
 
 Search Select 검색·단일/다중 선택과 호스트의 비동기 검색을 연결합니다. search-selects 검색·다중 선택
 
@@ -12,31 +12,31 @@ React·TypeScript·Tailwind v4 프로젝트에서 NFunction 전용 도구로 설
 npx nfunction-saas-ui-mcp@0.1.0-beta.2 add example-search-selects-2
 ```
 
-원본 Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-search-selects-2.json
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-search-selects-2.json
 
-전용 TSX·CSS 및 필요한 지원 파일을 함께 설치합니다. 경로의 @components·@ui·@lib·@hooks는 대상 nfunction-ui.json의 경로·별칭을 따릅니다. src/theme.css도 설치됩니다. 사용 중인 전역 CSS에서 이 파일을 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 변경점을 확인해 병합하세요.
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 nfunction-ui.json의 경로·별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
 
 ## 사용 예제
 
-아래 예제는 공개 기본 설정입니다. 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 실제 데이터·라우터·API는 호스트에서 연결합니다.
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
 
 ### AsyncSearchSelectExample.tsx
 
 설치 위치: @components/nfunction/example-search-selects-2/AsyncSearchSelectExample.tsx
 
 ```
-"use client"
+&quot;use client&quot;
 
 /** 검색·다중 선택 · 비동기 검색·재시도
  * AsyncSearchSelectExample.tsx는 선택한 예제 하나의 진입 파일입니다.
  * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
  */
 
-import { useCallback, useId, useState } from "react"
-import { SearchSelect, type SearchOption } from "@/components/ui/search-select"
-import { Field, FieldLabel, FieldDescription } from "@/components/ui/field"
-import { Button } from "@/components/ui/button"
-import sampleData from "./search-select-example.samples.json"
+import { useCallback, useId, useState } from &quot;react&quot;
+import { SearchSelect, type SearchOption } from &quot;@/components/ui/search-select&quot;
+import { Field, FieldLabel, FieldDescription } from &quot;@/components/ui/field&quot;
+import { Button } from &quot;@/components/ui/button&quot;
+import sampleData from &quot;./search-select-example.samples.json&quot;
 export default function AsyncSearchSelectExample() {
   const id = useId(),
     [value, setValue] = useState&lt;string | null&gt;(null)
@@ -46,20 +46,20 @@ export default function AsyncSearchSelectExample() {
       // Replace this memory demo with the host's authenticated API; forward signal to fetch.
       await new Promise&lt;void&gt;((resolve, reject) =&gt; {
         if (signal.aborted) {
-          reject(new DOMException("Aborted", "AbortError"))
+          reject(new DOMException(&quot;Aborted&quot;, &quot;AbortError&quot;))
           return
         }
         const timer = window.setTimeout(() =&gt; {
-          signal.removeEventListener("abort", abort)
+          signal.removeEventListener(&quot;abort&quot;, abort)
           resolve()
         }, 250)
         function abort() {
           window.clearTimeout(timer)
-          reject(new DOMException("Aborted", "AbortError"))
+          reject(new DOMException(&quot;Aborted&quot;, &quot;AbortError&quot;))
         }
-        signal.addEventListener("abort", abort, { once: true })
+        signal.addEventListener(&quot;abort&quot;, abort, { once: true })
       })
-      if (fail) throw Error("Sample search failure")
+      if (fail) throw Error(&quot;Sample search failure&quot;)
       return sampleData.options.filter((option) =&gt;
         option.label.includes(query.trim()),
       )
@@ -67,40 +67,40 @@ export default function AsyncSearchSelectExample() {
     [fail],
   )
   return (
-    &lt;div className="mx-auto grid w-full max-w-lg min-w-0 gap-4 p-4"&gt;
+    &lt;div className=&quot;mx-auto grid w-full max-w-lg min-w-0 gap-4 p-4&quot;&gt;
       {
         &lt;Button
-          variant="outline"
+          variant=&quot;outline&quot;
           aria-pressed={fail}
           onClick={() =&gt; setFail((current) =&gt; !current)}
         &gt;
-          {fail ? "실패 재현 끄기" : "검색 실패 재현"}
+          {fail ? &quot;실패 재현 끄기&quot; : &quot;검색 실패 재현&quot;}
         &lt;/Button&gt;
       }
       &lt;Field&gt;
-        &lt;FieldLabel htmlFor={id}&gt;{"담당자"}&lt;/FieldLabel&gt;
+        &lt;FieldLabel htmlFor={id}&gt;{&quot;담당자&quot;}&lt;/FieldLabel&gt;
         {
           &lt;SearchSelect
             id={id}
-            label="담당자"
+            label=&quot;담당자&quot;
             value={value}
             onValueChange={setValue}
             options={sampleData.options}
             loadOptions={loadOptions}
-            aria-describedby={id + "-hint"}
+            aria-describedby={id + &quot;-hint&quot;}
           /&gt;
         }
-        &lt;FieldDescription id={id + "-hint"}&gt;
+        &lt;FieldDescription id={id + &quot;-hint&quot;}&gt;
           {
-            "외부 API 대신 메모리에서 검색합니다. 새 검색은 이전 요청을 취소합니다."
+            &quot;외부 API 대신 메모리에서 검색합니다. 새 검색은 이전 요청을 취소합니다.&quot;
           }
         &lt;/FieldDescription&gt;
       &lt;/Field&gt;
       &lt;p
-        role="status"
-        className="text-sm"
+        role=&quot;status&quot;
+        className=&quot;text-sm&quot;
       &gt;
-        선택 값: {value ?? "없음"}
+        선택 값: {value ?? &quot;없음&quot;}
       &lt;/p&gt;
     &lt;/div&gt;
   )
@@ -114,26 +114,26 @@ export default function AsyncSearchSelectExample() {
 
 ```
 {
-  "options": [
+  &quot;options&quot;: [
     {
-      "value": "jiwoo",
-      "label": "김지우",
-      "disabled": false
+      &quot;value&quot;: &quot;jiwoo&quot;,
+      &quot;label&quot;: &quot;김지우&quot;,
+      &quot;disabled&quot;: false
     },
     {
-      "value": "harin",
-      "label": "서하린",
-      "disabled": false
+      &quot;value&quot;: &quot;harin&quot;,
+      &quot;label&quot;: &quot;서하린&quot;,
+      &quot;disabled&quot;: false
     },
     {
-      "value": "minseo",
-      "label": "이민서",
-      "disabled": false
+      &quot;value&quot;: &quot;minseo&quot;,
+      &quot;label&quot;: &quot;이민서&quot;,
+      &quot;disabled&quot;: false
     },
     {
-      "value": "inactive",
-      "label": "비활성 담당자",
-      "disabled": true
+      &quot;value&quot;: &quot;inactive&quot;,
+      &quot;label&quot;: &quot;비활성 담당자&quot;,
+      &quot;disabled&quot;: true
     }
   ]
 }
@@ -146,33 +146,33 @@ export default function AsyncSearchSelectExample() {
 
 ```
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "search-select-example samples",
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "options"
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;title&quot;: &quot;search-select-example samples&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;options&quot;
   ],
-  "properties": {
-    "options": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "value",
-          "label",
-          "disabled"
+  &quot;properties&quot;: {
+    &quot;options&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;additionalProperties&quot;: false,
+        &quot;required&quot;: [
+          &quot;value&quot;,
+          &quot;label&quot;,
+          &quot;disabled&quot;
         ],
-        "properties": {
-          "value": {
-            "type": "string"
+        &quot;properties&quot;: {
+          &quot;value&quot;: {
+            &quot;type&quot;: &quot;string&quot;
           },
-          "label": {
-            "type": "string"
+          &quot;label&quot;: {
+            &quot;type&quot;: &quot;string&quot;
           },
-          "disabled": {
-            "type": "boolean"
+          &quot;disabled&quot;: {
+            &quot;type&quot;: &quot;boolean&quot;
           }
         }
       }
@@ -188,11 +188,13 @@ export default function AsyncSearchSelectExample() {
 
 ```
 
-## 원본 파일
+## 설치 파일
 
 - @components/nfunction/example-search-selects-2/AsyncSearchSelectExample.tsx
 - @components/nfunction/example-search-selects-2/search-select-example.samples.json
 - @components/nfunction/example-search-selects-2/search-select-example.schema.json
 
-MCP는 선택 사항입니다. MCP가 없어도 위 설치 명령과 예제로 사용할 수 있습니다. 네트워크나 프로젝트 파일 접근이 없으면 적용했다고 주장하지 말고 필요한 작업을 안내하세요.
-</pre>
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.2 (MIT).
+</pre></article></html>

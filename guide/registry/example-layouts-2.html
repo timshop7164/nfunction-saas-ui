@@ -1,6 +1,6 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFunction usage</title><pre style="white-space:pre-wrap;overflow-wrap:anywhere"># NFunction — 레이아웃 · 아이콘 메뉴 + 보조 메뉴형
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>레이아웃 · 아이콘 메뉴 + 보조 메뉴형 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 레이아웃 · 아이콘 메뉴 + 보조 메뉴형
 
-항목 ID: example-layouts-2
+ID: example-layouts-2
 
 Layouts 제품의 흐름에 맞는 여섯 가지 화면 구조. layout sidebar rail master detail center split 레이아웃 사이드바 상단 메뉴 목록 상세 설정 로그인 온보딩
 
@@ -12,30 +12,30 @@ React·TypeScript·Tailwind v4 프로젝트에서 NFunction 전용 도구로 설
 npx nfunction-saas-ui-mcp@0.1.0-beta.2 add example-layouts-2
 ```
 
-원본 Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-layouts-2.json
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-layouts-2.json
 
-전용 TSX·CSS 및 필요한 지원 파일을 함께 설치합니다. 경로의 @components·@ui·@lib·@hooks는 대상 nfunction-ui.json의 경로·별칭을 따릅니다. src/theme.css도 설치됩니다. 사용 중인 전역 CSS에서 이 파일을 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 변경점을 확인해 병합하세요.
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 nfunction-ui.json의 경로·별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
 
 ## 사용 예제
 
-아래 예제는 공개 기본 설정입니다. 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 실제 데이터·라우터·API는 호스트에서 연결합니다.
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
 
 ### DualNavigationLayoutExample.tsx
 
 설치 위치: @components/nfunction/example-layouts-2/DualNavigationLayoutExample.tsx
 
 ```
-"use client"
+&quot;use client&quot;
 
 /** 레이아웃 · 아이콘 메뉴 + 보조 메뉴형
  * DualNavigationLayoutExample.tsx는 선택한 예제 하나의 진입 파일입니다.
  * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
  */
 
-import { WorkspaceLayoutView, type WorkspaceLayoutProps } from "./layout-shared"
-import sampleData from "./dual-navigation-layout.samples.json"
-export { LayoutActionError } from "./layout-shared"
-export type { WorkspaceLayoutProps } from "./layout-shared"
+import { WorkspaceLayoutView, type WorkspaceLayoutProps } from &quot;./layout-shared&quot;
+import sampleData from &quot;./dual-navigation-layout.samples.json&quot;
+export { LayoutActionError } from &quot;./layout-shared&quot;
+export type { WorkspaceLayoutProps } from &quot;./layout-shared&quot;
 export default function DualNavigationLayoutExample(
   props: WorkspaceLayoutProps = {},
 ) {
@@ -44,7 +44,7 @@ export default function DualNavigationLayoutExample(
       key={JSON.stringify([props.accountKey, props.resetKey])}
       {...props}
       sections={props.sections ?? sampleData.sections}
-      mode="dual"
+      mode=&quot;dual&quot;
     /&gt;
   )
 }
@@ -56,12 +56,12 @@ export default function DualNavigationLayoutExample(
 설치 위치: @components/nfunction/example-layouts-2/layout-shared.tsx
 
 ```
-"use client"
+&quot;use client&quot;
 
-import { Layers2, Menu, PanelLeftClose, ArrowLeft } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Layers2, Menu, PanelLeftClose, ArrowLeft } from &quot;lucide-react&quot;
+import { Button } from &quot;@/components/ui/button&quot;
+import { Input } from &quot;@/components/ui/input&quot;
+import { Label } from &quot;@/components/ui/label&quot;
 import {
   Sheet,
   SheetContent,
@@ -69,30 +69,30 @@ import {
   SheetHeader,
   SheetTitle,
   SheetDescription,
-} from "@/components/ui/sheet"
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
-import { LayoutExampleFrame } from "./LayoutExampleFrame"
-import { FormFeedback } from "@/components/ui/form-feedback"
-import { useCallback, useEffect, useId, useRef, useState } from "react"
+} from &quot;@/components/ui/sheet&quot;
+import { Tabs, TabsList, TabsTrigger, TabsContent } from &quot;@/components/ui/tabs&quot;
+import { LayoutExampleFrame } from &quot;./LayoutExampleFrame&quot;
+import { FormFeedback } from &quot;@/components/ui/form-feedback&quot;
+import { useCallback, useEffect, useId, useRef, useState } from &quot;react&quot;
 
 export type LayoutRequestContext = { signal: AbortSignal }
 /** 사용자에게 공개해도 되는 오류만 이 타입으로 전달하세요. */
 export class LayoutActionError extends Error {}
 
 /** 중복 실행을 막고 취소·화면 해제 후 도착한 결과를 무시합니다. */
-export function useLayoutRequest(disabled = false, resourceKey = "") {
+export function useLayoutRequest(disabled = false, resourceKey = &quot;&quot;) {
   const active = useRef&lt;AbortController | null&gt;(null)
   const mounted = useRef(false)
   const [status, setStatus] = useState&lt;
-    "idle" | "loading" | "error" | "success"
-  &gt;("idle")
-  const [error, setError] = useState("")
+    &quot;idle&quot; | &quot;loading&quot; | &quot;error&quot; | &quot;success&quot;
+  &gt;(&quot;idle&quot;)
+  const [error, setError] = useState(&quot;&quot;)
   const cancel = useCallback(() =&gt; {
     active.current?.abort()
     active.current = null
     if (mounted.current) {
-      setStatus("idle")
-      setError("")
+      setStatus(&quot;idle&quot;)
+      setError(&quot;&quot;)
     }
   }, [])
   useEffect(() =&gt; {
@@ -113,8 +113,8 @@ export function useLayoutRequest(disabled = false, resourceKey = "") {
     if (disabled || active.current || !mounted.current) return
     const controller = new AbortController()
     active.current = controller
-    setStatus("loading")
-    setError("")
+    setStatus(&quot;loading&quot;)
+    setError(&quot;&quot;)
     try {
       await task({ signal: controller.signal })
       if (
@@ -124,7 +124,7 @@ export function useLayoutRequest(disabled = false, resourceKey = "") {
       )
         return
       active.current = null
-      setStatus("success")
+      setStatus(&quot;success&quot;)
       success?.()
     } catch (failure) {
       if (
@@ -137,12 +137,12 @@ export function useLayoutRequest(disabled = false, resourceKey = "") {
       setError(
         failure instanceof LayoutActionError
           ? failure.message
-          : "처리하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+          : &quot;처리하지 못했습니다. 잠시 후 다시 시도해 주세요.&quot;,
       )
-      setStatus("error")
+      setStatus(&quot;error&quot;)
     }
   }
-  return { status, error, busy: status === "loading", run, cancel }
+  return { status, error, busy: status === &quot;loading&quot;, run, cancel }
 }
 
 export type LayoutScope = {
@@ -168,7 +168,7 @@ export function layoutRecords&lt;T extends { id: string }&gt;(items: readonly T[
   return items.filter((item) =&gt; {
     if (
       !item ||
-      typeof item.id !== "string" ||
+      typeof item.id !== &quot;string&quot; ||
       !item.id.trim() ||
       seen.has(item.id)
     )
@@ -186,15 +186,15 @@ export type WorkspaceLayoutProps = LayoutScope &amp; {
 }
 export function WorkspaceLayoutView({
   mode,
-  workspaceName = "스튜디오 아크미",
+  workspaceName = &quot;스튜디오 아크미&quot;,
   sections = [],
   value,
   onValueChange,
   onNavigate,
   disabled = false,
-}: WorkspaceLayoutProps &amp; { mode: "sidebar" | "top" | "dual" }) {
+}: WorkspaceLayoutProps &amp; { mode: &quot;sidebar&quot; | &quot;top&quot; | &quot;dual&quot; }) {
   const items = layoutRecords(sections),
-    [local, setLocal] = useState(items[0]?.id ?? ""),
+    [local, setLocal] = useState(items[0]?.id ?? &quot;&quot;),
     [collapsed, setCollapsed] = useState(false),
     [menu, setMenu] = useState(false),
     [sub, setSub] = useState&lt;string | undefined&gt;(),
@@ -218,17 +218,17 @@ export function WorkspaceLayoutView({
   }, [disabled])
   function navigation(rail = false) {
     return (
-      &lt;nav aria-label="워크스페이스 메뉴"&gt;
+      &lt;nav aria-label=&quot;워크스페이스 메뉴&quot;&gt;
         {items.map((item) =&gt; (
           &lt;button
-            type="button"
+            type=&quot;button&quot;
             key={item.id}
             disabled={disabled}
             aria-label={item.label}
-            aria-current={section?.id === item.id ? "page" : undefined}
+            aria-current={section?.id === item.id ? &quot;page&quot; : undefined}
             onClick={() =&gt; select(item.id)}
           &gt;
-            &lt;Layers2 aria-hidden="true" /&gt;
+            &lt;Layers2 aria-hidden=&quot;true&quot; /&gt;
             {!rail &amp;&amp; &lt;span&gt;{item.label}&lt;/span&gt;}
           &lt;/button&gt;
         ))}
@@ -237,13 +237,13 @@ export function WorkspaceLayoutView({
   }
   function secondary() {
     return (
-      &lt;nav aria-label="보조 메뉴"&gt;
+      &lt;nav aria-label=&quot;보조 메뉴&quot;&gt;
         {subs.map((item) =&gt; (
           &lt;button
-            type="button"
+            type=&quot;button&quot;
             disabled={disabled}
             key={item.id}
-            aria-current={activeSub === item.id ? "page" : undefined}
+            aria-current={activeSub === item.id ? &quot;page&quot; : undefined}
             onClick={() =&gt; {
               setSub(item.id)
               setMenu(false)
@@ -258,21 +258,21 @@ export function WorkspaceLayoutView({
   }
   const cards = layoutRecords(section?.cards ?? []).filter(
     (card) =&gt;
-      mode !== "dual" ||
-      activeSub === "all" ||
+      mode !== &quot;dual&quot; ||
+      activeSub === &quot;all&quot; ||
       !activeSub ||
       card.groupId === activeSub,
   )
   return (
     &lt;LayoutExampleFrame
-      label="워크스페이스 레이아웃"
+      label=&quot;워크스페이스 레이아웃&quot;
       className={
-        "sul-canvas-" + mode + (collapsed ? " sul-canvas-collapsed" : "")
+        &quot;sul-canvas-&quot; + mode + (collapsed ? &quot; sul-canvas-collapsed&quot; : &quot;&quot;)
       }
     &gt;
-      &lt;header className="sul-canvas-header"&gt;
+      &lt;header className=&quot;sul-canvas-header&quot;&gt;
         &lt;strong&gt;
-          &lt;Layers2 aria-hidden="true" /&gt;
+          &lt;Layers2 aria-hidden=&quot;true&quot; /&gt;
           {workspaceName}
         &lt;/strong&gt;
         &lt;Sheet
@@ -281,18 +281,18 @@ export function WorkspaceLayoutView({
         &gt;
           &lt;SheetTrigger asChild&gt;
             &lt;Button
-              type="button"
-              className="sul-canvas-menu-toggle"
-              variant="outline"
+              type=&quot;button&quot;
+              className=&quot;sul-canvas-menu-toggle&quot;
+              variant=&quot;outline&quot;
               disabled={disabled}
-              aria-label="레이아웃 메뉴 열기"
+              aria-label=&quot;레이아웃 메뉴 열기&quot;
             &gt;
-              &lt;Menu aria-hidden="true" /&gt;
+              &lt;Menu aria-hidden=&quot;true&quot; /&gt;
             &lt;/Button&gt;
           &lt;/SheetTrigger&gt;
           &lt;SheetContent
-            side="left"
-            className="sul-canvas-menu"
+            side=&quot;left&quot;
+            className=&quot;sul-canvas-menu&quot;
           &gt;
             &lt;SheetHeader&gt;
               &lt;SheetTitle&gt;{workspaceName}&lt;/SheetTitle&gt;
@@ -301,57 +301,57 @@ export function WorkspaceLayoutView({
               &lt;/SheetDescription&gt;
             &lt;/SheetHeader&gt;
             {navigation()}
-            {mode === "dual" &amp;&amp; section &amp;&amp; secondary()}
+            {mode === &quot;dual&quot; &amp;&amp; section &amp;&amp; secondary()}
           &lt;/SheetContent&gt;
         &lt;/Sheet&gt;
       &lt;/header&gt;
-      &lt;div className="sul-canvas-workspace"&gt;
-        &lt;aside className="sul-canvas-navigation"&gt;
-          {mode === "sidebar" &amp;&amp; (
+      &lt;div className=&quot;sul-canvas-workspace&quot;&gt;
+        &lt;aside className=&quot;sul-canvas-navigation&quot;&gt;
+          {mode === &quot;sidebar&quot; &amp;&amp; (
             &lt;Button
-              type="button"
-              variant="ghost"
+              type=&quot;button&quot;
+              variant=&quot;ghost&quot;
               disabled={disabled}
-              aria-label={collapsed ? "사이드바 펼치기" : "사이드바 접기"}
+              aria-label={collapsed ? &quot;사이드바 펼치기&quot; : &quot;사이드바 접기&quot;}
               aria-expanded={!collapsed}
               onClick={() =&gt; setCollapsed((current) =&gt; !current)}
             &gt;
-              &lt;PanelLeftClose aria-hidden="true" /&gt;
-              {!collapsed &amp;&amp; "메뉴 접기"}
+              &lt;PanelLeftClose aria-hidden=&quot;true&quot; /&gt;
+              {!collapsed &amp;&amp; &quot;메뉴 접기&quot;}
             &lt;/Button&gt;
           )}
-          {navigation(mode === "dual" || (collapsed &amp;&amp; mode === "sidebar"))}
+          {navigation(mode === &quot;dual&quot; || (collapsed &amp;&amp; mode === &quot;sidebar&quot;))}
         &lt;/aside&gt;
-        {mode === "dual" &amp;&amp; section &amp;&amp; (
-          &lt;aside className="sul-canvas-secondary"&gt;
+        {mode === &quot;dual&quot; &amp;&amp; section &amp;&amp; (
+          &lt;aside className=&quot;sul-canvas-secondary&quot;&gt;
             &lt;strong&gt;{section.label}&lt;/strong&gt;
             {secondary()}
           &lt;/aside&gt;
         )}
-        &lt;section className="sul-canvas-content"&gt;
+        &lt;section className=&quot;sul-canvas-content&quot;&gt;
           {section ? (
             &lt;&gt;
-              &lt;span className="sul-canvas-eyebrow"&gt;
+              &lt;span className=&quot;sul-canvas-eyebrow&quot;&gt;
                 워크스페이스 / {section.label}
               &lt;/span&gt;
               &lt;h2&gt;{section.label}&lt;/h2&gt;
               &lt;p&gt;{section.description}&lt;/p&gt;
-              {mode === "dual" &amp;&amp; (
+              {mode === &quot;dual&quot; &amp;&amp; (
                 &lt;h3&gt;{subs.find((item) =&gt; item.id === activeSub)?.label}&lt;/h3&gt;
               )}
-              &lt;div className="sul-canvas-cards"&gt;
+              &lt;div className=&quot;sul-canvas-cards&quot;&gt;
                 {cards.map((card) =&gt; (
                   &lt;article key={card.id}&gt;
-                    &lt;Layers2 aria-hidden="true" /&gt;
+                    &lt;Layers2 aria-hidden=&quot;true&quot; /&gt;
                     &lt;h3&gt;{card.title}&lt;/h3&gt;
                     &lt;p&gt;{card.description}&lt;/p&gt;
                   &lt;/article&gt;
                 ))}
               &lt;/div&gt;
-              {!cards.length &amp;&amp; &lt;p role="status"&gt;표시할 항목이 없습니다.&lt;/p&gt;}
+              {!cards.length &amp;&amp; &lt;p role=&quot;status&quot;&gt;표시할 항목이 없습니다.&lt;/p&gt;}
             &lt;/&gt;
           ) : (
-            &lt;p role="status"&gt;이동할 작업 영역이 없습니다.&lt;/p&gt;
+            &lt;p role=&quot;status&quot;&gt;이동할 작업 영역이 없습니다.&lt;/p&gt;
           )}
         &lt;/section&gt;
       &lt;/div&gt;
@@ -380,9 +380,9 @@ export function MasterDetailLayoutView({
 }: MasterDetailLayoutProps) {
   const id = useId(),
     items = layoutRecords(projects),
-    [query, setQuery] = useState(""),
+    [query, setQuery] = useState(&quot;&quot;),
     [local, setLocal] = useState&lt;string | null&gt;(null),
-    [tab, setTab] = useState("overview"),
+    [tab, setTab] = useState(&quot;overview&quot;),
     selected = items.find(
       (item) =&gt; item.id === (selectedId === undefined ? local : selectedId),
     ),
@@ -391,14 +391,14 @@ export function MasterDetailLayoutView({
     opener = useRef&lt;HTMLButtonElement | null&gt;(null),
     previous = useRef&lt;string | undefined&gt;(undefined)
   const visible = items.filter((item) =&gt;
-    (item.name + " " + item.team)
+    (item.name + &quot; &quot; + item.team)
       .toLocaleLowerCase()
       .includes(query.trim().toLocaleLowerCase()),
   )
   useEffect(() =&gt; {
     if (previous.current !== selected?.id) {
       previous.current = selected?.id
-      setTab("overview")
+      setTab(&quot;overview&quot;)
       if (selected) heading.current?.focus()
       else if (opener.current?.isConnected) opener.current.focus()
       else search.current?.focus()
@@ -411,35 +411,35 @@ export function MasterDetailLayoutView({
   }
   return (
     &lt;LayoutExampleFrame
-      label="목록과 상세 레이아웃"
-      className="sul-canvas-master"
+      label=&quot;목록과 상세 레이아웃&quot;
+      className=&quot;sul-canvas-master&quot;
     &gt;
-      &lt;header className="sul-canvas-header"&gt;
+      &lt;header className=&quot;sul-canvas-header&quot;&gt;
         &lt;strong&gt;프로젝트 작업함&lt;/strong&gt;
         &lt;span&gt;목록 · 상세&lt;/span&gt;
       &lt;/header&gt;
       &lt;div
         className={
-          "sul-canvas-master-detail" +
-          (selected ? " sul-canvas-has-selection" : "")
+          &quot;sul-canvas-master-detail&quot; +
+          (selected ? &quot; sul-canvas-has-selection&quot; : &quot;&quot;)
         }
       &gt;
         &lt;section
-          className="sul-canvas-list"
-          aria-label="작업 목록"
+          className=&quot;sul-canvas-list&quot;
+          aria-label=&quot;작업 목록&quot;
         &gt;
-          &lt;Label htmlFor={id + "-search"}&gt;목록 검색&lt;/Label&gt;
+          &lt;Label htmlFor={id + &quot;-search&quot;}&gt;목록 검색&lt;/Label&gt;
           &lt;Input
             ref={search}
-            id={id + "-search"}
+            id={id + &quot;-search&quot;}
             value={query}
             disabled={disabled}
             onChange={(event) =&gt; setQuery(event.target.value)}
-            placeholder="프로젝트 이름 검색"
+            placeholder=&quot;프로젝트 이름 검색&quot;
           /&gt;
           {visible.map((item) =&gt; (
             &lt;button
-              type="button"
+              type=&quot;button&quot;
               key={item.id}
               disabled={disabled}
               aria-pressed={selected?.id === item.id}
@@ -448,28 +448,28 @@ export function MasterDetailLayoutView({
                 choose(item.id)
               }}
             &gt;
-              &lt;Layers2 aria-hidden="true" /&gt;
+              &lt;Layers2 aria-hidden=&quot;true&quot; /&gt;
               &lt;span&gt;
                 {item.name}
                 &lt;small&gt;{item.team}&lt;/small&gt;
               &lt;/span&gt;
             &lt;/button&gt;
           ))}
-          {!visible.length &amp;&amp; &lt;p role="status"&gt;검색 결과가 없습니다.&lt;/p&gt;}
+          {!visible.length &amp;&amp; &lt;p role=&quot;status&quot;&gt;검색 결과가 없습니다.&lt;/p&gt;}
         &lt;/section&gt;
         &lt;section
-          className="sul-canvas-detail"
-          aria-label="프로젝트 상세"
+          className=&quot;sul-canvas-detail&quot;
+          aria-label=&quot;프로젝트 상세&quot;
         &gt;
           {selected ? (
             &lt;&gt;
               &lt;Button
-                type="button"
-                variant="ghost"
+                type=&quot;button&quot;
+                variant=&quot;ghost&quot;
                 disabled={disabled}
                 onClick={() =&gt; choose(null)}
               &gt;
-                &lt;ArrowLeft aria-hidden="true" /&gt;
+                &lt;ArrowLeft aria-hidden=&quot;true&quot; /&gt;
                 목록으로
               &lt;/Button&gt;
               &lt;h2
@@ -482,19 +482,19 @@ export function MasterDetailLayoutView({
                 value={tab}
                 onValueChange={setTab}
               &gt;
-                &lt;TabsList aria-label="상세 정보"&gt;
-                  &lt;TabsTrigger value="overview"&gt;개요&lt;/TabsTrigger&gt;
-                  &lt;TabsTrigger value="tasks"&gt;작업&lt;/TabsTrigger&gt;
-                  &lt;TabsTrigger value="activity"&gt;활동&lt;/TabsTrigger&gt;
+                &lt;TabsList aria-label=&quot;상세 정보&quot;&gt;
+                  &lt;TabsTrigger value=&quot;overview&quot;&gt;개요&lt;/TabsTrigger&gt;
+                  &lt;TabsTrigger value=&quot;tasks&quot;&gt;작업&lt;/TabsTrigger&gt;
+                  &lt;TabsTrigger value=&quot;activity&quot;&gt;활동&lt;/TabsTrigger&gt;
                 &lt;/TabsList&gt;
-                &lt;TabsContent value="overview"&gt;
+                &lt;TabsContent value=&quot;overview&quot;&gt;
                   &lt;h3&gt;프로젝트 개요&lt;/h3&gt;
                   &lt;p&gt;{selected.description}&lt;/p&gt;
                   &lt;p&gt;
                     담당 팀: {selected.team} · 마감: {selected.dueDate}
                   &lt;/p&gt;
                 &lt;/TabsContent&gt;
-                &lt;TabsContent value="tasks"&gt;
+                &lt;TabsContent value=&quot;tasks&quot;&gt;
                   {selected.tasks.length ? (
                     selected.tasks.map((task, index) =&gt; (
                       &lt;p key={index}&gt;{task}&lt;/p&gt;
@@ -503,14 +503,14 @@ export function MasterDetailLayoutView({
                     &lt;p&gt;등록한 작업이 없습니다.&lt;/p&gt;
                   )}
                 &lt;/TabsContent&gt;
-                &lt;TabsContent value="activity"&gt;
+                &lt;TabsContent value=&quot;activity&quot;&gt;
                   &lt;p&gt;{selected.activity}&lt;/p&gt;
                 &lt;/TabsContent&gt;
               &lt;/Tabs&gt;
             &lt;/&gt;
           ) : (
-            &lt;div className="sul-canvas-placeholder"&gt;
-              &lt;Layers2 aria-hidden="true" /&gt;
+            &lt;div className=&quot;sul-canvas-placeholder&quot;&gt;
+              &lt;Layers2 aria-hidden=&quot;true&quot; /&gt;
               &lt;h2&gt;작업을 선택하세요&lt;/h2&gt;
               &lt;p&gt;목록에서 프로젝트를 선택하면 상세 정보를 볼 수 있습니다.&lt;/p&gt;
             &lt;/div&gt;
@@ -532,16 +532,16 @@ export type ProfileLayoutProps = LayoutScope &amp; {
 export function validateLayoutProfile(value: LayoutProfile) {
   const errors: { name?: string; email?: string } = {}
   if (!value.name.trim() || value.name.trim().length &gt; 60)
-    errors.name = "이름은 1~60자로 입력해 주세요."
+    errors.name = &quot;이름은 1~60자로 입력해 주세요.&quot;
   if (
     value.email.trim().length &gt; 254 ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email.trim())
   )
-    errors.email = "올바른 이메일을 입력해 주세요."
+    errors.email = &quot;올바른 이메일을 입력해 주세요.&quot;
   return errors
 }
 export function ProfileLayoutView({
-  initialValues = { name: "", email: "" },
+  initialValues = { name: &quot;&quot;, email: &quot;&quot; },
   onSubmit,
   onValueChange,
   disabled = false,
@@ -550,7 +550,7 @@ export function ProfileLayoutView({
   const id = useId(),
     [draft, setDraft] = useState(initialValues),
     [saved, setSaved] = useState(initialValues),
-    [tab, setTab] = useState("overview"),
+    [tab, setTab] = useState(&quot;overview&quot;),
     [errors, setErrors] = useState&lt;{ name?: string; email?: string }&gt;({}),
     dirty = useRef(false),
     name = useRef&lt;HTMLInputElement&gt;(null),
@@ -599,97 +599,97 @@ export function ProfileLayoutView({
       onSubmit={submit}
       aria-busy={request.busy}
     &gt;
-      &lt;Label htmlFor={id + "-name"}&gt;이름&lt;/Label&gt;
+      &lt;Label htmlFor={id + &quot;-name&quot;}&gt;이름&lt;/Label&gt;
       &lt;Input
         ref={name}
-        id={id + "-name"}
-        autoComplete="name"
+        id={id + &quot;-name&quot;}
+        autoComplete=&quot;name&quot;
         value={draft.name}
         disabled={locked}
         aria-invalid={!!errors.name}
-        aria-describedby={errors.name ? id + "-name-error" : undefined}
+        aria-describedby={errors.name ? id + &quot;-name-error&quot; : undefined}
         onChange={(event) =&gt; edit({ ...draft, name: event.target.value })}
       /&gt;
       {errors.name &amp;&amp; (
         &lt;p
-          role="alert"
-          id={id + "-name-error"}
-          className="sul-canvas-error"
+          role=&quot;alert&quot;
+          id={id + &quot;-name-error&quot;}
+          className=&quot;sul-canvas-error&quot;
         &gt;
           {errors.name}
         &lt;/p&gt;
       )}
-      &lt;Label htmlFor={id + "-email"}&gt;이메일&lt;/Label&gt;
+      &lt;Label htmlFor={id + &quot;-email&quot;}&gt;이메일&lt;/Label&gt;
       &lt;Input
         ref={email}
-        id={id + "-email"}
-        type="email"
-        autoComplete="email"
+        id={id + &quot;-email&quot;}
+        type=&quot;email&quot;
+        autoComplete=&quot;email&quot;
         value={draft.email}
         disabled={locked}
         aria-invalid={!!errors.email}
-        aria-describedby={errors.email ? id + "-email-error" : undefined}
+        aria-describedby={errors.email ? id + &quot;-email-error&quot; : undefined}
         onChange={(event) =&gt; edit({ ...draft, email: event.target.value })}
       /&gt;
       {errors.email &amp;&amp; (
         &lt;p
-          role="alert"
-          id={id + "-email-error"}
-          className="sul-canvas-error"
+          role=&quot;alert&quot;
+          id={id + &quot;-email-error&quot;}
+          className=&quot;sul-canvas-error&quot;
         &gt;
           {errors.email}
         &lt;/p&gt;
       )}
       {request.error &amp;&amp; (
         &lt;FormFeedback
-          tone="error"
-          title="저장하지 못했습니다."
+          tone=&quot;error&quot;
+          title=&quot;저장하지 못했습니다.&quot;
           onRetry={() =&gt; submit()}
           busy={disabled}
         &gt;
           {request.error}
         &lt;/FormFeedback&gt;
       )}
-      &lt;div className="sul-canvas-tools"&gt;
+      &lt;div className=&quot;sul-canvas-tools&quot;&gt;
         &lt;Button
-          type="button"
-          variant="outline"
+          type=&quot;button&quot;
+          variant=&quot;outline&quot;
           disabled={locked}
           onClick={cancel}
         &gt;
           변경 취소
         &lt;/Button&gt;
         &lt;Button
-          type="submit"
+          type=&quot;submit&quot;
           disabled={locked}
         &gt;
           {request.busy
-            ? "저장 중…"
+            ? &quot;저장 중…&quot;
             : split
-              ? "가입 미리보기"
-              : "변경사항 저장"}
+              ? &quot;가입 미리보기&quot;
+              : &quot;변경사항 저장&quot;}
         &lt;/Button&gt;
       &lt;/div&gt;
-      {request.status === "success" &amp;&amp; (
-        &lt;p role="status"&gt;
+      {request.status === &quot;success&quot; &amp;&amp; (
+        &lt;p role=&quot;status&quot;&gt;
           {onSubmit
-            ? "저장을 완료했습니다."
-            : "입력 확인 완료 · 서버 전송과 계정 생성은 없습니다."}
+            ? &quot;저장을 완료했습니다.&quot;
+            : &quot;입력 확인 완료 · 서버 전송과 계정 생성은 없습니다.&quot;}
         &lt;/p&gt;
       )}
       &lt;small&gt;
         {onSubmit
-          ? "서비스 처리 함수에 연결되어 있습니다."
-          : "로컬 예제 · 계정 생성과 서버 전송은 없습니다."}
+          ? &quot;서비스 처리 함수에 연결되어 있습니다.&quot;
+          : &quot;로컬 예제 · 계정 생성과 서버 전송은 없습니다.&quot;}
       &lt;/small&gt;
     &lt;/form&gt;
   )
   return (
-    &lt;LayoutExampleFrame label={split ? "분할 폼 레이아웃" : "중앙 폼 레이아웃"}&gt;
-      &lt;div className="sul-canvas-form-shell"&gt;
+    &lt;LayoutExampleFrame label={split ? &quot;분할 폼 레이아웃&quot; : &quot;중앙 폼 레이아웃&quot;}&gt;
+      &lt;div className=&quot;sul-canvas-form-shell&quot;&gt;
         {split &amp;&amp; (
-          &lt;section className="sul-canvas-intro"&gt;
-            &lt;Layers2 aria-hidden="true" /&gt;
+          &lt;section className=&quot;sul-canvas-intro&quot;&gt;
+            &lt;Layers2 aria-hidden=&quot;true&quot; /&gt;
             &lt;span&gt;새로운 시작&lt;/span&gt;
             &lt;h2&gt;
               좋은 아이디어가
@@ -702,12 +702,12 @@ export function ProfileLayoutView({
             &lt;/p&gt;
           &lt;/section&gt;
         )}
-        &lt;section className="sul-canvas-form-content"&gt;
-          &lt;div className="sul-canvas-form-card"&gt;
-            &lt;span className="sul-canvas-eyebrow"&gt;
-              {split ? "함께 시작하기" : "워크스페이스 설정"}
+        &lt;section className=&quot;sul-canvas-form-content&quot;&gt;
+          &lt;div className=&quot;sul-canvas-form-card&quot;&gt;
+            &lt;span className=&quot;sul-canvas-eyebrow&quot;&gt;
+              {split ? &quot;함께 시작하기&quot; : &quot;워크스페이스 설정&quot;}
             &lt;/span&gt;
-            &lt;h2&gt;{split ? "함께 시작해요" : "나의 워크스페이스"}&lt;/h2&gt;
+            &lt;h2&gt;{split ? &quot;함께 시작해요&quot; : &quot;나의 워크스페이스&quot;}&lt;/h2&gt;
             &lt;p&gt;이름과 이메일을 확인하고 다음 단계로 진행하세요.&lt;/p&gt;
             {split ? (
               form
@@ -716,32 +716,32 @@ export function ProfileLayoutView({
                 value={tab}
                 onValueChange={setTab}
               &gt;
-                &lt;TabsList aria-label="설정 섹션"&gt;
+                &lt;TabsList aria-label=&quot;설정 섹션&quot;&gt;
                   &lt;TabsTrigger
-                    value="overview"
+                    value=&quot;overview&quot;
                     disabled={request.busy}
                   &gt;
                     개요
                   &lt;/TabsTrigger&gt;
                   &lt;TabsTrigger
-                    value="profile"
+                    value=&quot;profile&quot;
                     disabled={request.busy}
                   &gt;
                     프로필
                   &lt;/TabsTrigger&gt;
                 &lt;/TabsList&gt;
-                &lt;TabsContent value="overview"&gt;
+                &lt;TabsContent value=&quot;overview&quot;&gt;
                   &lt;h3&gt;나의 팀 프로필&lt;/h3&gt;
                   &lt;p&gt;팀에서 사용할 이름과 연락처를 설정하세요.&lt;/p&gt;
                   &lt;Button
-                    type="button"
+                    type=&quot;button&quot;
                     disabled={disabled}
-                    onClick={() =&gt; setTab("profile")}
+                    onClick={() =&gt; setTab(&quot;profile&quot;)}
                   &gt;
                     프로필 설정하기
                   &lt;/Button&gt;
                 &lt;/TabsContent&gt;
-                &lt;TabsContent value="profile"&gt;{form}&lt;/TabsContent&gt;
+                &lt;TabsContent value=&quot;profile&quot;&gt;{form}&lt;/TabsContent&gt;
               &lt;/Tabs&gt;
             )}
           &lt;/div&gt;
@@ -758,12 +758,12 @@ export function ProfileLayoutView({
 설치 위치: @components/nfunction/example-layouts-2/LayoutExampleFrame.tsx
 
 ```
-"use client"
-import type { ReactNode } from "react"
-import "./layout-example.css"
+&quot;use client&quot;
+import type { ReactNode } from &quot;react&quot;
+import &quot;./layout-example.css&quot;
 export function LayoutExampleFrame({
   label,
-  className = "",
+  className = &quot;&quot;,
   children,
 }: {
   label: string
@@ -773,7 +773,7 @@ export function LayoutExampleFrame({
   return (
     &lt;section
       aria-label={label}
-      className={"sul-canvas-example " + className}
+      className={&quot;sul-canvas-example &quot; + className}
     &gt;
       {children}
     &lt;/section&gt;
@@ -894,9 +894,9 @@ export function LayoutExampleFrame({
   height: var(--space-18);
   flex-shrink: 0;
 }
-.sul-canvas-example button[aria-current="page"],
-.sul-canvas-menu button[aria-current="page"],
-.sul-canvas-list button[aria-pressed="true"] {
+.sul-canvas-example button[aria-current=&quot;page&quot;],
+.sul-canvas-menu button[aria-current=&quot;page&quot;],
+.sul-canvas-list button[aria-pressed=&quot;true&quot;] {
   background: var(--accent);
   color: var(--accent-foreground);
 }
@@ -1018,13 +1018,13 @@ export function LayoutExampleFrame({
 .sul-canvas-placeholder &gt; svg {
   margin: 0 auto;
 }
-.sul-canvas-example [role="tablist"] {
+.sul-canvas-example [role=&quot;tablist&quot;] {
   max-width: 100%;
   display: flex;
   flex-wrap: wrap;
   height: auto;
 }
-.sul-canvas-example [role="tab"] {
+.sul-canvas-example [role=&quot;tab&quot;] {
   min-width: 0;
 }
 .sul-canvas-form-shell {
@@ -1126,109 +1126,109 @@ export function LayoutExampleFrame({
 
 ```
 {
-  "sections": [
+  &quot;sections&quot;: [
     {
-      "id": "projects",
-      "label": "프로젝트",
-      "description": "아이디어를 다음 결과로 연결하세요.",
-      "subsections": [
+      &quot;id&quot;: &quot;projects&quot;,
+      &quot;label&quot;: &quot;프로젝트&quot;,
+      &quot;description&quot;: &quot;아이디어를 다음 결과로 연결하세요.&quot;,
+      &quot;subsections&quot;: [
         {
-          "id": "all",
-          "label": "전체 프로젝트"
+          &quot;id&quot;: &quot;all&quot;,
+          &quot;label&quot;: &quot;전체 프로젝트&quot;
         },
         {
-          "id": "active",
-          "label": "진행 중"
+          &quot;id&quot;: &quot;active&quot;,
+          &quot;label&quot;: &quot;진행 중&quot;
         },
         {
-          "id": "archived",
-          "label": "보관함"
+          &quot;id&quot;: &quot;archived&quot;,
+          &quot;label&quot;: &quot;보관함&quot;
         }
       ],
-      "cards": [
+      &quot;cards&quot;: [
         {
-          "id": "dashboard",
-          "title": "고객 대시보드",
-          "description": "디자인 팀 · 진행 중",
-          "groupId": "active"
+          &quot;id&quot;: &quot;dashboard&quot;,
+          &quot;title&quot;: &quot;고객 대시보드&quot;,
+          &quot;description&quot;: &quot;디자인 팀 · 진행 중&quot;,
+          &quot;groupId&quot;: &quot;active&quot;
         },
         {
-          "id": "brand",
-          "title": "브랜드 웹사이트",
-          "description": "제품 팀 · 진행 중",
-          "groupId": "active"
+          &quot;id&quot;: &quot;brand&quot;,
+          &quot;title&quot;: &quot;브랜드 웹사이트&quot;,
+          &quot;description&quot;: &quot;제품 팀 · 진행 중&quot;,
+          &quot;groupId&quot;: &quot;active&quot;
         },
         {
-          "id": "mobile",
-          "title": "모바일 앱",
-          "description": "개발 팀 · 보관됨",
-          "groupId": "archived"
+          &quot;id&quot;: &quot;mobile&quot;,
+          &quot;title&quot;: &quot;모바일 앱&quot;,
+          &quot;description&quot;: &quot;개발 팀 · 보관됨&quot;,
+          &quot;groupId&quot;: &quot;archived&quot;
         }
       ]
     },
     {
-      "id": "activity",
-      "label": "팀 활동",
-      "description": "팀이 함께 만든 변화를 확인하세요.",
-      "subsections": [
+      &quot;id&quot;: &quot;activity&quot;,
+      &quot;label&quot;: &quot;팀 활동&quot;,
+      &quot;description&quot;: &quot;팀이 함께 만든 변화를 확인하세요.&quot;,
+      &quot;subsections&quot;: [
         {
-          "id": "all",
-          "label": "전체 활동"
+          &quot;id&quot;: &quot;all&quot;,
+          &quot;label&quot;: &quot;전체 활동&quot;
         },
         {
-          "id": "comments",
-          "label": "댓글"
+          &quot;id&quot;: &quot;comments&quot;,
+          &quot;label&quot;: &quot;댓글&quot;
         },
         {
-          "id": "changes",
-          "label": "변경 내역"
+          &quot;id&quot;: &quot;changes&quot;,
+          &quot;label&quot;: &quot;변경 내역&quot;
         }
       ],
-      "cards": [
+      &quot;cards&quot;: [
         {
-          "id": "feedback",
-          "title": "디자인 피드백 도착",
-          "description": "새로운 의견을 확인하세요.",
-          "groupId": "comments"
+          &quot;id&quot;: &quot;feedback&quot;,
+          &quot;title&quot;: &quot;디자인 피드백 도착&quot;,
+          &quot;description&quot;: &quot;새로운 의견을 확인하세요.&quot;,
+          &quot;groupId&quot;: &quot;comments&quot;
         },
         {
-          "id": "done",
-          "title": "이번 주 작업 완료",
-          "description": "팀의 진행 상황을 확인하세요.",
-          "groupId": "changes"
+          &quot;id&quot;: &quot;done&quot;,
+          &quot;title&quot;: &quot;이번 주 작업 완료&quot;,
+          &quot;description&quot;: &quot;팀의 진행 상황을 확인하세요.&quot;,
+          &quot;groupId&quot;: &quot;changes&quot;
         }
       ]
     },
     {
-      "id": "settings",
-      "label": "설정",
-      "description": "우리 팀에 맞는 작업 환경을 만드세요.",
-      "subsections": [
+      &quot;id&quot;: &quot;settings&quot;,
+      &quot;label&quot;: &quot;설정&quot;,
+      &quot;description&quot;: &quot;우리 팀에 맞는 작업 환경을 만드세요.&quot;,
+      &quot;subsections&quot;: [
         {
-          "id": "all",
-          "label": "전체 설정"
+          &quot;id&quot;: &quot;all&quot;,
+          &quot;label&quot;: &quot;전체 설정&quot;
         },
         {
-          "id": "general",
-          "label": "일반"
+          &quot;id&quot;: &quot;general&quot;,
+          &quot;label&quot;: &quot;일반&quot;
         },
         {
-          "id": "notifications",
-          "label": "알림"
+          &quot;id&quot;: &quot;notifications&quot;,
+          &quot;label&quot;: &quot;알림&quot;
         }
       ],
-      "cards": [
+      &quot;cards&quot;: [
         {
-          "id": "workspace",
-          "title": "워크스페이스 정보",
-          "description": "팀에서 사용할 기본 정보입니다.",
-          "groupId": "general"
+          &quot;id&quot;: &quot;workspace&quot;,
+          &quot;title&quot;: &quot;워크스페이스 정보&quot;,
+          &quot;description&quot;: &quot;팀에서 사용할 기본 정보입니다.&quot;,
+          &quot;groupId&quot;: &quot;general&quot;
         },
         {
-          "id": "notice",
-          "title": "알림 수신 설정",
-          "description": "필요한 소식만 확인하세요.",
-          "groupId": "notifications"
+          &quot;id&quot;: &quot;notice&quot;,
+          &quot;title&quot;: &quot;알림 수신 설정&quot;,
+          &quot;description&quot;: &quot;필요한 소식만 확인하세요.&quot;,
+          &quot;groupId&quot;: &quot;notifications&quot;
         }
       ]
     }
@@ -1243,85 +1243,85 @@ export function LayoutExampleFrame({
 
 ```
 {
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "sections"
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;sections&quot;
   ],
-  "properties": {
-    "sections": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id",
-          "label",
-          "description",
-          "subsections",
-          "cards"
+  &quot;properties&quot;: {
+    &quot;sections&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;additionalProperties&quot;: false,
+        &quot;required&quot;: [
+          &quot;id&quot;,
+          &quot;label&quot;,
+          &quot;description&quot;,
+          &quot;subsections&quot;,
+          &quot;cards&quot;
         ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "minLength": 1
+        &quot;properties&quot;: {
+          &quot;id&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1
           },
-          "label": {
-            "type": "string",
-            "minLength": 1
+          &quot;label&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1
           },
-          "description": {
-            "type": "string",
-            "minLength": 1
+          &quot;description&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1
           },
-          "subsections": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "id",
-                "label"
+          &quot;subsections&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;additionalProperties&quot;: false,
+              &quot;required&quot;: [
+                &quot;id&quot;,
+                &quot;label&quot;
               ],
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "minLength": 1
+              &quot;properties&quot;: {
+                &quot;id&quot;: {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;minLength&quot;: 1
                 },
-                "label": {
-                  "type": "string",
-                  "minLength": 1
+                &quot;label&quot;: {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;minLength&quot;: 1
                 }
               }
             }
           },
-          "cards": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "id",
-                "title",
-                "description",
-                "groupId"
+          &quot;cards&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;additionalProperties&quot;: false,
+              &quot;required&quot;: [
+                &quot;id&quot;,
+                &quot;title&quot;,
+                &quot;description&quot;,
+                &quot;groupId&quot;
               ],
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "minLength": 1
+              &quot;properties&quot;: {
+                &quot;id&quot;: {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;minLength&quot;: 1
                 },
-                "title": {
-                  "type": "string",
-                  "minLength": 1
+                &quot;title&quot;: {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;minLength&quot;: 1
                 },
-                "description": {
-                  "type": "string",
-                  "minLength": 1
+                &quot;description&quot;: {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;minLength&quot;: 1
                 },
-                "groupId": {
-                  "type": "string",
-                  "minLength": 1
+                &quot;groupId&quot;: {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;minLength&quot;: 1
                 }
               }
             }
@@ -1330,8 +1330,8 @@ export function LayoutExampleFrame({
       }
     }
   },
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "dual-navigation-layout"
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;title&quot;: &quot;dual-navigation-layout&quot;
 }
 
 ```
@@ -1398,7 +1398,7 @@ export type ProfileLayoutProps = LayoutScope &amp; {
 }
 ```
 
-## 원본 파일
+## 설치 파일
 
 - @components/nfunction/example-layouts-2/DualNavigationLayoutExample.tsx
 - @components/nfunction/example-layouts-2/layout-shared.tsx
@@ -1407,5 +1407,7 @@ export type ProfileLayoutProps = LayoutScope &amp; {
 - @components/nfunction/example-layouts-2/dual-navigation-layout.samples.json
 - @components/nfunction/example-layouts-2/dual-navigation-layout.schema.json
 
-MCP는 선택 사항입니다. MCP가 없어도 위 설치 명령과 예제로 사용할 수 있습니다. 네트워크나 프로젝트 파일 접근이 없으면 적용했다고 주장하지 말고 필요한 작업을 안내하세요.
-</pre>
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.2 (MIT).
+</pre></article></html>

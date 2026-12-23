@@ -1,6 +1,6 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFunction usage</title><pre style="white-space:pre-wrap;overflow-wrap:anywhere"># NFunction — 입력 그룹 · 비밀번호 보기
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>입력 그룹 · 비밀번호 보기 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 입력 그룹 · 비밀번호 보기
 
-항목 ID: example-input-groups-1
+ID: example-input-groups-1
 
 Input Group 아이콘·버튼·도움말을 하나의 입력으로 조합합니다. Input Group 조합 입력 버튼 범위 선택 검증 알림
 
@@ -12,48 +12,48 @@ React·TypeScript·Tailwind v4 프로젝트에서 NFunction 전용 도구로 설
 npx nfunction-saas-ui-mcp@0.1.0-beta.2 add example-input-groups-1
 ```
 
-원본 Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-input-groups-1.json
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-input-groups-1.json
 
-전용 TSX·CSS 및 필요한 지원 파일을 함께 설치합니다. 경로의 @components·@ui·@lib·@hooks는 대상 nfunction-ui.json의 경로·별칭을 따릅니다. src/theme.css도 설치됩니다. 사용 중인 전역 CSS에서 이 파일을 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 변경점을 확인해 병합하세요.
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 nfunction-ui.json의 경로·별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
 
 ## 사용 예제
 
-아래 예제는 공개 기본 설정입니다. 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 실제 데이터·라우터·API는 호스트에서 연결합니다.
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
 
 ### PasswordInputGroupExample.tsx
 
 설치 위치: @components/nfunction/example-input-groups-1/PasswordInputGroupExample.tsx
 
 ```
-"use client"
+&quot;use client&quot;
 
 /** 입력 그룹 · 비밀번호 보기
  * PasswordInputGroupExample.tsx는 선택한 예제 하나의 진입 파일입니다.
  * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
  */
 
-import sampleData from "./input-group-example.samples.json"
-import { useId, useState } from "react"
-import { Eye, EyeOff } from "lucide-react"
+import sampleData from &quot;./input-group-example.samples.json&quot;
+import { useId, useState } from &quot;react&quot;
+import { Eye, EyeOff } from &quot;lucide-react&quot;
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-} from "@/components/ui/input-group"
-import { Field, FieldLabel, FieldDescription } from "@/components/ui/field"
+} from &quot;@/components/ui/input-group&quot;
+import { Field, FieldLabel, FieldDescription } from &quot;@/components/ui/field&quot;
 export default function PasswordInputGroupExample() {
   const id = useId()
-  const [value, setValue] = useState(""),
+  const [value, setValue] = useState(&quot;&quot;),
     [visible, setVisible] = useState(false)
   const projects = structuredClone(sampleData.projects)
   const results = projects.filter((name) =&gt; name.includes(value.trim()))
   return (
-    &lt;section className="mx-auto grid w-full max-w-lg gap-5 p-4"&gt;
+    &lt;section className=&quot;mx-auto grid w-full max-w-lg gap-5 p-4&quot;&gt;
       &lt;Field&gt;
-        &lt;FieldLabel htmlFor={id}&gt;{"예시 비밀번호"}&lt;/FieldLabel&gt;
+        &lt;FieldLabel htmlFor={id}&gt;{&quot;예시 비밀번호&quot;}&lt;/FieldLabel&gt;
         &lt;InputGroup
-          aria-label={"비밀번호 입력"}
+          aria-label={&quot;비밀번호 입력&quot;}
           onBlur={(event) =&gt; {
             if (!event.currentTarget.contains(event.relatedTarget))
               setVisible(false)
@@ -63,34 +63,34 @@ export default function PasswordInputGroupExample() {
             &lt;InputGroupInput
               id={id}
               value={value}
-              type={!visible ? "password" : "text"}
-              autoComplete="off"
-              aria-describedby={id + "-hint"}
+              type={!visible ? &quot;password&quot; : &quot;text&quot;}
+              autoComplete=&quot;off&quot;
+              aria-describedby={id + &quot;-hint&quot;}
               onChange={(event) =&gt; setValue(event.target.value)}
-              placeholder={"테스트용 문자열"}
+              placeholder={&quot;테스트용 문자열&quot;}
             /&gt;
           }
 
-          &lt;InputGroupAddon align={"inline-end"}&gt;
+          &lt;InputGroupAddon align={&quot;inline-end&quot;}&gt;
             {
               &lt;InputGroupButton
-                aria-label={visible ? "비밀번호 숨기기" : "비밀번호 보기"}
+                aria-label={visible ? &quot;비밀번호 숨기기&quot; : &quot;비밀번호 보기&quot;}
                 aria-pressed={visible}
                 aria-controls={id}
                 onClick={() =&gt; setVisible(!visible)}
               &gt;
                 {visible ? (
-                  &lt;EyeOff aria-hidden="true" /&gt;
+                  &lt;EyeOff aria-hidden=&quot;true&quot; /&gt;
                 ) : (
-                  &lt;Eye aria-hidden="true" /&gt;
+                  &lt;Eye aria-hidden=&quot;true&quot; /&gt;
                 )}
               &lt;/InputGroupButton&gt;
             }
           &lt;/InputGroupAddon&gt;
         &lt;/InputGroup&gt;
-        &lt;FieldDescription id={id + "-hint"}&gt;
+        &lt;FieldDescription id={id + &quot;-hint&quot;}&gt;
           {
-            "입력 영역을 벗어나면 다시 숨깁니다. 실제 비밀번호 대신 테스트 문자열을 사용하세요."
+            &quot;입력 영역을 벗어나면 다시 숨깁니다. 실제 비밀번호 대신 테스트 문자열을 사용하세요.&quot;
           }
         &lt;/FieldDescription&gt;
       &lt;/Field&gt;
@@ -106,10 +106,10 @@ export default function PasswordInputGroupExample() {
 
 ```
 {
-  "projects": [
-    "고객 대시보드",
-    "브랜드 가이드",
-    "모바일 앱"
+  &quot;projects&quot;: [
+    &quot;고객 대시보드&quot;,
+    &quot;브랜드 가이드&quot;,
+    &quot;모바일 앱&quot;
   ]
 }
 
@@ -121,18 +121,18 @@ export default function PasswordInputGroupExample() {
 
 ```
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "input-group-example preview samples",
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "projects"
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;title&quot;: &quot;input-group-example preview samples&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;projects&quot;
   ],
-  "properties": {
-    "projects": {
-      "type": "array",
-      "items": {
-        "type": "string"
+  &quot;properties&quot;: {
+    &quot;projects&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;string&quot;
       }
     }
   }
@@ -146,11 +146,13 @@ export default function PasswordInputGroupExample() {
 
 ```
 
-## 원본 파일
+## 설치 파일
 
 - @components/nfunction/example-input-groups-1/PasswordInputGroupExample.tsx
 - @components/nfunction/example-input-groups-1/input-group-example.samples.json
 - @components/nfunction/example-input-groups-1/input-group-example.schema.json
 
-MCP는 선택 사항입니다. MCP가 없어도 위 설치 명령과 예제로 사용할 수 있습니다. 네트워크나 프로젝트 파일 접근이 없으면 적용했다고 주장하지 말고 필요한 작업을 안내하세요.
-</pre>
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.2 (MIT).
+</pre></article></html>

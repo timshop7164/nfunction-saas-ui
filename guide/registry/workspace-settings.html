@@ -1,6 +1,6 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFunction usage</title><pre style="white-space:pre-wrap;overflow-wrap:anywhere"># NFunction — 통합 설정
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>통합 설정 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 통합 설정
 
-항목 ID: workspace-settings
+ID: workspace-settings
 
 일반·알림·접근 정책을 탭/왼쪽 메뉴/한 페이지로 관리합니다.
 
@@ -12,34 +12,34 @@ React·TypeScript·Tailwind v4 프로젝트에서 NFunction 전용 도구로 설
 npx nfunction-saas-ui-mcp@0.1.0-beta.2 add workspace-settings
 ```
 
-원본 Registry: https://timshop7164.github.io/nfunction-saas-ui/r/workspace-settings.json
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/workspace-settings.json
 
-전용 TSX·CSS 및 필요한 지원 파일을 함께 설치합니다. 경로의 @components·@ui·@lib·@hooks는 대상 nfunction-ui.json의 경로·별칭을 따릅니다. src/theme.css도 설치됩니다. 사용 중인 전역 CSS에서 이 파일을 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 변경점을 확인해 병합하세요.
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 nfunction-ui.json의 경로·별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
 
 ## 사용 예제
 
-아래 예제는 공개 기본 설정입니다. 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 실제 데이터·라우터·API는 호스트에서 연결합니다.
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
 
 ### Example.tsx
 
 설치 위치: @components/nfunction/workspace-settings/Example.tsx
 
 ```
-"use client"
+&quot;use client&quot;
 
-import sampleData from "./workspace-settings.samples.json"
+import sampleData from &quot;./workspace-settings.samples.json&quot;
 
-import { Checkbox } from "@/components/ui/checkbox"
+import { Checkbox } from &quot;@/components/ui/checkbox&quot;
 import { useState } from 'react'
 import { SaasWorkspaceSettings, type SaasWorkspaceSettingsValue } from '@/components/saas-ui-lab/workspace-settings'
 
 export default function SettingsExample() {
   const [value, setValue] = useState&lt;SaasWorkspaceSettingsValue&gt;(structuredClone(sampleData.initialValue) as SaasWorkspaceSettingsValue)
   const [fail, setFail] = useState(false)
-  return &lt;div className="grid gap-4"&gt;&lt;label className="flex items-center gap-2"&gt;&lt;Checkbox checked={fail} onCheckedChange={checked =&gt; setFail(checked === true)}/&gt;저장 실패 예제&lt;/label&gt;&lt;SaasWorkspaceSettings
-    title={"통합 설정"}
+  return &lt;div className=&quot;grid gap-4&quot;&gt;&lt;label className=&quot;flex items-center gap-2&quot;&gt;&lt;Checkbox checked={fail} onCheckedChange={checked =&gt; setFail(checked === true)}/&gt;저장 실패 예제&lt;/label&gt;&lt;SaasWorkspaceSettings
+    title={&quot;통합 설정&quot;}
     value={value}
-    layout="tabs"
+    layout=&quot;tabs&quot;
     readOnly={false}
     onSave={async (draft, original) =&gt; {
       // Await your API here and validate original/revision on the server.
@@ -60,17 +60,17 @@ export default function SettingsExample() {
 
 ```
 {
-  "initialValue": {
-    "name": "Acme Studio",
-    "slug": "acme-studio",
-    "contactEmail": "hello@example.com",
-    "locale": "ko",
-    "timeZone": "Asia/Seoul",
-    "emailNotifications": true,
-    "weeklyDigest": false,
-    "securityAlerts": true,
-    "visibility": "private",
-    "sessionMinutes": 60
+  &quot;initialValue&quot;: {
+    &quot;name&quot;: &quot;Acme Studio&quot;,
+    &quot;slug&quot;: &quot;acme-studio&quot;,
+    &quot;contactEmail&quot;: &quot;hello@example.com&quot;,
+    &quot;locale&quot;: &quot;ko&quot;,
+    &quot;timeZone&quot;: &quot;Asia/Seoul&quot;,
+    &quot;emailNotifications&quot;: true,
+    &quot;weeklyDigest&quot;: false,
+    &quot;securityAlerts&quot;: true,
+    &quot;visibility&quot;: &quot;private&quot;,
+    &quot;sessionMinutes&quot;: 60
   }
 }
 
@@ -82,59 +82,59 @@ export default function SettingsExample() {
 
 ```
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "workspace-settings sample data",
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "initialValue"
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;title&quot;: &quot;workspace-settings sample data&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;initialValue&quot;
   ],
-  "properties": {
-    "initialValue": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "name",
-        "slug",
-        "contactEmail",
-        "locale",
-        "timeZone",
-        "emailNotifications",
-        "weeklyDigest",
-        "securityAlerts",
-        "visibility",
-        "sessionMinutes"
+  &quot;properties&quot;: {
+    &quot;initialValue&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;additionalProperties&quot;: false,
+      &quot;required&quot;: [
+        &quot;name&quot;,
+        &quot;slug&quot;,
+        &quot;contactEmail&quot;,
+        &quot;locale&quot;,
+        &quot;timeZone&quot;,
+        &quot;emailNotifications&quot;,
+        &quot;weeklyDigest&quot;,
+        &quot;securityAlerts&quot;,
+        &quot;visibility&quot;,
+        &quot;sessionMinutes&quot;
       ],
-      "properties": {
-        "name": {
-          "type": "string"
+      &quot;properties&quot;: {
+        &quot;name&quot;: {
+          &quot;type&quot;: &quot;string&quot;
         },
-        "slug": {
-          "type": "string"
+        &quot;slug&quot;: {
+          &quot;type&quot;: &quot;string&quot;
         },
-        "contactEmail": {
-          "type": "string"
+        &quot;contactEmail&quot;: {
+          &quot;type&quot;: &quot;string&quot;
         },
-        "locale": {
-          "type": "string"
+        &quot;locale&quot;: {
+          &quot;type&quot;: &quot;string&quot;
         },
-        "timeZone": {
-          "type": "string"
+        &quot;timeZone&quot;: {
+          &quot;type&quot;: &quot;string&quot;
         },
-        "emailNotifications": {
-          "type": "boolean"
+        &quot;emailNotifications&quot;: {
+          &quot;type&quot;: &quot;boolean&quot;
         },
-        "weeklyDigest": {
-          "type": "boolean"
+        &quot;weeklyDigest&quot;: {
+          &quot;type&quot;: &quot;boolean&quot;
         },
-        "securityAlerts": {
-          "type": "boolean"
+        &quot;securityAlerts&quot;: {
+          &quot;type&quot;: &quot;boolean&quot;
         },
-        "visibility": {
-          "type": "string"
+        &quot;visibility&quot;: {
+          &quot;type&quot;: &quot;string&quot;
         },
-        "sessionMinutes": {
-          "type": "integer"
+        &quot;sessionMinutes&quot;: {
+          &quot;type&quot;: &quot;integer&quot;
         }
       }
     }
@@ -170,7 +170,7 @@ export type SaasWorkspaceSettingsProps = {
 }
 ```
 
-## 원본 파일
+## 설치 파일
 
 - @components/saas-ui-lab/workspace-settings.tsx
 - @components/saas-ui-lab/workspace-settings.css
@@ -178,5 +178,7 @@ export type SaasWorkspaceSettingsProps = {
 - @components/nfunction/workspace-settings/workspace-settings.samples.json
 - @components/nfunction/workspace-settings/workspace-settings.schema.json
 
-MCP는 선택 사항입니다. MCP가 없어도 위 설치 명령과 예제로 사용할 수 있습니다. 네트워크나 프로젝트 파일 접근이 없으면 적용했다고 주장하지 말고 필요한 작업을 안내하세요.
-</pre>
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.2 (MIT).
+</pre></article></html>

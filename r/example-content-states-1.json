@@ -3,6 +3,7 @@
   "name": "example-content-states-1",
   "title": "빈 화면·로딩·오류 · 로딩",
   "description": "Content States 데이터 화면의 비어 있음·대기·실패를 공통으로 표현합니다. content-states 빈 화면·로딩·오류",
+  "type": "registry:block",
   "dependencies": [
     "react"
   ],
@@ -14,22 +15,21 @@
   "files": [
     {
       "path": "examples/example-content-states-1/LoadingContentExample.tsx",
-      "content": "\"use client\"\n\n/** 빈 화면·로딩·오류 · 로딩\n * LoadingContentExample.tsx는 선택한 예제 하나의 진입 파일입니다.\n * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.\n */\n\nimport { useRef, useEffect, useState } from \"react\"\nimport { Button } from \"@/components/ui/button\"\nimport { ContentState } from \"@/components/ui/content-state\"\nimport sampleData from \"./content-state-example.samples.json\"\nexport default function LoadingContentExample() {\n  const [done, setDone] = useState(false),\n    [busy, setBusy] = useState(false),\n    timer = useRef<ReturnType<typeof setTimeout> | null>(null)\n  useEffect(\n    () => () => {\n      if (timer.current) clearTimeout(timer.current)\n    },\n    [],\n  )\n  const item = sampleData.states[1]\n  return (\n    <div className=\"mx-auto grid w-full max-w-lg min-w-0 gap-4 p-4\">\n      {done ? (\n        <>\n          <p\n            role=\"status\"\n            className=\"text-sm\"\n          >\n            {sampleData.complete}\n          </p>\n          <Button\n            variant=\"outline\"\n            onClick={() => setDone(false)}\n          >\n            다시 확인\n          </Button>\n        </>\n      ) : (\n        <ContentState\n          state={item.state as \"empty\" | \"loading\" | \"error\"}\n          title={item.title}\n          description={item.description}\n          actionLabel={undefined}\n          onAction={undefined}\n          busy={busy}\n        />\n      )}\n    </div>\n  )\n}\n",
+      "target": "@components/nfunction/example-content-states-1/LoadingContentExample.tsx",
       "type": "registry:component",
-      "target": "@components/nfunction/example-content-states-1/LoadingContentExample.tsx"
+      "content": "\"use client\"\n\n/** 빈 화면·로딩·오류 · 로딩\n * LoadingContentExample.tsx는 선택한 예제 하나의 진입 파일입니다.\n * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.\n */\n\nimport { useRef, useEffect, useState } from \"react\"\nimport { Button } from \"@/components/ui/button\"\nimport { ContentState } from \"@/components/ui/content-state\"\nimport sampleData from \"./content-state-example.samples.json\"\nexport default function LoadingContentExample() {\n  const [done, setDone] = useState(false),\n    [busy, setBusy] = useState(false),\n    timer = useRef<ReturnType<typeof setTimeout> | null>(null)\n  useEffect(\n    () => () => {\n      if (timer.current) clearTimeout(timer.current)\n    },\n    [],\n  )\n  const item = sampleData.states[1]\n  return (\n    <div className=\"mx-auto grid w-full max-w-lg min-w-0 gap-4 p-4\">\n      {done ? (\n        <>\n          <p\n            role=\"status\"\n            className=\"text-sm\"\n          >\n            {sampleData.complete}\n          </p>\n          <Button\n            variant=\"outline\"\n            onClick={() => setDone(false)}\n          >\n            다시 확인\n          </Button>\n        </>\n      ) : (\n        <ContentState\n          state={item.state as \"empty\" | \"loading\" | \"error\"}\n          title={item.title}\n          description={item.description}\n          actionLabel={undefined}\n          onAction={undefined}\n          busy={busy}\n        />\n      )}\n    </div>\n  )\n}\n"
     },
     {
       "path": "examples/example-content-states-1/content-state-example.samples.json",
-      "content": "{\n  \"states\": [\n    {\n      \"state\": \"empty\",\n      \"title\": \"아직 등록한 항목이 없습니다.\",\n      \"description\": \"첫 항목을 만들어 업무를 시작하세요.\"\n    },\n    {\n      \"state\": \"loading\",\n      \"title\": \"자료를 불러오는 중입니다.\",\n      \"description\": \"잠시 기다려 주세요.\"\n    },\n    {\n      \"state\": \"error\",\n      \"title\": \"자료를 불러오지 못했습니다.\",\n      \"description\": \"이전 입력을 유지하고 다시 시도할 수 있습니다.\"\n    }\n  ],\n  \"complete\": \"샘플 동작을 완료했습니다. 실제 데이터는 호스트 콜백으로 연결하세요.\"\n}\n",
+      "target": "@components/nfunction/example-content-states-1/content-state-example.samples.json",
       "type": "registry:file",
-      "target": "@components/nfunction/example-content-states-1/content-state-example.samples.json"
+      "content": "{\n  \"states\": [\n    {\n      \"state\": \"empty\",\n      \"title\": \"아직 등록한 항목이 없습니다.\",\n      \"description\": \"첫 항목을 만들어 업무를 시작하세요.\"\n    },\n    {\n      \"state\": \"loading\",\n      \"title\": \"자료를 불러오는 중입니다.\",\n      \"description\": \"잠시 기다려 주세요.\"\n    },\n    {\n      \"state\": \"error\",\n      \"title\": \"자료를 불러오지 못했습니다.\",\n      \"description\": \"이전 입력을 유지하고 다시 시도할 수 있습니다.\"\n    }\n  ],\n  \"complete\": \"샘플 동작을 완료했습니다. 실제 데이터는 호스트 콜백으로 연결하세요.\"\n}\n"
     },
     {
       "path": "examples/example-content-states-1/content-state-example.schema.json",
-      "content": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"content-state-example samples\",\n  \"type\": \"object\",\n  \"additionalProperties\": false,\n  \"required\": [\n    \"states\",\n    \"complete\"\n  ],\n  \"properties\": {\n    \"states\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"additionalProperties\": false,\n        \"required\": [\n          \"state\",\n          \"title\",\n          \"description\"\n        ],\n        \"properties\": {\n          \"state\": {\n            \"type\": \"string\"\n          },\n          \"title\": {\n            \"type\": \"string\"\n          },\n          \"description\": {\n            \"type\": \"string\"\n          }\n        }\n      }\n    },\n    \"complete\": {\n      \"type\": \"string\"\n    }\n  }\n}\n",
+      "target": "@components/nfunction/example-content-states-1/content-state-example.schema.json",
       "type": "registry:file",
-      "target": "@components/nfunction/example-content-states-1/content-state-example.schema.json"
+      "content": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"content-state-example samples\",\n  \"type\": \"object\",\n  \"additionalProperties\": false,\n  \"required\": [\n    \"states\",\n    \"complete\"\n  ],\n  \"properties\": {\n    \"states\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"additionalProperties\": false,\n        \"required\": [\n          \"state\",\n          \"title\",\n          \"description\"\n        ],\n        \"properties\": {\n          \"state\": {\n            \"type\": \"string\"\n          },\n          \"title\": {\n            \"type\": \"string\"\n          },\n          \"description\": {\n            \"type\": \"string\"\n          }\n        }\n      }\n    },\n    \"complete\": {\n      \"type\": \"string\"\n    }\n  }\n}\n"
     }
-  ],
-  "type": "registry:block"
+  ]
 }

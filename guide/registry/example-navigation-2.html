@@ -1,6 +1,6 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFunction usage</title><pre style="white-space:pre-wrap;overflow-wrap:anywhere"># NFunction — 메뉴·탐색 · 탭 탐색
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>메뉴·탐색 · 탭 탐색 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 메뉴·탐색 · 탭 탐색
 
-항목 ID: example-navigation-2
+ID: example-navigation-2
 
 Navigation 다음 목적지를 편안하게 찾는 방법. navigation sidebar breadcrumb command menu 헤더 내비게이션 검색
 
@@ -12,20 +12,20 @@ React·TypeScript·Tailwind v4 프로젝트에서 NFunction 전용 도구로 설
 npx nfunction-saas-ui-mcp@0.1.0-beta.2 add example-navigation-2
 ```
 
-원본 Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-navigation-2.json
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-navigation-2.json
 
-전용 TSX·CSS 및 필요한 지원 파일을 함께 설치합니다. 경로의 @components·@ui·@lib·@hooks는 대상 nfunction-ui.json의 경로·별칭을 따릅니다. src/theme.css도 설치됩니다. 사용 중인 전역 CSS에서 이 파일을 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 변경점을 확인해 병합하세요.
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 nfunction-ui.json의 경로·별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
 
 ## 사용 예제
 
-아래 예제는 공개 기본 설정입니다. 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 실제 데이터·라우터·API는 호스트에서 연결합니다.
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
 
 ### ProjectTabsExample.tsx
 
 설치 위치: @components/nfunction/example-navigation-2/ProjectTabsExample.tsx
 
 ```
-"use client"
+&quot;use client&quot;
 
 /** 메뉴·탐색 · 탭 탐색
  * ProjectTabsExample.tsx는 선택한 예제 하나의 진입 파일입니다.
@@ -35,14 +35,14 @@ npx nfunction-saas-ui-mcp@0.1.0-beta.2 add example-navigation-2
 /** 이 TSX와 navigation-shared.tsx, 공통 화면 틀 NavigationExampleFrame.tsx,
  * navigation-example.css, project-tabs.samples.json을 함께 사용하세요.
  */
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
-import { NavigationExampleFrame } from "./NavigationExampleFrame"
+import { Tabs, TabsList, TabsTrigger, TabsContent } from &quot;@/components/ui/tabs&quot;
+import { NavigationExampleFrame } from &quot;./NavigationExampleFrame&quot;
 import {
   uniqueNavigationItems,
   useNavigationSelection,
   type NavigationStateProps,
-} from "./navigation-shared"
-import sampleData from "./project-tabs.samples.json"
+} from &quot;./navigation-shared&quot;
+import sampleData from &quot;./project-tabs.samples.json&quot;
 
 export type NavigationTab = {
   id: string
@@ -69,8 +69,8 @@ export function ProjectTabsView({
   return (
     &lt;NavigationExampleFrame
       {...state}
-      title="같은 맥락, 다른 정보."
-      description="탭을 클릭하거나 방향키로 이동할 수 있어요."
+      title=&quot;같은 맥락, 다른 정보.&quot;
+      description=&quot;탭을 클릭하거나 방향키로 이동할 수 있어요.&quot;
     &gt;
       {list.length ? (
         &lt;Tabs
@@ -79,8 +79,8 @@ export function ProjectTabsView({
             if (!unavailable) choose(id)
           }}
         &gt;
-          &lt;div className="navigation-tabs-scroll"&gt;
-            &lt;TabsList aria-label="프로젝트 정보"&gt;
+          &lt;div className=&quot;navigation-tabs-scroll&quot;&gt;
+            &lt;TabsList aria-label=&quot;프로젝트 정보&quot;&gt;
               {list.map((tab) =&gt; (
                 &lt;TabsTrigger
                   key={tab.id}
@@ -97,17 +97,17 @@ export function ProjectTabsView({
               key={tab.id}
               value={tab.id}
             &gt;
-              &lt;div className="navigation-tab-panel"&gt;
+              &lt;div className=&quot;navigation-tab-panel&quot;&gt;
                 &lt;h4&gt;{tab.title}&lt;/h4&gt;
                 {tab.description &amp;&amp; &lt;p&gt;{tab.description}&lt;/p&gt;}
                 {tab.metric &amp;&amp; (
-                  &lt;div className="navigation-inline-stat"&gt;
+                  &lt;div className=&quot;navigation-inline-stat&quot;&gt;
                     &lt;span&gt;{tab.metric.label}&lt;/span&gt;
                     &lt;strong&gt;{tab.metric.value}&lt;/strong&gt;
                   &lt;/div&gt;
                 )}
                 {tab.entries &amp;&amp; (
-                  &lt;ul className="navigation-records"&gt;
+                  &lt;ul className=&quot;navigation-records&quot;&gt;
                     {uniqueNavigationItems(tab.entries).map((entry) =&gt; (
                       &lt;li key={entry.id}&gt;
                         &lt;span&gt;{entry.label}&lt;/span&gt;
@@ -122,8 +122,8 @@ export function ProjectTabsView({
         &lt;/Tabs&gt;
       ) : (
         &lt;p
-          role="status"
-          className="navigation-empty"
+          role=&quot;status&quot;
+          className=&quot;navigation-empty&quot;
         &gt;
           표시할 탭이 없습니다.
         &lt;/p&gt;
@@ -134,7 +134,7 @@ export function ProjectTabsView({
 export default function ProjectTabsExample({
   tabs = sampleData.tabs,
   ...props
-}: Omit&lt;ProjectTabsViewProps, "tabs"&gt; &amp; {
+}: Omit&lt;ProjectTabsViewProps, &quot;tabs&quot;&gt; &amp; {
   tabs?: readonly NavigationTab[]
 } = {}) {
   return (
@@ -152,11 +152,11 @@ export default function ProjectTabsExample({
 설치 위치: @components/nfunction/example-navigation-2/navigation-shared.tsx
 
 ```
-"use client"
+&quot;use client&quot;
 
-import { useEffect, useState, type MouseEvent, type ReactNode } from "react"
-import { Folder, LayoutDashboard, Settings2, Users } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { useEffect, useState, type MouseEvent, type ReactNode } from &quot;react&quot;
+import { Folder, LayoutDashboard, Settings2, Users } from &quot;lucide-react&quot;
+import { Button } from &quot;@/components/ui/button&quot;
 
 export type NavigationItem = {
   id: string
@@ -198,7 +198,7 @@ export function useNavigationSelection&lt;T extends { id: string }&gt;(
   onChange?: (id: string) =&gt; void,
   selectFirst = true,
 ) {
-  const fallback = selectFirst ? (items[0]?.id ?? "") : ""
+  const fallback = selectFirst ? (items[0]?.id ?? &quot;&quot;) : &quot;&quot;
   const [local, setLocal] = useState(fallback)
   const signature = JSON.stringify(items.map((item) =&gt; item.id)),
     candidate = value ?? local
@@ -227,8 +227,8 @@ export function NavigationIcon({ name }: { name?: string }) {
         team: Users,
         settings: Settings2,
       } as Record&lt;string, typeof Folder&gt;
-    )[name ?? ""] ?? Folder
-  return &lt;Icon aria-hidden="true" /&gt;
+    )[name ?? &quot;&quot;] ?? Folder
+  return &lt;Icon aria-hidden=&quot;true&quot; /&gt;
 }
 export function NavigationItemButton({
   item,
@@ -243,7 +243,7 @@ export function NavigationItemButton({
   disabled?: boolean
   collapsed?: boolean
   onChoose: (id: string) =&gt; void
-  onNavigate?: NavigationSelectionProps["onNavigate"]
+  onNavigate?: NavigationSelectionProps[&quot;onNavigate&quot;]
 }) {
   function click(event: MouseEvent&lt;HTMLElement&gt;) {
     if (
@@ -268,12 +268,12 @@ export function NavigationItemButton({
   return item.href &amp;&amp; !disabled ? (
     &lt;Button
       asChild
-      variant={selected ? "secondary" : "ghost"}
+      variant={selected ? &quot;secondary&quot; : &quot;ghost&quot;}
     &gt;
       &lt;a
         href={item.href}
         aria-label={item.label}
-        aria-current={selected ? "page" : undefined}
+        aria-current={selected ? &quot;page&quot; : undefined}
         onClick={click}
       &gt;
         {content}
@@ -281,10 +281,10 @@ export function NavigationItemButton({
     &lt;/Button&gt;
   ) : (
     &lt;Button
-      type="button"
-      variant={selected ? "secondary" : "ghost"}
+      type=&quot;button&quot;
+      variant={selected ? &quot;secondary&quot; : &quot;ghost&quot;}
       aria-label={item.label}
-      aria-current={selected ? "page" : undefined}
+      aria-current={selected ? &quot;page&quot; : undefined}
       disabled={disabled}
       onClick={click}
     &gt;
@@ -297,19 +297,19 @@ export function NavigationContent({
   renderContent,
 }: {
   item?: NavigationItem
-  renderContent?: NavigationSelectionProps["renderContent"]
+  renderContent?: NavigationSelectionProps[&quot;renderContent&quot;]
 }) {
   if (!item)
     return (
       &lt;p
-        role="status"
-        className="navigation-empty"
+        role=&quot;status&quot;
+        className=&quot;navigation-empty&quot;
       &gt;
         표시할 메뉴가 없습니다.
       &lt;/p&gt;
     )
   return (
-    &lt;div className="navigation-page"&gt;
+    &lt;div className=&quot;navigation-page&quot;&gt;
       {renderContent ? (
         renderContent(item)
       ) : (
@@ -318,7 +318,7 @@ export function NavigationContent({
           &lt;h4&gt;{item.label}&lt;/h4&gt;
           {item.description &amp;&amp; &lt;p&gt;{item.description}&lt;/p&gt;}
           {item.value !== undefined &amp;&amp; (
-            &lt;div className="navigation-metric"&gt;
+            &lt;div className=&quot;navigation-metric&quot;&gt;
               &lt;strong&gt;{item.value}&lt;/strong&gt;
               &lt;span&gt;{item.metricLabel}&lt;/span&gt;
             &lt;/div&gt;
@@ -336,13 +336,13 @@ export function NavigationContent({
 설치 위치: @components/nfunction/example-navigation-2/NavigationExampleFrame.tsx
 
 ```
-"use client"
+&quot;use client&quot;
 
 /** 공통 화면 틀과 navigation-example.css는 선택 예제에 필요한 파일입니다. */
-import { useId, type ReactNode } from "react"
-import { FormFeedback } from "@/components/ui/form-feedback"
-import type { NavigationStateProps } from "./navigation-shared"
-import "./navigation-example.css"
+import { useId, type ReactNode } from &quot;react&quot;
+import { FormFeedback } from &quot;@/components/ui/form-feedback&quot;
+import type { NavigationStateProps } from &quot;./navigation-shared&quot;
+import &quot;./navigation-example.css&quot;
 
 export function NavigationExampleFrame({
   title,
@@ -360,25 +360,25 @@ export function NavigationExampleFrame({
   const id = useId()
   return (
     &lt;section
-      className="sul-navigation-example"
+      className=&quot;sul-navigation-example&quot;
       aria-labelledby={id}
       aria-busy={loading || undefined}
     &gt;
-      &lt;header className="navigation-heading"&gt;
+      &lt;header className=&quot;navigation-heading&quot;&gt;
         &lt;h3 id={id}&gt;{title}&lt;/h3&gt;
         &lt;p&gt;{description}&lt;/p&gt;
       &lt;/header&gt;
       {(loading || error) &amp;&amp; (
-        &lt;div className="navigation-feedback"&gt;
+        &lt;div className=&quot;navigation-feedback&quot;&gt;
           &lt;FormFeedback
-            tone={loading ? "info" : "error"}
-            title={loading ? "내비게이션 데이터를 불러오고 있습니다." : error}
+            tone={loading ? &quot;info&quot; : &quot;error&quot;}
+            title={loading ? &quot;내비게이션 데이터를 불러오고 있습니다.&quot; : error}
             onRetry={!loading &amp;&amp; !disabled ? onRetry : undefined}
           /&gt;
         &lt;/div&gt;
       )}
       {children}
-      &lt;p className="navigation-note"&gt;
+      &lt;p className=&quot;navigation-note&quot;&gt;
         기본 예제의 선택은 화면 메모리에만 유지됩니다. 실제 경로와 데이터는
         사용하는 서비스에서 연결하세요.
       &lt;/p&gt;
@@ -433,7 +433,7 @@ export function NavigationExampleFrame({
   margin-bottom: var(--space-20);
 }
 
-.sul-navigation-example [data-slot="button"] {
+.sul-navigation-example [data-slot=&quot;button&quot;] {
   max-width: 100%;
   min-width: var(--space-44);
   min-height: calc(var(--theme-control-height) * 44 / 36);
@@ -456,7 +456,7 @@ export function NavigationExampleFrame({
   background: var(--card);
 }
 
-.sul-navigation-example .navigation-sidebar[data-collapsed="true"] {
+.sul-navigation-example .navigation-sidebar[data-collapsed=&quot;true&quot;] {
   grid-template-columns: var(--space-44) minmax(0, 1fr);
 }
 
@@ -470,7 +470,7 @@ export function NavigationExampleFrame({
   margin-top: var(--space-12);
 }
 
-.sul-navigation-example .navigation-sidebar nav [data-slot="button"] {
+.sul-navigation-example .navigation-sidebar nav [data-slot=&quot;button&quot;] {
   justify-content: flex-start;
   width: 100%;
   padding: var(--space-10);
@@ -538,12 +538,12 @@ export function NavigationExampleFrame({
   overflow-x: auto;
 }
 
-.sul-navigation-example [role="tablist"] {
+.sul-navigation-example [role=&quot;tablist&quot;] {
   height: auto;
   min-height: var(--space-48);
 }
 
-.sul-navigation-example [role="tab"] {
+.sul-navigation-example [role=&quot;tab&quot;] {
   min-height: var(--space-44);
   padding: var(--space-10) var(--space-16);
 }
@@ -672,7 +672,7 @@ export function NavigationExampleFrame({
   max-width: calc(100vw - var(--space-32));
 }
 
-.sul-navigation-popup [role="menuitemradio"] {
+.sul-navigation-popup [role=&quot;menuitemradio&quot;] {
   min-height: var(--space-44);
   white-space: normal;
   overflow-wrap: anywhere;
@@ -684,7 +684,7 @@ export function NavigationExampleFrame({
   overflow: hidden;
 }
 
-.sul-navigation-command-dialog [data-slot="command-input-wrapper"] {
+.sul-navigation-command-dialog [data-slot=&quot;command-input-wrapper&quot;] {
   padding-right: var(--space-56);
 }
 
@@ -701,11 +701,11 @@ export function NavigationExampleFrame({
 }
 
 @media (max-width: 420px) {
-  .sul-navigation-example .navigation-sidebar[data-collapsed="false"] {
+  .sul-navigation-example .navigation-sidebar[data-collapsed=&quot;false&quot;] {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .sul-navigation-example .navigation-sidebar[data-collapsed="false"] nav {
+  .sul-navigation-example .navigation-sidebar[data-collapsed=&quot;false&quot;] nav {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -718,55 +718,55 @@ export function NavigationExampleFrame({
 
 ```
 {
-  "tabs": [
+  &quot;tabs&quot;: [
     {
-      "id": "overview",
-      "label": "개요",
-      "title": "브랜드 리뉴얼",
-      "description": "새로운 브랜드의 모습을 함께 만들고 있습니다.",
-      "metric": {
-        "label": "완료한 작업",
-        "value": "12 / 18"
+      &quot;id&quot;: &quot;overview&quot;,
+      &quot;label&quot;: &quot;개요&quot;,
+      &quot;title&quot;: &quot;브랜드 리뉴얼&quot;,
+      &quot;description&quot;: &quot;새로운 브랜드의 모습을 함께 만들고 있습니다.&quot;,
+      &quot;metric&quot;: {
+        &quot;label&quot;: &quot;완료한 작업&quot;,
+        &quot;value&quot;: &quot;12 / 18&quot;
       }
     },
     {
-      "id": "activity",
-      "label": "활동",
-      "title": "최근 활동",
-      "entries": [
+      &quot;id&quot;: &quot;activity&quot;,
+      &quot;label&quot;: &quot;활동&quot;,
+      &quot;title&quot;: &quot;최근 활동&quot;,
+      &quot;entries&quot;: [
         {
-          "id": "activity-0",
-          "label": "김지우님이 시안을 올렸습니다."
+          &quot;id&quot;: &quot;activity-0&quot;,
+          &quot;label&quot;: &quot;김지우님이 시안을 올렸습니다.&quot;
         },
         {
-          "id": "activity-1",
-          "label": "서하린님이 작업을 완료했습니다."
+          &quot;id&quot;: &quot;activity-1&quot;,
+          &quot;label&quot;: &quot;서하린님이 작업을 완료했습니다.&quot;
         },
         {
-          "id": "activity-2",
-          "label": "민유진님이 피드백을 남겼습니다."
+          &quot;id&quot;: &quot;activity-2&quot;,
+          &quot;label&quot;: &quot;민유진님이 피드백을 남겼습니다.&quot;
         }
       ]
     },
     {
-      "id": "files",
-      "label": "파일",
-      "title": "프로젝트 파일",
-      "entries": [
+      &quot;id&quot;: &quot;files&quot;,
+      &quot;label&quot;: &quot;파일&quot;,
+      &quot;title&quot;: &quot;프로젝트 파일&quot;,
+      &quot;entries&quot;: [
         {
-          "id": "file-0",
-          "label": "brand-guide.pdf",
-          "meta": "최근 수정"
+          &quot;id&quot;: &quot;file-0&quot;,
+          &quot;label&quot;: &quot;brand-guide.pdf&quot;,
+          &quot;meta&quot;: &quot;최근 수정&quot;
         },
         {
-          "id": "file-1",
-          "label": "wireframe.fig",
-          "meta": "최근 수정"
+          &quot;id&quot;: &quot;file-1&quot;,
+          &quot;label&quot;: &quot;wireframe.fig&quot;,
+          &quot;meta&quot;: &quot;최근 수정&quot;
         },
         {
-          "id": "file-2",
-          "label": "meeting-notes.md",
-          "meta": "최근 수정"
+          &quot;id&quot;: &quot;file-2&quot;,
+          &quot;label&quot;: &quot;meeting-notes.md&quot;,
+          &quot;meta&quot;: &quot;최근 수정&quot;
         }
       ]
     }
@@ -781,72 +781,72 @@ export function NavigationExampleFrame({
 
 ```
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "tabs"
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;tabs&quot;
   ],
-  "properties": {
-    "tabs": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id",
-          "label",
-          "title"
+  &quot;properties&quot;: {
+    &quot;tabs&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;additionalProperties&quot;: false,
+        &quot;required&quot;: [
+          &quot;id&quot;,
+          &quot;label&quot;,
+          &quot;title&quot;
         ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "minLength": 1
+        &quot;properties&quot;: {
+          &quot;id&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1
           },
-          "label": {
-            "type": "string"
+          &quot;label&quot;: {
+            &quot;type&quot;: &quot;string&quot;
           },
-          "title": {
-            "type": "string"
+          &quot;title&quot;: {
+            &quot;type&quot;: &quot;string&quot;
           },
-          "description": {
-            "type": "string"
+          &quot;description&quot;: {
+            &quot;type&quot;: &quot;string&quot;
           },
-          "metric": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "label",
-              "value"
+          &quot;metric&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;additionalProperties&quot;: false,
+            &quot;required&quot;: [
+              &quot;label&quot;,
+              &quot;value&quot;
             ],
-            "properties": {
-              "label": {
-                "type": "string"
+            &quot;properties&quot;: {
+              &quot;label&quot;: {
+                &quot;type&quot;: &quot;string&quot;
               },
-              "value": {
-                "type": "string"
+              &quot;value&quot;: {
+                &quot;type&quot;: &quot;string&quot;
               }
             }
           },
-          "entries": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "id",
-                "label"
+          &quot;entries&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;additionalProperties&quot;: false,
+              &quot;required&quot;: [
+                &quot;id&quot;,
+                &quot;label&quot;
               ],
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "minLength": 1
+              &quot;properties&quot;: {
+                &quot;id&quot;: {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;minLength&quot;: 1
                 },
-                "label": {
-                  "type": "string"
+                &quot;label&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
                 },
-                "meta": {
-                  "type": "string"
+                &quot;meta&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
                 }
               }
             }
@@ -903,7 +903,7 @@ export type NavigationSelectionProps = {
 }
 ```
 
-## 원본 파일
+## 설치 파일
 
 - @components/nfunction/example-navigation-2/ProjectTabsExample.tsx
 - @components/nfunction/example-navigation-2/navigation-shared.tsx
@@ -912,5 +912,7 @@ export type NavigationSelectionProps = {
 - @components/nfunction/example-navigation-2/project-tabs.samples.json
 - @components/nfunction/example-navigation-2/project-tabs.schema.json
 
-MCP는 선택 사항입니다. MCP가 없어도 위 설치 명령과 예제로 사용할 수 있습니다. 네트워크나 프로젝트 파일 접근이 없으면 적용했다고 주장하지 말고 필요한 작업을 안내하세요.
-</pre>
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.2 (MIT).
+</pre></article></html>

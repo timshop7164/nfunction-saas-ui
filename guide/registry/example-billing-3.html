@@ -1,6 +1,6 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFunction usage</title><pre style="white-space:pre-wrap;overflow-wrap:anywhere"># NFunction — 요금·결제 · 청구 내역
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>요금·결제 · 청구 내역 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 요금·결제 · 청구 내역
 
-항목 ID: example-billing-3
+ID: example-billing-3
 
 Billing 플랜부터 사용량까지 투명하게 보여주기. billing pricing subscription payment plan invoice 요금제 구독 청구 카드
 
@@ -12,38 +12,38 @@ React·TypeScript·Tailwind v4 프로젝트에서 NFunction 전용 도구로 설
 npx nfunction-saas-ui-mcp@0.1.0-beta.2 add example-billing-3
 ```
 
-원본 Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-billing-3.json
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-billing-3.json
 
-전용 TSX·CSS 및 필요한 지원 파일을 함께 설치합니다. 경로의 @components·@ui·@lib·@hooks는 대상 nfunction-ui.json의 경로·별칭을 따릅니다. src/theme.css도 설치됩니다. 사용 중인 전역 CSS에서 이 파일을 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 변경점을 확인해 병합하세요.
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 nfunction-ui.json의 경로·별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
 
 ## 사용 예제
 
-아래 예제는 공개 기본 설정입니다. 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 실제 데이터·라우터·API는 호스트에서 연결합니다.
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
 
 ### InvoiceHistoryExample.tsx
 
 설치 위치: @components/nfunction/example-billing-3/InvoiceHistoryExample.tsx
 
 ```
-"use client"
+&quot;use client&quot;
 
 /** 요금·결제 · 청구 내역
  * InvoiceHistoryExample.tsx는 선택한 예제 하나의 진입 파일입니다.
  * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
  */
 
-import { useState } from "react"
-import { Download } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
+import { useState } from &quot;react&quot;
+import { Download } from &quot;lucide-react&quot;
+import { Button } from &quot;@/components/ui/button&quot;
+import { Badge } from &quot;@/components/ui/badge&quot;
 import {
   Select,
   SelectTrigger,
   SelectValue,
   SelectContent,
   SelectItem,
-} from "@/components/ui/select"
-import { BillingExampleFrame } from "./BillingExampleFrame"
+} from &quot;@/components/ui/select&quot;
+import { BillingExampleFrame } from &quot;./BillingExampleFrame&quot;
 import {
   BillingResult,
   billingRecords,
@@ -51,16 +51,16 @@ import {
   validBillingDate,
   useBillingRequest,
   type BillingRequestContext,
-} from "./billing-shared"
-import sampleData from "./invoice-history.samples.json"
-export { BillingActionError } from "./billing-shared"
+} from &quot;./billing-shared&quot;
+import sampleData from &quot;./invoice-history.samples.json&quot;
+export { BillingActionError } from &quot;./billing-shared&quot;
 export type BillingInvoice = {
   id: string
   date: string
   description: string
   amount: number
   currency: string
-  status: "paid" | "pending" | "void"
+  status: &quot;paid&quot; | &quot;pending&quot; | &quot;void&quot;
 }
 export function billingInvoices(invoices: readonly BillingInvoice[]) {
   return billingRecords(invoices).filter(
@@ -68,24 +68,24 @@ export function billingInvoices(invoices: readonly BillingInvoice[]) {
       Number.isFinite(invoice.amount) &amp;&amp;
       validBillingDate(invoice.date) &amp;&amp;
       /^[A-Z]{3}$/.test(invoice.currency) &amp;&amp;
-      ["paid", "pending", "void"].includes(invoice.status),
+      [&quot;paid&quot;, &quot;pending&quot;, &quot;void&quot;].includes(invoice.status),
   )
 }
-const labels = { all: "전체", paid: "납부 완료", pending: "대기", void: "취소" }
+const labels = { all: &quot;전체&quot;, paid: &quot;납부 완료&quot;, pending: &quot;대기&quot;, void: &quot;취소&quot; }
 export type InvoiceFilter = keyof typeof labels
 export function sampleInvoiceText(invoice: BillingInvoice) {
   return (
-    "예제 청구서 (실제 영수증 아님)\n" +
+    &quot;예제 청구서 (실제 영수증 아님)\n&quot; +
     invoice.id +
-    "\n일자: " +
+    &quot;\n일자: &quot; +
     invoice.date +
-    "\n내용: " +
+    &quot;\n내용: &quot; +
     invoice.description +
-    "\n금액: " +
+    &quot;\n금액: &quot; +
     formatBillingAmount(invoice.amount, invoice.currency) +
-    "\n상태: " +
+    &quot;\n상태: &quot; +
     labels[invoice.status] +
-    "\n이 파일은 UI 예제에서 생성한 샘플입니다.\n"
+    &quot;\n이 파일은 UI 예제에서 생성한 샘플입니다.\n&quot;
   )
 }
 export type InvoiceHistoryProps = {
@@ -104,15 +104,15 @@ export default function InvoiceHistoryExample({
   statusFilter,
   onStatusFilterChange,
   onDownload,
-  accountKey = "demo",
+  accountKey = &quot;demo&quot;,
   disabled = false,
 }: InvoiceHistoryProps = {}) {
   const entries = billingInvoices(invoices)
-  const [localFilter, setLocalFilter] = useState&lt;InvoiceFilter&gt;("all")
-  const [lastId, setLastId] = useState("")
+  const [localFilter, setLocalFilter] = useState&lt;InvoiceFilter&gt;(&quot;all&quot;)
+  const [lastId, setLastId] = useState(&quot;&quot;)
   const filter = statusFilter ?? localFilter
   const visible = entries.filter(
-    (invoice) =&gt; filter === "all" || invoice.status === filter,
+    (invoice) =&gt; filter === &quot;all&quot; || invoice.status === filter,
   )
   const request = useBillingRequest(
     disabled,
@@ -128,17 +128,17 @@ export default function InvoiceHistoryExample({
         return
       }
       const url = URL.createObjectURL(
-        new Blob(["\ufeff" + sampleInvoiceText(invoice)], {
-          type: "text/plain;charset=utf-8",
+        new Blob([&quot;\ufeff&quot; + sampleInvoiceText(invoice)], {
+          type: &quot;text/plain;charset=utf-8&quot;,
         }),
       )
       try {
-        const link = document.createElement("a")
+        const link = document.createElement(&quot;a&quot;)
         link.href = url
         link.download =
-          "sample-" +
-          invoice.id.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 80) +
-          ".txt"
+          &quot;sample-&quot; +
+          invoice.id.replace(/[^a-zA-Z0-9_-]/g, &quot;_&quot;).slice(0, 80) +
+          &quot;.txt&quot;
         link.click()
       } finally {
         setTimeout(() =&gt; URL.revokeObjectURL(url), 1000)
@@ -147,12 +147,12 @@ export default function InvoiceHistoryExample({
   }
   return (
     &lt;BillingExampleFrame
-      title="지난 결제도 투명하게."
-      description="상태를 필터링하고 청구 내역을 확인하세요."
+      title=&quot;지난 결제도 투명하게.&quot;
+      description=&quot;상태를 필터링하고 청구 내역을 확인하세요.&quot;
       wide
       demo={!onDownload}
     &gt;
-      &lt;div className="sul-billing-tools"&gt;
+      &lt;div className=&quot;sul-billing-tools&quot;&gt;
         &lt;span&gt;청구서 {visible.length}건&lt;/span&gt;
         &lt;Select
           value={filter}
@@ -164,7 +164,7 @@ export default function InvoiceHistoryExample({
             onStatusFilterChange?.(next)
           }}
         &gt;
-          &lt;SelectTrigger aria-label="청구서 상태"&gt;
+          &lt;SelectTrigger aria-label=&quot;청구서 상태&quot;&gt;
             &lt;SelectValue /&gt;
           &lt;/SelectTrigger&gt;
           &lt;SelectContent&gt;
@@ -179,7 +179,7 @@ export default function InvoiceHistoryExample({
           &lt;/SelectContent&gt;
         &lt;/Select&gt;
       &lt;/div&gt;
-      &lt;ul className="sul-billing-invoices"&gt;
+      &lt;ul className=&quot;sul-billing-invoices&quot;&gt;
         {visible.map((invoice) =&gt; (
           &lt;li key={invoice.id}&gt;
             &lt;div&gt;
@@ -189,7 +189,7 @@ export default function InvoiceHistoryExample({
               &lt;/small&gt;
             &lt;/div&gt;
             &lt;Badge
-              variant={invoice.status === "pending" ? "secondary" : "outline"}
+              variant={invoice.status === &quot;pending&quot; ? &quot;secondary&quot; : &quot;outline&quot;}
             &gt;
               {labels[invoice.status]}
             &lt;/Badge&gt;
@@ -197,26 +197,26 @@ export default function InvoiceHistoryExample({
               {formatBillingAmount(invoice.amount, invoice.currency)}
             &lt;/strong&gt;
             &lt;Button
-              type="button"
-              variant="ghost"
-              size="icon"
+              type=&quot;button&quot;
+              variant=&quot;ghost&quot;
+              size=&quot;icon&quot;
               aria-label={
                 invoice.id +
-                (onDownload ? " 청구서 다운로드" : " 샘플 청구서 다운로드")
+                (onDownload ? &quot; 청구서 다운로드&quot; : &quot; 샘플 청구서 다운로드&quot;)
               }
               disabled={disabled || request.busy}
               onClick={() =&gt; download(invoice.id)}
             &gt;
-              &lt;Download aria-hidden="true" /&gt;
+              &lt;Download aria-hidden=&quot;true&quot; /&gt;
             &lt;/Button&gt;
           &lt;/li&gt;
         ))}
       &lt;/ul&gt;
       {!visible.length &amp;&amp; (
-        &lt;p role="status"&gt;
+        &lt;p role=&quot;status&quot;&gt;
           {entries.length
-            ? "조건에 맞는 청구서가 없습니다."
-            : "표시할 청구서가 없습니다."}
+            ? &quot;조건에 맞는 청구서가 없습니다.&quot;
+            : &quot;표시할 청구서가 없습니다.&quot;}
         &lt;/p&gt;
       )}
       &lt;BillingResult
@@ -225,8 +225,8 @@ export default function InvoiceHistoryExample({
         disabled={disabled}
         success={
           onDownload
-            ? "청구서 요청을 처리했습니다."
-            : "샘플 청구서를 내려받았습니다."
+            ? &quot;청구서 요청을 처리했습니다.&quot;
+            : &quot;샘플 청구서를 내려받았습니다.&quot;
         }
       /&gt;
     &lt;/BillingExampleFrame&gt;
@@ -240,29 +240,29 @@ export default function InvoiceHistoryExample({
 설치 위치: @components/nfunction/example-billing-3/billing-shared.tsx
 
 ```
-"use client"
+&quot;use client&quot;
 
-import { FormFeedback } from "@/components/ui/form-feedback"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { FormFeedback } from &quot;@/components/ui/form-feedback&quot;
+import { useCallback, useEffect, useRef, useState } from &quot;react&quot;
 
 export type BillingRequestContext = { signal: AbortSignal }
 /** 사용자에게 공개해도 되는 오류만 이 타입으로 전달하세요. */
 export class BillingActionError extends Error {}
 
 /** 중복 실행을 막고 취소·화면 해제 후 도착한 결과를 무시합니다. */
-export function useBillingRequest(disabled = false, resourceKey = "") {
+export function useBillingRequest(disabled = false, resourceKey = &quot;&quot;) {
   const active = useRef&lt;AbortController | null&gt;(null)
   const mounted = useRef(false)
   const [status, setStatus] = useState&lt;
-    "idle" | "loading" | "error" | "success"
-  &gt;("idle")
-  const [error, setError] = useState("")
+    &quot;idle&quot; | &quot;loading&quot; | &quot;error&quot; | &quot;success&quot;
+  &gt;(&quot;idle&quot;)
+  const [error, setError] = useState(&quot;&quot;)
   const cancel = useCallback(() =&gt; {
     active.current?.abort()
     active.current = null
     if (mounted.current) {
-      setStatus("idle")
-      setError("")
+      setStatus(&quot;idle&quot;)
+      setError(&quot;&quot;)
     }
   }, [])
   useEffect(() =&gt; {
@@ -283,8 +283,8 @@ export function useBillingRequest(disabled = false, resourceKey = "") {
     if (disabled || active.current || !mounted.current) return
     const controller = new AbortController()
     active.current = controller
-    setStatus("loading")
-    setError("")
+    setStatus(&quot;loading&quot;)
+    setError(&quot;&quot;)
     try {
       await task({ signal: controller.signal })
       if (
@@ -294,7 +294,7 @@ export function useBillingRequest(disabled = false, resourceKey = "") {
       )
         return
       active.current = null
-      setStatus("success")
+      setStatus(&quot;success&quot;)
       success?.()
     } catch (failure) {
       if (
@@ -307,12 +307,12 @@ export function useBillingRequest(disabled = false, resourceKey = "") {
       setError(
         failure instanceof BillingActionError
           ? failure.message
-          : "처리하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+          : &quot;처리하지 못했습니다. 잠시 후 다시 시도해 주세요.&quot;,
       )
-      setStatus("error")
+      setStatus(&quot;error&quot;)
     }
   }
-  return { status, error, busy: status === "loading", run, cancel }
+  return { status, error, busy: status === &quot;loading&quot;, run, cancel }
 }
 
 export function billingRecords&lt;T extends { id: string }&gt;(
@@ -322,7 +322,7 @@ export function billingRecords&lt;T extends { id: string }&gt;(
   return records.filter((record) =&gt; {
     if (
       !record ||
-      typeof record.id !== "string" ||
+      typeof record.id !== &quot;string&quot; ||
       !record.id.trim() ||
       seen.has(record.id)
     )
@@ -336,22 +336,22 @@ export function billingRecords&lt;T extends { id: string }&gt;(
 export function billingDemoDelay(signal: AbortSignal, milliseconds = 700) {
   return new Promise&lt;void&gt;((resolve, reject) =&gt; {
     if (signal.aborted) {
-      reject(new DOMException("취소됨", "AbortError"))
+      reject(new DOMException(&quot;취소됨&quot;, &quot;AbortError&quot;))
       return
     }
     const abort = () =&gt; {
       clearTimeout(timer)
-      reject(new DOMException("취소됨", "AbortError"))
+      reject(new DOMException(&quot;취소됨&quot;, &quot;AbortError&quot;))
     }
     const timer = setTimeout(() =&gt; {
-      signal.removeEventListener("abort", abort)
+      signal.removeEventListener(&quot;abort&quot;, abort)
       resolve()
     }, milliseconds)
-    signal.addEventListener("abort", abort, { once: true })
+    signal.addEventListener(&quot;abort&quot;, abort, { once: true })
   })
 }
 
-export type BillingPeriod = "monthly" | "annual"
+export type BillingPeriod = &quot;monthly&quot; | &quot;annual&quot;
 export type BillingPlan = {
   id: string
   name: string
@@ -364,26 +364,26 @@ export type BillingPlan = {
 export function billingPlans(plans: readonly BillingPlan[]) {
   return billingRecords(plans).filter(
     (plan) =&gt;
-      typeof plan.name === "string" &amp;&amp;
+      typeof plan.name === &quot;string&quot; &amp;&amp;
       plan.name.trim() &amp;&amp;
       Number.isFinite(plan.monthlyPrice) &amp;&amp;
       plan.monthlyPrice &gt;= 0 &amp;&amp;
       Number.isFinite(plan.annualMonthlyPrice) &amp;&amp;
       plan.annualMonthlyPrice &gt;= 0 &amp;&amp;
-      typeof plan.currency === "string" &amp;&amp;
+      typeof plan.currency === &quot;string&quot; &amp;&amp;
       /^[A-Z]{3}$/.test(plan.currency) &amp;&amp;
       Array.isArray(plan.features),
   )
 }
-export function formatBillingAmount(value: number, currency = "KRW") {
-  if (!Number.isFinite(value)) return "금액 확인 필요"
+export function formatBillingAmount(value: number, currency = &quot;KRW&quot;) {
+  if (!Number.isFinite(value)) return &quot;금액 확인 필요&quot;
   try {
-    return new Intl.NumberFormat("ko-KR", {
-      style: "currency",
+    return new Intl.NumberFormat(&quot;ko-KR&quot;, {
+      style: &quot;currency&quot;,
       currency,
     }).format(value)
   } catch {
-    return "통화 확인 필요"
+    return &quot;통화 확인 필요&quot;
   }
 }
 export function validBillingDate(value: string) {
@@ -412,8 +412,8 @@ export function BillingResult({
   if (request.busy)
     return (
       &lt;p
-        role="status"
-        className="sul-billing-quiet"
+        role=&quot;status&quot;
+        className=&quot;sul-billing-quiet&quot;
       &gt;
         처리 중입니다…
       &lt;/p&gt;
@@ -421,17 +421,17 @@ export function BillingResult({
   if (request.error)
     return (
       &lt;FormFeedback
-        tone="error"
-        title="처리하지 못했습니다."
+        tone=&quot;error&quot;
+        title=&quot;처리하지 못했습니다.&quot;
         onRetry={retry}
         busy={disabled}
       &gt;
         {request.error}
       &lt;/FormFeedback&gt;
     )
-  return request.status === "success" &amp;&amp; success ? (
+  return request.status === &quot;success&quot; &amp;&amp; success ? (
     &lt;FormFeedback
-      tone="success"
+      tone=&quot;success&quot;
       title={success}
     /&gt;
   ) : null
@@ -444,10 +444,10 @@ export function BillingResult({
 설치 위치: @components/nfunction/example-billing-3/BillingExampleFrame.tsx
 
 ```
-"use client"
-import { useId, type ReactNode } from "react"
-import { CreditCard } from "lucide-react"
-import "./billing-example.css"
+&quot;use client&quot;
+import { useId, type ReactNode } from &quot;react&quot;
+import { CreditCard } from &quot;lucide-react&quot;
+import &quot;./billing-example.css&quot;
 export function BillingExampleFrame({
   title,
   description,
@@ -464,20 +464,20 @@ export function BillingExampleFrame({
   const id = useId()
   return (
     &lt;section
-      className="sul-billing-example"
+      className=&quot;sul-billing-example&quot;
       data-wide={wide}
       aria-labelledby={id}
     &gt;
-      &lt;header className="sul-billing-heading"&gt;
-        &lt;CreditCard aria-hidden="true" /&gt;
+      &lt;header className=&quot;sul-billing-heading&quot;&gt;
+        &lt;CreditCard aria-hidden=&quot;true&quot; /&gt;
         &lt;h3 id={id}&gt;{title}&lt;/h3&gt;
         &lt;p&gt;{description}&lt;/p&gt;
       &lt;/header&gt;
-      &lt;div className="sul-billing-content"&gt;{children}&lt;/div&gt;
-      &lt;p className="sul-billing-note"&gt;
+      &lt;div className=&quot;sul-billing-content&quot;&gt;{children}&lt;/div&gt;
+      &lt;p className=&quot;sul-billing-note&quot;&gt;
         {demo
-          ? "예시 금액과 가상 데이터입니다. 실제 결제는 진행되지 않습니다."
-          : "처리 결과와 적용 시점은 연결된 서비스에서 확인하세요."}
+          ? &quot;예시 금액과 가상 데이터입니다. 실제 결제는 진행되지 않습니다.&quot;
+          : &quot;처리 결과와 적용 시점은 연결된 서비스에서 확인하세요.&quot;}
       &lt;/p&gt;
     &lt;/section&gt;
   )
@@ -500,7 +500,7 @@ export function BillingExampleFrame({
   border: var(--theme-border-width) solid var(--border);
   border-radius: var(--radius, calc(var(--radius) * 8 / 8));
 }
-.sul-billing-example[data-wide="true"] {
+.sul-billing-example[data-wide=&quot;true&quot;] {
   width: min(100%, var(--space-1120));
 }
 .sul-billing-heading {
@@ -535,19 +535,19 @@ export function BillingExampleFrame({
   gap: var(--space-20);
   min-width: 0;
 }
-.sul-billing-example [data-slot="button"],
-.sul-billing-example [data-slot="toggle-group-item"],
-.sul-billing-example [data-slot="select-trigger"] {
+.sul-billing-example [data-slot=&quot;button&quot;],
+.sul-billing-example [data-slot=&quot;toggle-group-item&quot;],
+.sul-billing-example [data-slot=&quot;select-trigger&quot;] {
   min-height: calc(var(--theme-control-height) * 44 / 36);
 }
-.sul-billing-example [data-slot="button"] {
+.sul-billing-example [data-slot=&quot;button&quot;] {
   white-space: normal;
   height: auto;
   padding-top: var(--space-10);
   padding-bottom: var(--space-10);
 }
-.sul-billing-content &gt; [data-slot="button"],
-.sul-billing-content &gt; [data-slot="toggle-group"] {
+.sul-billing-content &gt; [data-slot=&quot;button&quot;],
+.sul-billing-content &gt; [data-slot=&quot;toggle-group&quot;] {
   justify-self: start;
   max-width: 100%;
 }
@@ -559,7 +559,7 @@ export function BillingExampleFrame({
   gap: var(--space-12);
   min-width: 0;
 }
-.sul-billing-tools [data-slot="select-trigger"] {
+.sul-billing-tools [data-slot=&quot;select-trigger&quot;] {
   width: min(100%, var(--space-180));
 }
 .sul-billing-plans {
@@ -580,7 +580,7 @@ export function BillingExampleFrame({
   border-radius: var(--radius);
   min-width: 0;
 }
-.sul-billing-plan[data-selected="true"] {
+.sul-billing-plan[data-selected=&quot;true&quot;] {
   border-color: var(--primary);
   outline: var(--space-1) solid var(--primary);
 }
@@ -630,7 +630,7 @@ export function BillingExampleFrame({
   display: grid;
   gap: var(--space-10);
 }
-.sul-billing-field [data-slot="select-trigger"] {
+.sul-billing-field [data-slot=&quot;select-trigger&quot;] {
   width: 100%;
 }
 .sul-billing-summary {
@@ -749,8 +749,8 @@ export function BillingExampleFrame({
   min-height: calc(var(--theme-control-height) * 44 / 36);
   white-space: normal;
 }
-.sul-billing-example [data-slot="alert-title"],
-.sul-billing-dialog [data-slot="alert-title"] {
+.sul-billing-example [data-slot=&quot;alert-title&quot;],
+.sul-billing-dialog [data-slot=&quot;alert-title&quot;] {
   display: block;
   overflow: visible;
   -webkit-line-clamp: unset;
@@ -776,7 +776,7 @@ export function BillingExampleFrame({
     grid-column: 2;
     grid-row: 1 / span 3;
   }
-  .sul-billing-invoices &gt; li &gt; [data-slot="badge"] {
+  .sul-billing-invoices &gt; li &gt; [data-slot=&quot;badge&quot;] {
     justify-self: start;
   }
   .sul-billing-method {
@@ -792,38 +792,38 @@ export function BillingExampleFrame({
 
 ```
 {
-  "invoices": [
+  &quot;invoices&quot;: [
     {
-      "id": "INV-0104",
-      "date": "2026-10-01",
-      "description": "Pro 월간 구독",
-      "amount": 29000,
-      "currency": "KRW",
-      "status": "paid"
+      &quot;id&quot;: &quot;INV-0104&quot;,
+      &quot;date&quot;: &quot;2026-10-01&quot;,
+      &quot;description&quot;: &quot;Pro 월간 구독&quot;,
+      &quot;amount&quot;: 29000,
+      &quot;currency&quot;: &quot;KRW&quot;,
+      &quot;status&quot;: &quot;paid&quot;
     },
     {
-      "id": "INV-0103",
-      "date": "2026-09-01",
-      "description": "Pro 월간 구독",
-      "amount": 29000,
-      "currency": "KRW",
-      "status": "paid"
+      &quot;id&quot;: &quot;INV-0103&quot;,
+      &quot;date&quot;: &quot;2026-09-01&quot;,
+      &quot;description&quot;: &quot;Pro 월간 구독&quot;,
+      &quot;amount&quot;: 29000,
+      &quot;currency&quot;: &quot;KRW&quot;,
+      &quot;status&quot;: &quot;paid&quot;
     },
     {
-      "id": "INV-0102",
-      "date": "2026-08-01",
-      "description": "Pro 월간 구독",
-      "amount": 29000,
-      "currency": "KRW",
-      "status": "pending"
+      &quot;id&quot;: &quot;INV-0102&quot;,
+      &quot;date&quot;: &quot;2026-08-01&quot;,
+      &quot;description&quot;: &quot;Pro 월간 구독&quot;,
+      &quot;amount&quot;: 29000,
+      &quot;currency&quot;: &quot;KRW&quot;,
+      &quot;status&quot;: &quot;pending&quot;
     },
     {
-      "id": "INV-0101",
-      "date": "2026-07-01",
-      "description": "Pro 월간 구독",
-      "amount": 29000,
-      "currency": "KRW",
-      "status": "paid"
+      &quot;id&quot;: &quot;INV-0101&quot;,
+      &quot;date&quot;: &quot;2026-07-01&quot;,
+      &quot;description&quot;: &quot;Pro 월간 구독&quot;,
+      &quot;amount&quot;: 29000,
+      &quot;currency&quot;: &quot;KRW&quot;,
+      &quot;status&quot;: &quot;paid&quot;
     }
   ]
 }
@@ -836,59 +836,59 @@ export function BillingExampleFrame({
 
 ```
 {
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "invoices"
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;invoices&quot;
   ],
-  "properties": {
-    "invoices": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id",
-          "date",
-          "description",
-          "amount",
-          "currency",
-          "status"
+  &quot;properties&quot;: {
+    &quot;invoices&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;additionalProperties&quot;: false,
+        &quot;required&quot;: [
+          &quot;id&quot;,
+          &quot;date&quot;,
+          &quot;description&quot;,
+          &quot;amount&quot;,
+          &quot;currency&quot;,
+          &quot;status&quot;
         ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "minLength": 1
+        &quot;properties&quot;: {
+          &quot;id&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1
           },
-          "date": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          &quot;date&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;pattern&quot;: &quot;^\\d{4}-\\d{2}-\\d{2}$&quot;
           },
-          "description": {
-            "type": "string",
-            "minLength": 1
+          &quot;description&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1
           },
-          "amount": {
-            "type": "number"
+          &quot;amount&quot;: {
+            &quot;type&quot;: &quot;number&quot;
           },
-          "currency": {
-            "type": "string",
-            "minLength": 1
+          &quot;currency&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1
           },
-          "status": {
-            "enum": [
-              "paid",
-              "pending",
-              "void"
+          &quot;status&quot;: {
+            &quot;enum&quot;: [
+              &quot;paid&quot;,
+              &quot;pending&quot;,
+              &quot;void&quot;
             ]
           }
         }
       }
     }
   },
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "invoice-history"
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;title&quot;: &quot;invoice-history&quot;
 }
 
 ```
@@ -902,7 +902,7 @@ export type BillingInvoice = {
   description: string
   amount: number
   currency: string
-  status: "paid" | "pending" | "void"
+  status: &quot;paid&quot; | &quot;pending&quot; | &quot;void&quot;
 }
 
 export type InvoiceFilter = keyof typeof labels
@@ -921,7 +921,7 @@ export type InvoiceHistoryProps = {
 
 export type BillingRequestContext = { signal: AbortSignal }
 
-export type BillingPeriod = "monthly" | "annual"
+export type BillingPeriod = &quot;monthly&quot; | &quot;annual&quot;
 
 export type BillingPlan = {
   id: string
@@ -934,7 +934,7 @@ export type BillingPlan = {
 }
 ```
 
-## 원본 파일
+## 설치 파일
 
 - @components/nfunction/example-billing-3/InvoiceHistoryExample.tsx
 - @components/nfunction/example-billing-3/billing-shared.tsx
@@ -943,5 +943,7 @@ export type BillingPlan = {
 - @components/nfunction/example-billing-3/invoice-history.samples.json
 - @components/nfunction/example-billing-3/invoice-history.schema.json
 
-MCP는 선택 사항입니다. MCP가 없어도 위 설치 명령과 예제로 사용할 수 있습니다. 네트워크나 프로젝트 파일 접근이 없으면 적용했다고 주장하지 말고 필요한 작업을 안내하세요.
-</pre>
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.2 (MIT).
+</pre></article></html>

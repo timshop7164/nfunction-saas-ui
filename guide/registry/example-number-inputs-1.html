@@ -1,6 +1,6 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFunction usage</title><pre style="white-space:pre-wrap;overflow-wrap:anywhere"># NFunction — 숫자·금액 입력 · 원화 금액
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>숫자·금액 입력 · 원화 금액 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 숫자·금액 입력 · 원화 금액
 
-항목 ID: example-number-inputs-1
+ID: example-number-inputs-1
 
 Number &amp; Currency 표시 문자열과 실제 숫자를 나누고 범위·소수 자릿수를 검증합니다. number-inputs 숫자·금액 입력
 
@@ -12,43 +12,43 @@ React·TypeScript·Tailwind v4 프로젝트에서 NFunction 전용 도구로 설
 npx nfunction-saas-ui-mcp@0.1.0-beta.2 add example-number-inputs-1
 ```
 
-원본 Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-number-inputs-1.json
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-number-inputs-1.json
 
-전용 TSX·CSS 및 필요한 지원 파일을 함께 설치합니다. 경로의 @components·@ui·@lib·@hooks는 대상 nfunction-ui.json의 경로·별칭을 따릅니다. src/theme.css도 설치됩니다. 사용 중인 전역 CSS에서 이 파일을 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 변경점을 확인해 병합하세요.
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 nfunction-ui.json의 경로·별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
 
 ## 사용 예제
 
-아래 예제는 공개 기본 설정입니다. 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 실제 데이터·라우터·API는 호스트에서 연결합니다.
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
 
 ### CurrencyInputExample.tsx
 
 설치 위치: @components/nfunction/example-number-inputs-1/CurrencyInputExample.tsx
 
 ```
-"use client"
+&quot;use client&quot;
 
 /** 숫자·금액 입력 · 원화 금액
  * CurrencyInputExample.tsx는 선택한 예제 하나의 진입 파일입니다.
  * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
  */
 
-import { useId, useState } from "react"
-import { CurrencyInput } from "@/components/ui/number-input"
-import { Field, FieldLabel, FieldDescription } from "@/components/ui/field"
-import { Button } from "@/components/ui/button"
-import sampleData from "./number-input-example.samples.json"
+import { useId, useState } from &quot;react&quot;
+import { CurrencyInput } from &quot;@/components/ui/number-input&quot;
+import { Field, FieldLabel, FieldDescription } from &quot;@/components/ui/field&quot;
+import { Button } from &quot;@/components/ui/button&quot;
+import sampleData from &quot;./number-input-example.samples.json&quot;
 export default function CurrencyInputExample() {
   const id = useId(),
     sample = sampleData.values[1]
   const [value, setValue] = useState&lt;number | null&gt;(sample.value),
-    [message, setMessage] = useState("")
+    [message, setMessage] = useState(&quot;&quot;)
   return (
     &lt;form
-      className="mx-auto grid w-full max-w-lg min-w-0 gap-4 p-4"
+      className=&quot;mx-auto grid w-full max-w-lg min-w-0 gap-4 p-4&quot;
       onSubmit={(event) =&gt; {
         event.preventDefault()
         const data = new FormData(event.currentTarget)
-        setMessage("전달 값: " + data.get("amount"))
+        setMessage(&quot;전달 값: &quot; + data.get(&quot;amount&quot;))
       }}
     &gt;
       &lt;Field&gt;
@@ -56,34 +56,34 @@ export default function CurrencyInputExample() {
         {
           &lt;CurrencyInput
             id={id}
-            name="amount"
+            name=&quot;amount&quot;
             value={value}
             onValueChange={setValue}
             min={0}
             max={1000000000}
             required
-            aria-describedby={id + "-hint"}
+            aria-describedby={id + &quot;-hint&quot;}
           /&gt;
         }
-        &lt;FieldDescription id={id + "-hint"}&gt;
+        &lt;FieldDescription id={id + &quot;-hint&quot;}&gt;
           {sample.description}
         &lt;/FieldDescription&gt;
       &lt;/Field&gt;
       &lt;p
-        role="status"
-        className="text-sm"
+        role=&quot;status&quot;
+        className=&quot;text-sm&quot;
       &gt;
-        실제 숫자 값: {value === null ? "없음" : String(value)}
+        실제 숫자 값: {value === null ? &quot;없음&quot; : String(value)}
       &lt;/p&gt;
       &lt;Button
-        type="submit"
-        className="justify-self-start"
+        type=&quot;submit&quot;
+        className=&quot;justify-self-start&quot;
       &gt;
         값 확인
       &lt;/Button&gt;
       &lt;p
-        role="status"
-        className="text-sm"
+        role=&quot;status&quot;
+        className=&quot;text-sm&quot;
       &gt;
         {message}
       &lt;/p&gt;
@@ -99,21 +99,21 @@ export default function CurrencyInputExample() {
 
 ```
 {
-  "values": [
+  &quot;values&quot;: [
     {
-      "value": 12,
-      "label": "수량",
-      "description": "0~100 사이 정수입니다. 방향키 위·아래로도 조절할 수 있습니다."
+      &quot;value&quot;: 12,
+      &quot;label&quot;: &quot;수량&quot;,
+      &quot;description&quot;: &quot;0~100 사이 정수입니다. 방향키 위·아래로도 조절할 수 있습니다.&quot;
     },
     {
-      "value": 24860000,
-      "label": "예산 금액",
-      "description": "원화로 표시하고 저장에는 쉼표 없는 숫자를 전달합니다."
+      &quot;value&quot;: 24860000,
+      &quot;label&quot;: &quot;예산 금액&quot;,
+      &quot;description&quot;: &quot;원화로 표시하고 저장에는 쉼표 없는 숫자를 전달합니다.&quot;
     },
     {
-      "value": 1234.5,
-      "label": "독일식 숫자",
-      "description": "예: 1.234,50 · 소수점 두 자리, 0~10,000 범위입니다."
+      &quot;value&quot;: 1234.5,
+      &quot;label&quot;: &quot;독일식 숫자&quot;,
+      &quot;description&quot;: &quot;예: 1.234,50 · 소수점 두 자리, 0~10,000 범위입니다.&quot;
     }
   ]
 }
@@ -126,55 +126,55 @@ export default function CurrencyInputExample() {
 
 ```
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "number-input-example samples",
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "values"
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;title&quot;: &quot;number-input-example samples&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;values&quot;
   ],
-  "properties": {
-    "values": {
-      "type": "array",
-      "items": {
-        "anyOf": [
+  &quot;properties&quot;: {
+    &quot;values&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;anyOf&quot;: [
           {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "value",
-              "label",
-              "description"
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;additionalProperties&quot;: false,
+            &quot;required&quot;: [
+              &quot;value&quot;,
+              &quot;label&quot;,
+              &quot;description&quot;
             ],
-            "properties": {
-              "value": {
-                "type": "integer"
+            &quot;properties&quot;: {
+              &quot;value&quot;: {
+                &quot;type&quot;: &quot;integer&quot;
               },
-              "label": {
-                "type": "string"
+              &quot;label&quot;: {
+                &quot;type&quot;: &quot;string&quot;
               },
-              "description": {
-                "type": "string"
+              &quot;description&quot;: {
+                &quot;type&quot;: &quot;string&quot;
               }
             }
           },
           {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "value",
-              "label",
-              "description"
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;additionalProperties&quot;: false,
+            &quot;required&quot;: [
+              &quot;value&quot;,
+              &quot;label&quot;,
+              &quot;description&quot;
             ],
-            "properties": {
-              "value": {
-                "type": "number"
+            &quot;properties&quot;: {
+              &quot;value&quot;: {
+                &quot;type&quot;: &quot;number&quot;
               },
-              "label": {
-                "type": "string"
+              &quot;label&quot;: {
+                &quot;type&quot;: &quot;string&quot;
               },
-              "description": {
-                "type": "string"
+              &quot;description&quot;: {
+                &quot;type&quot;: &quot;string&quot;
               }
             }
           }
@@ -192,11 +192,13 @@ export default function CurrencyInputExample() {
 
 ```
 
-## 원본 파일
+## 설치 파일
 
 - @components/nfunction/example-number-inputs-1/CurrencyInputExample.tsx
 - @components/nfunction/example-number-inputs-1/number-input-example.samples.json
 - @components/nfunction/example-number-inputs-1/number-input-example.schema.json
 
-MCP는 선택 사항입니다. MCP가 없어도 위 설치 명령과 예제로 사용할 수 있습니다. 네트워크나 프로젝트 파일 접근이 없으면 적용했다고 주장하지 말고 필요한 작업을 안내하세요.
-</pre>
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.2 (MIT).
+</pre></article></html>

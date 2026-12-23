@@ -1,6 +1,6 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFunction usage</title><pre style="white-space:pre-wrap;overflow-wrap:anywhere"># NFunction — 알림·팝업 · 확인 팝업
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>알림·팝업 · 확인 팝업 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 알림·팝업 · 확인 팝업
 
-항목 ID: example-feedback-1
+ID: example-feedback-1
 
 Feedback 현재 상태와 다음 행동을 분명하게. feedback toast alert modal dialog empty skeleton 알림 삭제 확인 오류 로딩
 
@@ -12,20 +12,20 @@ React·TypeScript·Tailwind v4 프로젝트에서 NFunction 전용 도구로 설
 npx nfunction-saas-ui-mcp@0.1.0-beta.2 add example-feedback-1
 ```
 
-원본 Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-feedback-1.json
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-feedback-1.json
 
-전용 TSX·CSS 및 필요한 지원 파일을 함께 설치합니다. 경로의 @components·@ui·@lib·@hooks는 대상 nfunction-ui.json의 경로·별칭을 따릅니다. src/theme.css도 설치됩니다. 사용 중인 전역 CSS에서 이 파일을 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 변경점을 확인해 병합하세요.
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 nfunction-ui.json의 경로·별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
 
 ## 사용 예제
 
-아래 예제는 공개 기본 설정입니다. 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 실제 데이터·라우터·API는 호스트에서 연결합니다.
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
 
 ### DeleteConfirmationExample.tsx
 
 설치 위치: @components/nfunction/example-feedback-1/DeleteConfirmationExample.tsx
 
 ```
-"use client"
+&quot;use client&quot;
 
 /** 알림·팝업 · 확인 팝업
  * DeleteConfirmationExample.tsx는 선택한 예제 하나의 진입 파일입니다.
@@ -33,9 +33,9 @@ npx nfunction-saas-ui-mcp@0.1.0-beta.2 add example-feedback-1
  */
 
 /** 공통 요청 도우미·화면 틀·CSS·샘플 JSON을 함께 저장하세요. */
-import { useEffect, useRef, useState } from "react"
-import { Folder, RefreshCw, Trash2 } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { useEffect, useRef, useState } from &quot;react&quot;
+import { Folder, RefreshCw, Trash2 } from &quot;lucide-react&quot;
+import { Button } from &quot;@/components/ui/button&quot;
 import {
   AlertDialog,
   AlertDialogContent,
@@ -45,16 +45,16 @@ import {
   AlertDialogFooter,
   AlertDialogCancel,
   AlertDialogAction,
-} from "@/components/ui/alert-dialog"
-import { FormFeedback } from "@/components/ui/form-feedback"
-import { FeedbackExampleFrame } from "./FeedbackExampleFrame"
+} from &quot;@/components/ui/alert-dialog&quot;
+import { FormFeedback } from &quot;@/components/ui/form-feedback&quot;
+import { FeedbackExampleFrame } from &quot;./FeedbackExampleFrame&quot;
 import {
   useFeedbackRequest,
   feedbackDemoDelay,
   type FeedbackRequestContext,
-} from "./feedback-request"
-import sampleData from "./delete-confirmation.samples.json"
-export { FeedbackActionError } from "./feedback-request"
+} from &quot;./feedback-request&quot;
+import sampleData from &quot;./delete-confirmation.samples.json&quot;
+export { FeedbackActionError } from &quot;./feedback-request&quot;
 export type DeleteProject = { id: string; name: string; description: string }
 export type DeleteConfirmationProps = {
   project?: DeleteProject
@@ -109,8 +109,8 @@ export default function DeleteConfirmationExample({
         setOpen(false)
         onNotice?.(
           onDelete
-            ? "프로젝트를 삭제했습니다."
-            : "예제 프로젝트를 삭제했습니다.",
+            ? &quot;프로젝트를 삭제했습니다.&quot;
+            : &quot;예제 프로젝트를 삭제했습니다.&quot;,
         )
       },
     )
@@ -120,64 +120,64 @@ export default function DeleteConfirmationExample({
       (context) =&gt; (onRestore ? onRestore(project, context) : undefined),
       () =&gt; {
         update(false)
-        onNotice?.("프로젝트를 복구했습니다.")
+        onNotice?.(&quot;프로젝트를 복구했습니다.&quot;)
       },
     )
   }
   return (
     &lt;FeedbackExampleFrame
-      title="중요한 행동에는 한 번 더."
-      description="취소와 확인이 각각 어떻게 작동하는지 확인하세요."
+      title=&quot;중요한 행동에는 한 번 더.&quot;
+      description=&quot;취소와 확인이 각각 어떻게 작동하는지 확인하세요.&quot;
     &gt;
       &lt;div
-        className="sul-feedback-project"
+        className=&quot;sul-feedback-project&quot;
         ref={projectStatus}
         tabIndex={-1}
-        aria-label="프로젝트 상태"
+        aria-label=&quot;프로젝트 상태&quot;
       &gt;
-        &lt;Folder aria-hidden="true" /&gt;
+        &lt;Folder aria-hidden=&quot;true&quot; /&gt;
         &lt;div&gt;
           &lt;strong&gt;
-            {removed ? "프로젝트가 삭제되었습니다." : project.name}
+            {removed ? &quot;프로젝트가 삭제되었습니다.&quot; : project.name}
           &lt;/strong&gt;
-          &lt;p&gt;{removed ? "삭제 처리가 완료되었습니다." : project.description}&lt;/p&gt;
+          &lt;p&gt;{removed ? &quot;삭제 처리가 완료되었습니다.&quot; : project.description}&lt;/p&gt;
         &lt;/div&gt;
       &lt;/div&gt;
       {removed ? (
         &lt;Button
           ref={actionButton}
-          type="button"
-          variant="outline"
+          type=&quot;button&quot;
+          variant=&quot;outline&quot;
           disabled={disabled || request.busy || (!!onDelete &amp;&amp; !onRestore)}
           onClick={restore}
         &gt;
-          &lt;RefreshCw aria-hidden="true" /&gt;
-          {request.busy ? "복구 중…" : "프로젝트 복구"}
+          &lt;RefreshCw aria-hidden=&quot;true&quot; /&gt;
+          {request.busy ? &quot;복구 중…&quot; : &quot;프로젝트 복구&quot;}
         &lt;/Button&gt;
       ) : (
         &lt;Button
           ref={actionButton}
-          type="button"
-          variant="destructive"
+          type=&quot;button&quot;
+          variant=&quot;destructive&quot;
           disabled={disabled || !project.id.trim()}
           onClick={() =&gt; {
             request.cancel()
             setOpen(true)
           }}
         &gt;
-          &lt;Trash2 aria-hidden="true" /&gt;
+          &lt;Trash2 aria-hidden=&quot;true&quot; /&gt;
           삭제 팝업 열기
         &lt;/Button&gt;
       )}
       {removed &amp;&amp; onDelete &amp;&amp; !onRestore &amp;&amp; (
-        &lt;p className="sul-feedback-quiet"&gt;
+        &lt;p className=&quot;sul-feedback-quiet&quot;&gt;
           실제 서비스의 복구 기능이 연결되지 않았습니다.
         &lt;/p&gt;
       )}
       {removed &amp;&amp; request.error &amp;&amp; (
         &lt;FormFeedback
-          tone="error"
-          title="복구하지 못했습니다."
+          tone=&quot;error&quot;
+          title=&quot;복구하지 못했습니다.&quot;
           onRetry={restore}
         &gt;
           {request.error}
@@ -193,7 +193,7 @@ export default function DeleteConfirmationExample({
         }}
       &gt;
         &lt;AlertDialogContent
-          className="sul-feedback-dialog"
+          className=&quot;sul-feedback-dialog&quot;
           onEscapeKeyDown={(event) =&gt; {
             if (request.busy) event.preventDefault()
           }}
@@ -208,25 +208,25 @@ export default function DeleteConfirmationExample({
           &lt;AlertDialogHeader&gt;
             &lt;AlertDialogTitle&gt;프로젝트를 삭제할까요?&lt;/AlertDialogTitle&gt;
             &lt;AlertDialogDescription&gt;
-              {project.name} 프로젝트를 삭제합니다.{" "}
+              {project.name} 프로젝트를 삭제합니다.{&quot; &quot;}
               {onDelete
-                ? "실제 서비스에 연결된 작업입니다. 삭제 결과를 확인한 뒤 창을 닫습니다."
-                : "예제 상태만 바뀌며 복구 버튼으로 다시 볼 수 있습니다."}
+                ? &quot;실제 서비스에 연결된 작업입니다. 삭제 결과를 확인한 뒤 창을 닫습니다.&quot;
+                : &quot;예제 상태만 바뀌며 복구 버튼으로 다시 볼 수 있습니다.&quot;}
             &lt;/AlertDialogDescription&gt;
           &lt;/AlertDialogHeader&gt;
           {request.error &amp;&amp; (
             &lt;FormFeedback
-              tone="error"
-              title="삭제하지 못했습니다."
+              tone=&quot;error&quot;
+              title=&quot;삭제하지 못했습니다.&quot;
             &gt;
               {request.error}
             &lt;/FormFeedback&gt;
           )}
-          {request.busy &amp;&amp; &lt;p role="status"&gt;삭제 처리 중입니다…&lt;/p&gt;}
+          {request.busy &amp;&amp; &lt;p role=&quot;status&quot;&gt;삭제 처리 중입니다…&lt;/p&gt;}
           &lt;AlertDialogFooter&gt;
             &lt;AlertDialogCancel disabled={request.busy}&gt;취소&lt;/AlertDialogCancel&gt;
             &lt;AlertDialogAction
-              className="sul-feedback-danger"
+              className=&quot;sul-feedback-danger&quot;
               disabled={disabled || request.busy}
               onClick={(event) =&gt; {
                 event.preventDefault()
@@ -234,12 +234,12 @@ export default function DeleteConfirmationExample({
               }}
             &gt;
               {request.busy
-                ? "삭제 중…"
+                ? &quot;삭제 중…&quot;
                 : request.error
-                  ? "다시 삭제 시도"
+                  ? &quot;다시 삭제 시도&quot;
                   : onDelete
-                    ? "프로젝트 삭제"
-                    : "예제 프로젝트 삭제"}
+                    ? &quot;프로젝트 삭제&quot;
+                    : &quot;예제 프로젝트 삭제&quot;}
             &lt;/AlertDialogAction&gt;
           &lt;/AlertDialogFooter&gt;
         &lt;/AlertDialogContent&gt;
@@ -255,28 +255,28 @@ export default function DeleteConfirmationExample({
 설치 위치: @components/nfunction/example-feedback-1/feedback-request.ts
 
 ```
-"use client"
+&quot;use client&quot;
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from &quot;react&quot;
 
 export type FeedbackRequestContext = { signal: AbortSignal }
 /** 사용자에게 공개해도 되는 오류만 이 타입으로 전달하세요. */
 export class FeedbackActionError extends Error {}
 
 /** 중복 실행을 막고 취소·화면 해제 후 도착한 결과를 무시합니다. */
-export function useFeedbackRequest(disabled = false, resourceKey = "") {
+export function useFeedbackRequest(disabled = false, resourceKey = &quot;&quot;) {
   const active = useRef&lt;AbortController | null&gt;(null)
   const mounted = useRef(false)
   const [status, setStatus] = useState&lt;
-    "idle" | "loading" | "error" | "success"
-  &gt;("idle")
-  const [error, setError] = useState("")
+    &quot;idle&quot; | &quot;loading&quot; | &quot;error&quot; | &quot;success&quot;
+  &gt;(&quot;idle&quot;)
+  const [error, setError] = useState(&quot;&quot;)
   const cancel = useCallback(() =&gt; {
     active.current?.abort()
     active.current = null
     if (mounted.current) {
-      setStatus("idle")
-      setError("")
+      setStatus(&quot;idle&quot;)
+      setError(&quot;&quot;)
     }
   }, [])
   useEffect(() =&gt; {
@@ -297,8 +297,8 @@ export function useFeedbackRequest(disabled = false, resourceKey = "") {
     if (disabled || active.current || !mounted.current) return
     const controller = new AbortController()
     active.current = controller
-    setStatus("loading")
-    setError("")
+    setStatus(&quot;loading&quot;)
+    setError(&quot;&quot;)
     try {
       await task({ signal: controller.signal })
       if (
@@ -308,7 +308,7 @@ export function useFeedbackRequest(disabled = false, resourceKey = "") {
       )
         return
       active.current = null
-      setStatus("success")
+      setStatus(&quot;success&quot;)
       success?.()
     } catch (failure) {
       if (
@@ -321,12 +321,12 @@ export function useFeedbackRequest(disabled = false, resourceKey = "") {
       setError(
         failure instanceof FeedbackActionError
           ? failure.message
-          : "처리하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+          : &quot;처리하지 못했습니다. 잠시 후 다시 시도해 주세요.&quot;,
       )
-      setStatus("error")
+      setStatus(&quot;error&quot;)
     }
   }
-  return { status, error, busy: status === "loading", run, cancel }
+  return { status, error, busy: status === &quot;loading&quot;, run, cancel }
 }
 
 export function feedbackRecords&lt;T extends { id: string }&gt;(
@@ -336,7 +336,7 @@ export function feedbackRecords&lt;T extends { id: string }&gt;(
   return records.filter((record) =&gt; {
     if (
       !record ||
-      typeof record.id !== "string" ||
+      typeof record.id !== &quot;string&quot; ||
       !record.id.trim() ||
       seen.has(record.id)
     )
@@ -350,18 +350,18 @@ export function feedbackRecords&lt;T extends { id: string }&gt;(
 export function feedbackDemoDelay(signal: AbortSignal, milliseconds = 700) {
   return new Promise&lt;void&gt;((resolve, reject) =&gt; {
     if (signal.aborted) {
-      reject(new DOMException("취소됨", "AbortError"))
+      reject(new DOMException(&quot;취소됨&quot;, &quot;AbortError&quot;))
       return
     }
     const abort = () =&gt; {
       clearTimeout(timer)
-      reject(new DOMException("취소됨", "AbortError"))
+      reject(new DOMException(&quot;취소됨&quot;, &quot;AbortError&quot;))
     }
     const timer = setTimeout(() =&gt; {
-      signal.removeEventListener("abort", abort)
+      signal.removeEventListener(&quot;abort&quot;, abort)
       resolve()
     }, milliseconds)
-    signal.addEventListener("abort", abort, { once: true })
+    signal.addEventListener(&quot;abort&quot;, abort, { once: true })
   })
 }
 
@@ -372,12 +372,12 @@ export function feedbackDemoDelay(signal: AbortSignal, milliseconds = 700) {
 설치 위치: @components/nfunction/example-feedback-1/FeedbackExampleFrame.tsx
 
 ```
-"use client"
+&quot;use client&quot;
 
 /** 공통 화면 틀과 feedback-example.css는 피드백 사용 예제의 필수 파일입니다. */
-import { useId, type ReactNode } from "react"
-import { Bell } from "lucide-react"
-import "./feedback-example.css"
+import { useId, type ReactNode } from &quot;react&quot;
+import { Bell } from &quot;lucide-react&quot;
+import &quot;./feedback-example.css&quot;
 
 export function FeedbackExampleFrame({
   title,
@@ -391,18 +391,18 @@ export function FeedbackExampleFrame({
   const id = useId()
   return (
     &lt;section
-      className="sul-feedback-example"
+      className=&quot;sul-feedback-example&quot;
       aria-labelledby={id}
     &gt;
-      &lt;header className="sul-feedback-heading"&gt;
-        &lt;span className="sul-feedback-icon"&gt;
-          &lt;Bell aria-hidden="true" /&gt;
+      &lt;header className=&quot;sul-feedback-heading&quot;&gt;
+        &lt;span className=&quot;sul-feedback-icon&quot;&gt;
+          &lt;Bell aria-hidden=&quot;true&quot; /&gt;
         &lt;/span&gt;
         &lt;h3 id={id}&gt;{title}&lt;/h3&gt;
         &lt;p&gt;{description}&lt;/p&gt;
       &lt;/header&gt;
-      &lt;div className="sul-feedback-content"&gt;{children}&lt;/div&gt;
-      &lt;p className="sul-feedback-note"&gt;
+      &lt;div className=&quot;sul-feedback-content&quot;&gt;{children}&lt;/div&gt;
+      &lt;p className=&quot;sul-feedback-note&quot;&gt;
         기본 예제의 알림 상태는 화면 메모리에서 유지됩니다. 실제 서비스의 알림
         내용과 상태는 props·콜백으로 연결하세요.
       &lt;/p&gt;
@@ -479,8 +479,8 @@ export function FeedbackExampleFrame({
   max-width: 100%;
 }
 
-.sul-feedback-example [data-slot="toggle-group-item"],
-.sul-feedback-example [data-slot="button"] {
+.sul-feedback-example [data-slot=&quot;toggle-group-item&quot;],
+.sul-feedback-example [data-slot=&quot;button&quot;] {
   min-height: calc(var(--theme-control-height) * 44 / 36);
 }
 
@@ -499,7 +499,7 @@ export function FeedbackExampleFrame({
   overflow-wrap: anywhere;
 }
 
-.sul-feedback-inline-alert [data-slot="alert-description"] {
+.sul-feedback-inline-alert [data-slot=&quot;alert-description&quot;] {
   color: var(--foreground);
 }
 
@@ -528,7 +528,7 @@ export function FeedbackExampleFrame({
   }
 }
 
-.sul-feedback-inline-alert [data-slot="alert-title"] {
+.sul-feedback-inline-alert [data-slot=&quot;alert-title&quot;] {
   display: block;
   overflow: visible;
   -webkit-line-clamp: unset;
@@ -606,7 +606,7 @@ export function FeedbackExampleFrame({
   border-radius: 50%;
   background: var(--primary);
 }
-.sul-feedback-notification[data-read="true"] .sul-feedback-dot {
+.sul-feedback-notification[data-read=&quot;true&quot;] .sul-feedback-dot {
   background: var(--muted-foreground);
 }
 .sul-feedback-projects {
@@ -633,7 +633,7 @@ export function FeedbackExampleFrame({
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.sul-feedback-example [data-slot="alert-title"] {
+.sul-feedback-example [data-slot=&quot;alert-title&quot;] {
   display: block;
   overflow: visible;
   -webkit-line-clamp: unset;
@@ -651,7 +651,7 @@ export function FeedbackExampleFrame({
   background: var(--destructive);
   color: var(--theme-white);
 }
-.sul-feedback-dialog [data-slot="alert-title"] {
+.sul-feedback-dialog [data-slot=&quot;alert-title&quot;] {
   display: block;
   overflow: visible;
   -webkit-line-clamp: unset;
@@ -665,10 +665,10 @@ export function FeedbackExampleFrame({
 
 ```
 {
-  "project": {
-    "id": "brand-renewal",
-    "name": "브랜드 리뉴얼",
-    "description": "파일 12개 · 팀원 4명"
+  &quot;project&quot;: {
+    &quot;id&quot;: &quot;brand-renewal&quot;,
+    &quot;name&quot;: &quot;브랜드 리뉴얼&quot;,
+    &quot;description&quot;: &quot;파일 12개 · 팀원 4명&quot;
   }
 }
 
@@ -680,34 +680,34 @@ export function FeedbackExampleFrame({
 
 ```
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "delete-confirmation",
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "project"
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;title&quot;: &quot;delete-confirmation&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;project&quot;
   ],
-  "properties": {
-    "project": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "id",
-        "name",
-        "description"
+  &quot;properties&quot;: {
+    &quot;project&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;additionalProperties&quot;: false,
+      &quot;required&quot;: [
+        &quot;id&quot;,
+        &quot;name&quot;,
+        &quot;description&quot;
       ],
-      "properties": {
-        "id": {
-          "type": "string",
-          "minLength": 1
+      &quot;properties&quot;: {
+        &quot;id&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;minLength&quot;: 1
         },
-        "name": {
-          "type": "string",
-          "minLength": 1
+        &quot;name&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;minLength&quot;: 1
         },
-        "description": {
-          "type": "string",
-          "minLength": 1
+        &quot;description&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;minLength&quot;: 1
         }
       }
     }
@@ -740,7 +740,7 @@ export type DeleteConfirmationProps = {
 export type FeedbackRequestContext = { signal: AbortSignal }
 ```
 
-## 원본 파일
+## 설치 파일
 
 - @components/nfunction/example-feedback-1/DeleteConfirmationExample.tsx
 - @components/nfunction/example-feedback-1/feedback-request.ts
@@ -749,5 +749,7 @@ export type FeedbackRequestContext = { signal: AbortSignal }
 - @components/nfunction/example-feedback-1/delete-confirmation.samples.json
 - @components/nfunction/example-feedback-1/delete-confirmation.schema.json
 
-MCP는 선택 사항입니다. MCP가 없어도 위 설치 명령과 예제로 사용할 수 있습니다. 네트워크나 프로젝트 파일 접근이 없으면 적용했다고 주장하지 말고 필요한 작업을 안내하세요.
-</pre>
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.2 (MIT).
+</pre></article></html>

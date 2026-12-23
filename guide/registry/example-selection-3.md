@@ -1,6 +1,6 @@
 # NFunction — 선택 입력 · 결과 없음
 
-항목 ID: example-selection-3
+ID: example-selection-3
 
 Select & Combobox 필요한 항목을 찾고, 고르고, 모으는 방법. select combobox 선택 검색 다중 멀티 담당자 프로젝트
 
@@ -12,13 +12,13 @@ React·TypeScript·Tailwind v4 프로젝트에서 NFunction 전용 도구로 설
 npx nfunction-saas-ui-mcp@0.1.0-beta.2 add example-selection-3
 ```
 
-원본 Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-selection-3.json
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-selection-3.json
 
-전용 TSX·CSS 및 필요한 지원 파일을 함께 설치합니다. 경로의 @components·@ui·@lib·@hooks는 대상 nfunction-ui.json의 경로·별칭을 따릅니다. src/theme.css도 설치됩니다. 사용 중인 전역 CSS에서 이 파일을 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 변경점을 확인해 병합하세요.
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 nfunction-ui.json의 경로·별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
 
 ## 사용 예제
 
-아래 예제는 공개 기본 설정입니다. 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 실제 데이터·라우터·API는 호스트에서 연결합니다.
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
 
 ### NoSearchResultsExample.tsx
 
@@ -847,7 +847,7 @@ export type SelectionViewProps = {
 }
 ```
 
-## 원본 파일
+## 설치 파일
 
 - @components/nfunction/example-selection-3/NoSearchResultsExample.tsx
 - @components/nfunction/example-selection-3/selection-shared.tsx
@@ -856,4 +856,6 @@ export type SelectionViewProps = {
 - @components/nfunction/example-selection-3/selection-demo.samples.json
 - @components/nfunction/example-selection-3/selection-demo.schema.json
 
-MCP는 선택 사항입니다. MCP가 없어도 위 설치 명령과 예제로 사용할 수 있습니다. 네트워크나 프로젝트 파일 접근이 없으면 적용했다고 주장하지 말고 필요한 작업을 안내하세요.
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.2 (MIT).

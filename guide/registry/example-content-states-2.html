@@ -1,6 +1,6 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFunction usage</title><pre style="white-space:pre-wrap;overflow-wrap:anywhere"># NFunction — 빈 화면·로딩·오류 · 오류·재시도
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>빈 화면·로딩·오류 · 오류·재시도 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 빈 화면·로딩·오류 · 오류·재시도
 
-항목 ID: example-content-states-2
+ID: example-content-states-2
 
 Content States 데이터 화면의 비어 있음·대기·실패를 공통으로 표현합니다. content-states 빈 화면·로딩·오류
 
@@ -12,30 +12,30 @@ React·TypeScript·Tailwind v4 프로젝트에서 NFunction 전용 도구로 설
 npx nfunction-saas-ui-mcp@0.1.0-beta.2 add example-content-states-2
 ```
 
-원본 Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-content-states-2.json
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-content-states-2.json
 
-전용 TSX·CSS 및 필요한 지원 파일을 함께 설치합니다. 경로의 @components·@ui·@lib·@hooks는 대상 nfunction-ui.json의 경로·별칭을 따릅니다. src/theme.css도 설치됩니다. 사용 중인 전역 CSS에서 이 파일을 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 변경점을 확인해 병합하세요.
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 nfunction-ui.json의 경로·별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
 
 ## 사용 예제
 
-아래 예제는 공개 기본 설정입니다. 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 실제 데이터·라우터·API는 호스트에서 연결합니다.
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
 
 ### RetryableContentExample.tsx
 
 설치 위치: @components/nfunction/example-content-states-2/RetryableContentExample.tsx
 
 ```
-"use client"
+&quot;use client&quot;
 
 /** 빈 화면·로딩·오류 · 오류·재시도
  * RetryableContentExample.tsx는 선택한 예제 하나의 진입 파일입니다.
  * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
  */
 
-import { useRef, useEffect, useState } from "react"
-import { Button } from "@/components/ui/button"
-import { ContentState } from "@/components/ui/content-state"
-import sampleData from "./content-state-example.samples.json"
+import { useRef, useEffect, useState } from &quot;react&quot;
+import { Button } from &quot;@/components/ui/button&quot;
+import { ContentState } from &quot;@/components/ui/content-state&quot;
+import sampleData from &quot;./content-state-example.samples.json&quot;
 export default function RetryableContentExample() {
   const [done, setDone] = useState(false),
     [busy, setBusy] = useState(false),
@@ -56,17 +56,17 @@ export default function RetryableContentExample() {
   }
   const item = sampleData.states[2]
   return (
-    &lt;div className="mx-auto grid w-full max-w-lg min-w-0 gap-4 p-4"&gt;
+    &lt;div className=&quot;mx-auto grid w-full max-w-lg min-w-0 gap-4 p-4&quot;&gt;
       {done ? (
         &lt;&gt;
           &lt;p
-            role="status"
-            className="text-sm"
+            role=&quot;status&quot;
+            className=&quot;text-sm&quot;
           &gt;
             {sampleData.complete}
           &lt;/p&gt;
           &lt;Button
-            variant="outline"
+            variant=&quot;outline&quot;
             onClick={() =&gt; setDone(false)}
           &gt;
             다시 확인
@@ -74,7 +74,7 @@ export default function RetryableContentExample() {
         &lt;/&gt;
       ) : (
         &lt;ContentState
-          state={item.state as "empty" | "loading" | "error"}
+          state={item.state as &quot;empty&quot; | &quot;loading&quot; | &quot;error&quot;}
           title={item.title}
           description={item.description}
           actionLabel={undefined}
@@ -94,24 +94,24 @@ export default function RetryableContentExample() {
 
 ```
 {
-  "states": [
+  &quot;states&quot;: [
     {
-      "state": "empty",
-      "title": "아직 등록한 항목이 없습니다.",
-      "description": "첫 항목을 만들어 업무를 시작하세요."
+      &quot;state&quot;: &quot;empty&quot;,
+      &quot;title&quot;: &quot;아직 등록한 항목이 없습니다.&quot;,
+      &quot;description&quot;: &quot;첫 항목을 만들어 업무를 시작하세요.&quot;
     },
     {
-      "state": "loading",
-      "title": "자료를 불러오는 중입니다.",
-      "description": "잠시 기다려 주세요."
+      &quot;state&quot;: &quot;loading&quot;,
+      &quot;title&quot;: &quot;자료를 불러오는 중입니다.&quot;,
+      &quot;description&quot;: &quot;잠시 기다려 주세요.&quot;
     },
     {
-      "state": "error",
-      "title": "자료를 불러오지 못했습니다.",
-      "description": "이전 입력을 유지하고 다시 시도할 수 있습니다."
+      &quot;state&quot;: &quot;error&quot;,
+      &quot;title&quot;: &quot;자료를 불러오지 못했습니다.&quot;,
+      &quot;description&quot;: &quot;이전 입력을 유지하고 다시 시도할 수 있습니다.&quot;
     }
   ],
-  "complete": "샘플 동작을 완료했습니다. 실제 데이터는 호스트 콜백으로 연결하세요."
+  &quot;complete&quot;: &quot;샘플 동작을 완료했습니다. 실제 데이터는 호스트 콜백으로 연결하세요.&quot;
 }
 
 ```
@@ -122,40 +122,40 @@ export default function RetryableContentExample() {
 
 ```
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "content-state-example samples",
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "states",
-    "complete"
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;title&quot;: &quot;content-state-example samples&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;states&quot;,
+    &quot;complete&quot;
   ],
-  "properties": {
-    "states": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "state",
-          "title",
-          "description"
+  &quot;properties&quot;: {
+    &quot;states&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;additionalProperties&quot;: false,
+        &quot;required&quot;: [
+          &quot;state&quot;,
+          &quot;title&quot;,
+          &quot;description&quot;
         ],
-        "properties": {
-          "state": {
-            "type": "string"
+        &quot;properties&quot;: {
+          &quot;state&quot;: {
+            &quot;type&quot;: &quot;string&quot;
           },
-          "title": {
-            "type": "string"
+          &quot;title&quot;: {
+            &quot;type&quot;: &quot;string&quot;
           },
-          "description": {
-            "type": "string"
+          &quot;description&quot;: {
+            &quot;type&quot;: &quot;string&quot;
           }
         }
       }
     },
-    "complete": {
-      "type": "string"
+    &quot;complete&quot;: {
+      &quot;type&quot;: &quot;string&quot;
     }
   }
 }
@@ -168,11 +168,13 @@ export default function RetryableContentExample() {
 
 ```
 
-## 원본 파일
+## 설치 파일
 
 - @components/nfunction/example-content-states-2/RetryableContentExample.tsx
 - @components/nfunction/example-content-states-2/content-state-example.samples.json
 - @components/nfunction/example-content-states-2/content-state-example.schema.json
 
-MCP는 선택 사항입니다. MCP가 없어도 위 설치 명령과 예제로 사용할 수 있습니다. 네트워크나 프로젝트 파일 접근이 없으면 적용했다고 주장하지 말고 필요한 작업을 안내하세요.
-</pre>
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.2 (MIT).
+</pre></article></html>

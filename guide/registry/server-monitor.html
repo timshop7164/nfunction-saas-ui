@@ -1,6 +1,6 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFunction usage</title><pre style="white-space:pre-wrap;overflow-wrap:anywhere"># NFunction — 서버 모니터링
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>서버 모니터링 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 서버 모니터링
 
-항목 ID: server-monitor
+ID: server-monitor
 
 서버 상태와 CPU·메모리·디스크·추이를 확인합니다.
 
@@ -12,29 +12,29 @@ React·TypeScript·Tailwind v4 프로젝트에서 NFunction 전용 도구로 설
 npx nfunction-saas-ui-mcp@0.1.0-beta.2 add server-monitor
 ```
 
-원본 Registry: https://timshop7164.github.io/nfunction-saas-ui/r/server-monitor.json
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/server-monitor.json
 
-전용 TSX·CSS 및 필요한 지원 파일을 함께 설치합니다. 경로의 @components·@ui·@lib·@hooks는 대상 nfunction-ui.json의 경로·별칭을 따릅니다. src/theme.css도 설치됩니다. 사용 중인 전역 CSS에서 이 파일을 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 변경점을 확인해 병합하세요.
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 nfunction-ui.json의 경로·별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
 
 ## 사용 예제
 
-아래 예제는 공개 기본 설정입니다. 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 실제 데이터·라우터·API는 호스트에서 연결합니다.
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
 
 ### Example.tsx
 
 설치 위치: @components/nfunction/server-monitor/Example.tsx
 
 ```
-"use client"
+&quot;use client&quot;
 
-import sampleData from "./server-monitor.samples.json"
+import sampleData from &quot;./server-monitor.samples.json&quot;
 
 import { useState } from 'react'
 import { SaasServerMonitor, type SaasServer } from '@/components/saas-ui-lab/server-monitor'
 
 export default function ServerExample() {
   const [servers,setServers]=useState&lt;SaasServer[]&gt;(structuredClone(sampleData.servers) as SaasServer[])
-  return &lt;SaasServerMonitor title={"서버 모니터링"} servers={servers} onRefresh={async()=&gt;{
+  return &lt;SaasServerMonitor title={&quot;서버 모니터링&quot;} servers={servers} onRefresh={async()=&gt;{
     // Replace with an authorized monitoring API. No server commands run here.
     setServers(previous=&gt;previous.map(server=&gt;({...server,updatedAt:new Date().toISOString()})))
   }}/&gt;
@@ -48,121 +48,121 @@ export default function ServerExample() {
 
 ```
 {
-  "servers": [
+  &quot;servers&quot;: [
     {
-      "id": "srv-api-01",
-      "name": "API production",
-      "region": "ap-northeast-2",
-      "status": "online",
-      "cpu": 35,
-      "memory": 62,
-      "disk": 43,
-      "updatedAt": "2026-11-11T09:00:00Z",
-      "series": [
+      &quot;id&quot;: &quot;srv-api-01&quot;,
+      &quot;name&quot;: &quot;API production&quot;,
+      &quot;region&quot;: &quot;ap-northeast-2&quot;,
+      &quot;status&quot;: &quot;online&quot;,
+      &quot;cpu&quot;: 35,
+      &quot;memory&quot;: 62,
+      &quot;disk&quot;: 43,
+      &quot;updatedAt&quot;: &quot;2026-11-11T09:00:00Z&quot;,
+      &quot;series&quot;: [
         {
-          "time": "09:00",
-          "cpu": 25,
-          "memory": 57
+          &quot;time&quot;: &quot;09:00&quot;,
+          &quot;cpu&quot;: 25,
+          &quot;memory&quot;: 57
         },
         {
-          "time": "09:02",
-          "cpu": 26.4,
-          "memory": 57.7
+          &quot;time&quot;: &quot;09:02&quot;,
+          &quot;cpu&quot;: 26.4,
+          &quot;memory&quot;: 57.7
         },
         {
-          "time": "09:04",
-          "cpu": 27.8,
-          "memory": 58.4
+          &quot;time&quot;: &quot;09:04&quot;,
+          &quot;cpu&quot;: 27.8,
+          &quot;memory&quot;: 58.4
         },
         {
-          "time": "09:06",
-          "cpu": 29.2,
-          "memory": 59.1
+          &quot;time&quot;: &quot;09:06&quot;,
+          &quot;cpu&quot;: 29.2,
+          &quot;memory&quot;: 59.1
         },
         {
-          "time": "09:08",
-          "cpu": 30.6,
-          "memory": 59.8
+          &quot;time&quot;: &quot;09:08&quot;,
+          &quot;cpu&quot;: 30.6,
+          &quot;memory&quot;: 59.8
         },
         {
-          "time": "09:10",
-          "cpu": 32,
-          "memory": 60.5
+          &quot;time&quot;: &quot;09:10&quot;,
+          &quot;cpu&quot;: 32,
+          &quot;memory&quot;: 60.5
         },
         {
-          "time": "09:12",
-          "cpu": 33.4,
-          "memory": 61.2
+          &quot;time&quot;: &quot;09:12&quot;,
+          &quot;cpu&quot;: 33.4,
+          &quot;memory&quot;: 61.2
         },
         {
-          "time": "09:14",
-          "cpu": 34.8,
-          "memory": 61.9
+          &quot;time&quot;: &quot;09:14&quot;,
+          &quot;cpu&quot;: 34.8,
+          &quot;memory&quot;: 61.9
         }
       ]
     },
     {
-      "id": "srv-worker-01",
-      "name": "Background worker",
-      "region": "ap-northeast-2",
-      "status": "degraded",
-      "cpu": 94,
-      "memory": 88,
-      "disk": 91,
-      "updatedAt": "2026-11-11T09:00:00Z",
-      "series": [
+      &quot;id&quot;: &quot;srv-worker-01&quot;,
+      &quot;name&quot;: &quot;Background worker&quot;,
+      &quot;region&quot;: &quot;ap-northeast-2&quot;,
+      &quot;status&quot;: &quot;degraded&quot;,
+      &quot;cpu&quot;: 94,
+      &quot;memory&quot;: 88,
+      &quot;disk&quot;: 91,
+      &quot;updatedAt&quot;: &quot;2026-11-11T09:00:00Z&quot;,
+      &quot;series&quot;: [
         {
-          "time": "09:00",
-          "cpu": 70,
-          "memory": 70
+          &quot;time&quot;: &quot;09:00&quot;,
+          &quot;cpu&quot;: 70,
+          &quot;memory&quot;: 70
         },
         {
-          "time": "09:02",
-          "cpu": 73.4,
-          "memory": 72.5
+          &quot;time&quot;: &quot;09:02&quot;,
+          &quot;cpu&quot;: 73.4,
+          &quot;memory&quot;: 72.5
         },
         {
-          "time": "09:04",
-          "cpu": 76.8,
-          "memory": 75
+          &quot;time&quot;: &quot;09:04&quot;,
+          &quot;cpu&quot;: 76.8,
+          &quot;memory&quot;: 75
         },
         {
-          "time": "09:06",
-          "cpu": 80.2,
-          "memory": 77.5
+          &quot;time&quot;: &quot;09:06&quot;,
+          &quot;cpu&quot;: 80.2,
+          &quot;memory&quot;: 77.5
         },
         {
-          "time": "09:08",
-          "cpu": 83.6,
-          "memory": 80
+          &quot;time&quot;: &quot;09:08&quot;,
+          &quot;cpu&quot;: 83.6,
+          &quot;memory&quot;: 80
         },
         {
-          "time": "09:10",
-          "cpu": 87,
-          "memory": 82.5
+          &quot;time&quot;: &quot;09:10&quot;,
+          &quot;cpu&quot;: 87,
+          &quot;memory&quot;: 82.5
         },
         {
-          "time": "09:12",
-          "cpu": 90.4,
-          "memory": 85
+          &quot;time&quot;: &quot;09:12&quot;,
+          &quot;cpu&quot;: 90.4,
+          &quot;memory&quot;: 85
         },
         {
-          "time": "09:14",
-          "cpu": 93.8,
-          "memory": 87.5
+          &quot;time&quot;: &quot;09:14&quot;,
+          &quot;cpu&quot;: 93.8,
+          &quot;memory&quot;: 87.5
         }
       ]
     },
     {
-      "id": "srv-backup-01",
-      "name": "Backup replica",
-      "region": "ap-northeast-1",
-      "status": "offline",
-      "cpu": null,
-      "memory": null,
-      "disk": null,
-      "updatedAt": "2026-11-11T08:42:00Z",
-      "series": []
+      &quot;id&quot;: &quot;srv-backup-01&quot;,
+      &quot;name&quot;: &quot;Backup replica&quot;,
+      &quot;region&quot;: &quot;ap-northeast-1&quot;,
+      &quot;status&quot;: &quot;offline&quot;,
+      &quot;cpu&quot;: null,
+      &quot;memory&quot;: null,
+      &quot;disk&quot;: null,
+      &quot;updatedAt&quot;: &quot;2026-11-11T08:42:00Z&quot;,
+      &quot;series&quot;: []
     }
   ]
 }
@@ -175,88 +175,88 @@ export default function ServerExample() {
 
 ```
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "server-monitor sample data",
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "servers"
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;title&quot;: &quot;server-monitor sample data&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;servers&quot;
   ],
-  "properties": {
-    "servers": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id",
-          "name",
-          "region",
-          "status",
-          "cpu",
-          "memory",
-          "disk",
-          "updatedAt",
-          "series"
+  &quot;properties&quot;: {
+    &quot;servers&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;additionalProperties&quot;: false,
+        &quot;required&quot;: [
+          &quot;id&quot;,
+          &quot;name&quot;,
+          &quot;region&quot;,
+          &quot;status&quot;,
+          &quot;cpu&quot;,
+          &quot;memory&quot;,
+          &quot;disk&quot;,
+          &quot;updatedAt&quot;,
+          &quot;series&quot;
         ],
-        "properties": {
-          "id": {
-            "type": "string"
+        &quot;properties&quot;: {
+          &quot;id&quot;: {
+            &quot;type&quot;: &quot;string&quot;
           },
-          "name": {
-            "type": "string"
+          &quot;name&quot;: {
+            &quot;type&quot;: &quot;string&quot;
           },
-          "region": {
-            "type": "string"
+          &quot;region&quot;: {
+            &quot;type&quot;: &quot;string&quot;
           },
-          "status": {
-            "type": "string",
-            "enum": [
-              "online",
-              "degraded",
-              "offline"
+          &quot;status&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;enum&quot;: [
+              &quot;online&quot;,
+              &quot;degraded&quot;,
+              &quot;offline&quot;
             ]
           },
-          "cpu": {
-            "type": [
-              "number",
-              "null"
+          &quot;cpu&quot;: {
+            &quot;type&quot;: [
+              &quot;number&quot;,
+              &quot;null&quot;
             ]
           },
-          "memory": {
-            "type": [
-              "number",
-              "null"
+          &quot;memory&quot;: {
+            &quot;type&quot;: [
+              &quot;number&quot;,
+              &quot;null&quot;
             ]
           },
-          "disk": {
-            "type": [
-              "number",
-              "null"
+          &quot;disk&quot;: {
+            &quot;type&quot;: [
+              &quot;number&quot;,
+              &quot;null&quot;
             ]
           },
-          "updatedAt": {
-            "type": "string"
+          &quot;updatedAt&quot;: {
+            &quot;type&quot;: &quot;string&quot;
           },
-          "series": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "time",
-                "cpu",
-                "memory"
+          &quot;series&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;additionalProperties&quot;: false,
+              &quot;required&quot;: [
+                &quot;time&quot;,
+                &quot;cpu&quot;,
+                &quot;memory&quot;
               ],
-              "properties": {
-                "time": {
-                  "type": "string"
+              &quot;properties&quot;: {
+                &quot;time&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
                 },
-                "cpu": {
-                  "type": "number"
+                &quot;cpu&quot;: {
+                  &quot;type&quot;: &quot;number&quot;
                 },
-                "memory": {
-                  "type": "number"
+                &quot;memory&quot;: {
+                  &quot;type&quot;: &quot;number&quot;
                 }
               }
             }
@@ -296,7 +296,7 @@ export type SaasServerMonitorProps = {
 }
 ```
 
-## 원본 파일
+## 설치 파일
 
 - @components/saas-ui-lab/server-monitor.tsx
 - @components/saas-ui-lab/server-monitor.css
@@ -304,5 +304,7 @@ export type SaasServerMonitorProps = {
 - @components/nfunction/server-monitor/server-monitor.samples.json
 - @components/nfunction/server-monitor/server-monitor.schema.json
 
-MCP는 선택 사항입니다. MCP가 없어도 위 설치 명령과 예제로 사용할 수 있습니다. 네트워크나 프로젝트 파일 접근이 없으면 적용했다고 주장하지 말고 필요한 작업을 안내하세요.
-</pre>
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.2 (MIT).
+</pre></article></html>

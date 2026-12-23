@@ -3,6 +3,7 @@
   "name": "toggle-group",
   "title": "toggle-group",
   "description": "SaaS UI Lab reusable toggle-group",
+  "type": "registry:ui",
   "dependencies": [
     "radix-ui",
     "react",
@@ -16,10 +17,9 @@
   "files": [
     {
       "path": "src/components/ui/toggle-group.tsx",
-      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { ToggleGroup as ToggleGroupPrimitive } from \"radix-ui\"\nimport { type VariantProps } from \"class-variance-authority\"\nimport { cn } from \"@/lib/utils\"\nimport { toggleVariants } from \"@/components/ui/toggle\"\n\ntype Appearance = VariantProps<typeof toggleVariants>\nconst ToggleGroupContext = React.createContext<Appearance>({ variant: \"default\", size: \"default\" })\n\nfunction ToggleGroup({ className, variant = \"default\", size = \"default\", spacing = 2, orientation = \"horizontal\", style, children, ...props }: React.ComponentProps<typeof ToggleGroupPrimitive.Root> & Appearance & { spacing?: number }) {\n  const gap = Number.isFinite(spacing) ? Math.max(0, spacing) : 2\n  return <ToggleGroupPrimitive.Root {...props} data-slot=\"toggle-group\" data-spacing={gap} orientation={orientation}\n    className={cn(\"inline-flex max-w-full flex-wrap items-center\", orientation === \"vertical\" && \"flex-col items-stretch\", gap === 0 && (orientation === \"vertical\" ? \"[&>*:not(:first-child)]:-mt-px [&>*:not(:first-child)]:rounded-t-none [&>*:not(:last-child)]:rounded-b-none\" : \"[&>*:not(:first-child)]:-ms-px [&>*:not(:first-child)]:rounded-s-none [&>*:not(:last-child)]:rounded-e-none\"), className)}\n    style={{ gap: gap * 4, ...style }}>\n    <ToggleGroupContext.Provider value={{ variant, size }}>{children}</ToggleGroupContext.Provider>\n  </ToggleGroupPrimitive.Root>\n}\n\nfunction ToggleGroupItem({ className, variant, size, ...props }: React.ComponentProps<typeof ToggleGroupPrimitive.Item> & Appearance) {\n  const context = React.useContext(ToggleGroupContext)\n  return <ToggleGroupPrimitive.Item data-slot=\"toggle-group-item\" className={cn(toggleVariants({ variant: variant ?? context.variant, size: size ?? context.size }), \"focus-visible:z-10\", className)} {...props}/>\n}\nexport { ToggleGroup, ToggleGroupItem }\n",
+      "target": "@ui/toggle-group.tsx",
       "type": "registry:ui",
-      "target": "@ui/toggle-group.tsx"
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { ToggleGroup as ToggleGroupPrimitive } from \"radix-ui\"\nimport { type VariantProps } from \"class-variance-authority\"\nimport { cn } from \"@/lib/utils\"\nimport { toggleVariants } from \"@/components/ui/toggle\"\n\ntype Appearance = VariantProps<typeof toggleVariants>\nconst ToggleGroupContext = React.createContext<Appearance>({ variant: \"default\", size: \"default\" })\n\nfunction ToggleGroup({ className, variant = \"default\", size = \"default\", spacing = 2, orientation = \"horizontal\", style, children, ...props }: React.ComponentProps<typeof ToggleGroupPrimitive.Root> & Appearance & { spacing?: number }) {\n  const gap = Number.isFinite(spacing) ? Math.max(0, spacing) : 2\n  return <ToggleGroupPrimitive.Root {...props} data-slot=\"toggle-group\" data-spacing={gap} orientation={orientation}\n    className={cn(\"inline-flex max-w-full flex-wrap items-center\", orientation === \"vertical\" && \"flex-col items-stretch\", gap === 0 && (orientation === \"vertical\" ? \"[&>*:not(:first-child)]:-mt-px [&>*:not(:first-child)]:rounded-t-none [&>*:not(:last-child)]:rounded-b-none\" : \"[&>*:not(:first-child)]:-ms-px [&>*:not(:first-child)]:rounded-s-none [&>*:not(:last-child)]:rounded-e-none\"), className)}\n    style={{ gap: gap * 4, ...style }}>\n    <ToggleGroupContext.Provider value={{ variant, size }}>{children}</ToggleGroupContext.Provider>\n  </ToggleGroupPrimitive.Root>\n}\n\nfunction ToggleGroupItem({ className, variant, size, ...props }: React.ComponentProps<typeof ToggleGroupPrimitive.Item> & Appearance) {\n  const context = React.useContext(ToggleGroupContext)\n  return <ToggleGroupPrimitive.Item data-slot=\"toggle-group-item\" className={cn(toggleVariants({ variant: variant ?? context.variant, size: size ?? context.size }), \"focus-visible:z-10\", className)} {...props}/>\n}\nexport { ToggleGroup, ToggleGroupItem }\n"
     }
-  ],
-  "type": "registry:ui"
+  ]
 }

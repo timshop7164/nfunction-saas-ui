@@ -1,6 +1,6 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFunction usage</title><pre style="white-space:pre-wrap;overflow-wrap:anywhere"># NFunction — 시트·드로어 · 필터 시트
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>시트·드로어 · 필터 시트 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 시트·드로어 · 필터 시트
 
-항목 ID: example-panels-2
+ID: example-panels-2
 
 Sheet &amp; Drawer 지금 화면을 유지하며 한 단계 더 깊이. sheet drawer panel 상세 편집 패널 사이드 필터 바텀시트
 
@@ -12,37 +12,37 @@ React·TypeScript·Tailwind v4 프로젝트에서 NFunction 전용 도구로 설
 npx nfunction-saas-ui-mcp@0.1.0-beta.2 add example-panels-2
 ```
 
-원본 Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-panels-2.json
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-panels-2.json
 
-전용 TSX·CSS 및 필요한 지원 파일을 함께 설치합니다. 경로의 @components·@ui·@lib·@hooks는 대상 nfunction-ui.json의 경로·별칭을 따릅니다. src/theme.css도 설치됩니다. 사용 중인 전역 CSS에서 이 파일을 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 변경점을 확인해 병합하세요.
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 nfunction-ui.json의 경로·별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
 
 ## 사용 예제
 
-아래 예제는 공개 기본 설정입니다. 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 실제 데이터·라우터·API는 호스트에서 연결합니다.
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
 
 ### FilterSheetExample.tsx
 
 설치 위치: @components/nfunction/example-panels-2/FilterSheetExample.tsx
 
 ```
-"use client"
+&quot;use client&quot;
 
 /** 시트·드로어 · 필터 시트
  * FilterSheetExample.tsx는 선택한 예제 하나의 진입 파일입니다.
  * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
  */
 
-import { useEffect, useId, useRef, useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Label } from "@/components/ui/label"
+import { useEffect, useId, useRef, useState } from &quot;react&quot;
+import { Button } from &quot;@/components/ui/button&quot;
+import { Checkbox } from &quot;@/components/ui/checkbox&quot;
+import { Label } from &quot;@/components/ui/label&quot;
 import {
   Select,
   SelectTrigger,
   SelectValue,
   SelectContent,
   SelectItem,
-} from "@/components/ui/select"
+} from &quot;@/components/ui/select&quot;
 import {
   Sheet,
   SheetContent,
@@ -50,8 +50,8 @@ import {
   SheetTitle,
   SheetDescription,
   SheetFooter,
-} from "@/components/ui/sheet"
-import { PanelExampleFrame } from "./PanelExampleFrame"
+} from &quot;@/components/ui/sheet&quot;
+import { PanelExampleFrame } from &quot;./PanelExampleFrame&quot;
 import {
   panelFocusTarget,
   usePanelScopeReset,
@@ -64,9 +64,9 @@ import {
   type PanelFilters,
   type PanelOpenProps,
   type PanelRequestContext,
-} from "./panel-shared"
-import sampleData from "./filter-sheet.samples.json"
-export { PanelActionError } from "./panel-shared"
+} from &quot;./panel-shared&quot;
+import sampleData from &quot;./filter-sheet.samples.json&quot;
+export { PanelActionError } from &quot;./panel-shared&quot;
 export type FilterProject = {
   id: string
   name: string
@@ -105,8 +105,8 @@ export default function FilterSheetExample({
   onApply,
   open,
   onOpenChange,
-  accountKey = "demo",
-  resetKey = "",
+  accountKey = &quot;demo&quot;,
+  resetKey = &quot;&quot;,
   disabled = false,
 }: FilterSheetProps = {}) {
   const trigger = useRef&lt;HTMLButtonElement&gt;(null),
@@ -123,7 +123,7 @@ export default function FilterSheetExample({
   })
   const current = value ?? localValue
   const [draft, setDraft] = useState&lt;PanelFilters&gt;(current)
-  const [validation, setValidation] = useState("")
+  const [validation, setValidation] = useState(&quot;&quot;)
   const [shown, change] = usePanelOpen(open, onOpenChange)
   const scope = JSON.stringify([
     accountKey,
@@ -135,7 +135,7 @@ export default function FilterSheetExample({
   const visible = filterPanelProjects(rows, current, user)
   usePanelScopeReset(scope, () =&gt; {
     change(false)
-    setValidation("")
+    setValidation(&quot;&quot;)
     setLocalValue({ statusId: null, mineOnly: false })
   })
   useEffect(() =&gt; {
@@ -145,14 +145,14 @@ export default function FilterSheetExample({
     if (!shown) request.cancel()
     else {
       setDraft({ ...current })
-      setValidation("")
+      setValidation(&quot;&quot;)
     }
   }, [shown, request.cancel])
   function show(next: boolean) {
     if (request.busy) return
     if (next) {
       setDraft({ ...current })
-      setValidation("")
+      setValidation(&quot;&quot;)
       request.cancel()
     }
     change(next)
@@ -162,11 +162,11 @@ export default function FilterSheetExample({
       draft.statusId !== null &amp;&amp;
       !choices.some((choice) =&gt; choice.id === draft.statusId)
     ) {
-      setValidation("유효한 진행 상태를 선택해 주세요.")
+      setValidation(&quot;유효한 진행 상태를 선택해 주세요.&quot;)
       return
     }
     if (draft.mineOnly &amp;&amp; !user) {
-      setValidation("내 프로젝트 필터에 필요한 사용자 정보가 없습니다.")
+      setValidation(&quot;내 프로젝트 필터에 필요한 사용자 정보가 없습니다.&quot;)
       return
     }
     const next = { ...draft }
@@ -181,34 +181,34 @@ export default function FilterSheetExample({
   }
   return (
     &lt;PanelExampleFrame
-      title="보고 싶은 조건을 모으세요."
-      description="필터 초안과 실제로 적용한 조건을 구분합니다."
+      title=&quot;보고 싶은 조건을 모으세요.&quot;
+      description=&quot;필터 초안과 실제로 적용한 조건을 구분합니다.&quot;
     &gt;
       &lt;p
-        role="status"
-        className="sul-panel-summary"
+        role=&quot;status&quot;
+        className=&quot;sul-panel-summary&quot;
         ref={(element) =&gt; {
           summary.current = element
         }}
         tabIndex={-1}
       &gt;
-        적용한 필터:{" "}
+        적용한 필터:{&quot; &quot;}
         {choices.find((choice) =&gt; choice.id === current.statusId)?.label ??
-          (current.statusId === null ? "전체" : "알 수 없는 상태")}{" "}
-        · {current.mineOnly ? "내 프로젝트만" : "모든 담당자"} ·{" "}
+          (current.statusId === null ? &quot;전체&quot; : &quot;알 수 없는 상태&quot;)}{&quot; &quot;}
+        · {current.mineOnly ? &quot;내 프로젝트만&quot; : &quot;모든 담당자&quot;} ·{&quot; &quot;}
         {visible.length}개
       &lt;/p&gt;
-      &lt;ul className="sul-panel-projects"&gt;
+      &lt;ul className=&quot;sul-panel-projects&quot;&gt;
         {visible.map((project) =&gt; (
           &lt;li key={project.id}&gt;{project.name}&lt;/li&gt;
         ))}
       &lt;/ul&gt;
       {!visible.length &amp;&amp; (
-        &lt;p className="sul-panel-quiet"&gt;조건에 맞는 프로젝트가 없습니다.&lt;/p&gt;
+        &lt;p className=&quot;sul-panel-quiet&quot;&gt;조건에 맞는 프로젝트가 없습니다.&lt;/p&gt;
       )}
       &lt;Button
         ref={trigger}
-        type="button"
+        type=&quot;button&quot;
         disabled={disabled}
         onClick={() =&gt; show(true)}
       &gt;
@@ -223,7 +223,7 @@ export default function FilterSheetExample({
             event.preventDefault()
             panelFocusTarget(trigger.current, summary.current)
           }}
-          className="sul-panel-sheet"
+          className=&quot;sul-panel-sheet&quot;
           showCloseButton={false}
           onEscapeKeyDown={(event) =&gt; {
             if (request.busy) event.preventDefault()
@@ -238,30 +238,30 @@ export default function FilterSheetExample({
               적용하기 전에는 기존 조회 조건을 유지합니다.
             &lt;/SheetDescription&gt;
           &lt;/SheetHeader&gt;
-          &lt;div className="sul-panel-body"&gt;
-            &lt;div className="sul-panel-field"&gt;
-              &lt;Label htmlFor={id + "-status"}&gt;진행 상태&lt;/Label&gt;
+          &lt;div className=&quot;sul-panel-body&quot;&gt;
+            &lt;div className=&quot;sul-panel-field&quot;&gt;
+              &lt;Label htmlFor={id + &quot;-status&quot;}&gt;진행 상태&lt;/Label&gt;
               &lt;Select
-                value={draft.statusId === null ? "all" : "id:" + draft.statusId}
+                value={draft.statusId === null ? &quot;all&quot; : &quot;id:&quot; + draft.statusId}
                 disabled={disabled || request.busy}
                 onValueChange={(selected) =&gt; {
                   setDraft((current) =&gt; ({
                     ...current,
-                    statusId: selected === "all" ? null : selected.slice(3),
+                    statusId: selected === &quot;all&quot; ? null : selected.slice(3),
                   }))
-                  setValidation("")
+                  setValidation(&quot;&quot;)
                   request.cancel()
                 }}
               &gt;
-                &lt;SelectTrigger id={id + "-status"}&gt;
+                &lt;SelectTrigger id={id + &quot;-status&quot;}&gt;
                   &lt;SelectValue /&gt;
                 &lt;/SelectTrigger&gt;
                 &lt;SelectContent&gt;
-                  &lt;SelectItem value="all"&gt;전체&lt;/SelectItem&gt;
+                  &lt;SelectItem value=&quot;all&quot;&gt;전체&lt;/SelectItem&gt;
                   {choices.map((choice) =&gt; (
                     &lt;SelectItem
                       key={choice.id}
-                      value={"id:" + choice.id}
+                      value={&quot;id:&quot; + choice.id}
                     &gt;
                       {choice.label}
                     &lt;/SelectItem&gt;
@@ -269,9 +269,9 @@ export default function FilterSheetExample({
                 &lt;/SelectContent&gt;
               &lt;/Select&gt;
             &lt;/div&gt;
-            &lt;div className="sul-panel-check"&gt;
+            &lt;div className=&quot;sul-panel-check&quot;&gt;
               &lt;Checkbox
-                id={id + "-mine"}
+                id={id + &quot;-mine&quot;}
                 checked={draft.mineOnly}
                 disabled={disabled || request.busy || !user}
                 onCheckedChange={(checked) =&gt; {
@@ -279,13 +279,13 @@ export default function FilterSheetExample({
                     ...current,
                     mineOnly: checked === true,
                   }))
-                  setValidation("")
+                  setValidation(&quot;&quot;)
                   request.cancel()
                 }}
               /&gt;
-              &lt;Label htmlFor={id + "-mine"}&gt;내 프로젝트만 보기&lt;/Label&gt;
+              &lt;Label htmlFor={id + &quot;-mine&quot;}&gt;내 프로젝트만 보기&lt;/Label&gt;
             &lt;/div&gt;
-            {validation &amp;&amp; &lt;p role="alert"&gt;{validation}&lt;/p&gt;}
+            {validation &amp;&amp; &lt;p role=&quot;alert&quot;&gt;{validation}&lt;/p&gt;}
             &lt;PanelResult
               request={request}
               retry={apply}
@@ -294,15 +294,15 @@ export default function FilterSheetExample({
           &lt;/div&gt;
           &lt;SheetFooter&gt;
             &lt;Button
-              type="button"
+              type=&quot;button&quot;
               disabled={disabled || request.busy}
               onClick={apply}
             &gt;
               필터 적용
             &lt;/Button&gt;
             &lt;Button
-              type="button"
-              variant="outline"
+              type=&quot;button&quot;
+              variant=&quot;outline&quot;
               disabled={request.busy}
               onClick={() =&gt; show(false)}
             &gt;
@@ -322,29 +322,29 @@ export default function FilterSheetExample({
 설치 위치: @components/nfunction/example-panels-2/panel-shared.tsx
 
 ```
-"use client"
+&quot;use client&quot;
 
-import { FormFeedback } from "@/components/ui/form-feedback"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { FormFeedback } from &quot;@/components/ui/form-feedback&quot;
+import { useCallback, useEffect, useRef, useState } from &quot;react&quot;
 
 export type PanelRequestContext = { signal: AbortSignal }
 /** 사용자에게 공개해도 되는 오류만 이 타입으로 전달하세요. */
 export class PanelActionError extends Error {}
 
 /** 중복 실행을 막고 취소·화면 해제 후 도착한 결과를 무시합니다. */
-export function usePanelRequest(disabled = false, resourceKey = "") {
+export function usePanelRequest(disabled = false, resourceKey = &quot;&quot;) {
   const active = useRef&lt;AbortController | null&gt;(null)
   const mounted = useRef(false)
   const [status, setStatus] = useState&lt;
-    "idle" | "loading" | "error" | "success"
-  &gt;("idle")
-  const [error, setError] = useState("")
+    &quot;idle&quot; | &quot;loading&quot; | &quot;error&quot; | &quot;success&quot;
+  &gt;(&quot;idle&quot;)
+  const [error, setError] = useState(&quot;&quot;)
   const cancel = useCallback(() =&gt; {
     active.current?.abort()
     active.current = null
     if (mounted.current) {
-      setStatus("idle")
-      setError("")
+      setStatus(&quot;idle&quot;)
+      setError(&quot;&quot;)
     }
   }, [])
   useEffect(() =&gt; {
@@ -365,8 +365,8 @@ export function usePanelRequest(disabled = false, resourceKey = "") {
     if (disabled || active.current || !mounted.current) return
     const controller = new AbortController()
     active.current = controller
-    setStatus("loading")
-    setError("")
+    setStatus(&quot;loading&quot;)
+    setError(&quot;&quot;)
     try {
       await task({ signal: controller.signal })
       if (
@@ -376,7 +376,7 @@ export function usePanelRequest(disabled = false, resourceKey = "") {
       )
         return
       active.current = null
-      setStatus("success")
+      setStatus(&quot;success&quot;)
       success?.()
     } catch (failure) {
       if (
@@ -389,12 +389,12 @@ export function usePanelRequest(disabled = false, resourceKey = "") {
       setError(
         failure instanceof PanelActionError
           ? failure.message
-          : "처리하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+          : &quot;처리하지 못했습니다. 잠시 후 다시 시도해 주세요.&quot;,
       )
-      setStatus("error")
+      setStatus(&quot;error&quot;)
     }
   }
-  return { status, error, busy: status === "loading", run, cancel }
+  return { status, error, busy: status === &quot;loading&quot;, run, cancel }
 }
 
 export function panelRecords&lt;T extends { id: string }&gt;(
@@ -404,7 +404,7 @@ export function panelRecords&lt;T extends { id: string }&gt;(
   return records.filter((record) =&gt; {
     if (
       !record ||
-      typeof record.id !== "string" ||
+      typeof record.id !== &quot;string&quot; ||
       !record.id.trim() ||
       seen.has(record.id)
     )
@@ -435,7 +435,7 @@ export type PanelOpenProps = {
 }
 export function panelChoices(choices: readonly PanelChoice[]) {
   return panelRecords(choices).filter(
-    (choice) =&gt; typeof choice.label === "string" &amp;&amp; choice.label.trim(),
+    (choice) =&gt; typeof choice.label === &quot;string&quot; &amp;&amp; choice.label.trim(),
   )
 }
 export function validPanelProject(
@@ -443,13 +443,13 @@ export function validPanelProject(
 ): project is PanelProject {
   return (
     !!project &amp;&amp;
-    typeof project.id === "string" &amp;&amp;
+    typeof project.id === &quot;string&quot; &amp;&amp;
     !!project.id.trim() &amp;&amp;
-    typeof project.name === "string" &amp;&amp;
-    typeof project.ownerId === "string" &amp;&amp;
-    typeof project.statusId === "string" &amp;&amp;
-    typeof project.dueDate === "string" &amp;&amp;
-    typeof project.description === "string" &amp;&amp;
+    typeof project.name === &quot;string&quot; &amp;&amp;
+    typeof project.ownerId === &quot;string&quot; &amp;&amp;
+    typeof project.statusId === &quot;string&quot; &amp;&amp;
+    typeof project.dueDate === &quot;string&quot; &amp;&amp;
+    typeof project.description === &quot;string&quot; &amp;&amp;
     Number.isSafeInteger(project.completed) &amp;&amp;
     project.completed &gt;= 0 &amp;&amp;
     Number.isSafeInteger(project.total) &amp;&amp;
@@ -487,16 +487,16 @@ export function PanelResult({
   if (request.busy)
     return (
       &lt;p
-        role="status"
-        className="sul-panel-quiet"
+        role=&quot;status&quot;
+        className=&quot;sul-panel-quiet&quot;
       &gt;
         저장 중입니다…
       &lt;/p&gt;
     )
   return request.error ? (
     &lt;FormFeedback
-      tone="error"
-      title="처리하지 못했습니다."
+      tone=&quot;error&quot;
+      title=&quot;처리하지 못했습니다.&quot;
       onRetry={retry}
       busy={disabled}
     &gt;
@@ -529,10 +529,10 @@ export function panelFocusTarget(
 설치 위치: @components/nfunction/example-panels-2/PanelExampleFrame.tsx
 
 ```
-"use client"
-import { useId, type ReactNode } from "react"
-import { PanelRight } from "lucide-react"
-import "./panel-example.css"
+&quot;use client&quot;
+import { useId, type ReactNode } from &quot;react&quot;
+import { PanelRight } from &quot;lucide-react&quot;
+import &quot;./panel-example.css&quot;
 export function PanelExampleFrame({
   title,
   description,
@@ -545,16 +545,16 @@ export function PanelExampleFrame({
   const id = useId()
   return (
     &lt;section
-      className="sul-panel-example"
+      className=&quot;sul-panel-example&quot;
       aria-labelledby={id}
     &gt;
-      &lt;header className="sul-panel-heading"&gt;
-        &lt;PanelRight aria-hidden="true" /&gt;
+      &lt;header className=&quot;sul-panel-heading&quot;&gt;
+        &lt;PanelRight aria-hidden=&quot;true&quot; /&gt;
         &lt;h3 id={id}&gt;{title}&lt;/h3&gt;
         &lt;p&gt;{description}&lt;/p&gt;
       &lt;/header&gt;
-      &lt;div className="sul-panel-content"&gt;{children}&lt;/div&gt;
-      &lt;p className="sul-panel-note"&gt;
+      &lt;div className=&quot;sul-panel-content&quot;&gt;{children}&lt;/div&gt;
+      &lt;p className=&quot;sul-panel-note&quot;&gt;
         기본 예제는 화면 메모리에서 동작합니다. 저장·조회 결과는 사용하는
         서비스에서 연결할 수 있습니다.
       &lt;/p&gt;
@@ -651,7 +651,7 @@ export function PanelExampleFrame({
   gap: 0;
   color: var(--foreground);
 }
-.sul-panel-sheet [data-slot="sheet-header"] {
+.sul-panel-sheet [data-slot=&quot;sheet-header&quot;] {
   padding: var(--space-28) var(--space-24) var(--space-20);
   border-bottom: var(--theme-border-width) solid var(--border);
   flex-shrink: 0;
@@ -698,10 +698,10 @@ export function PanelExampleFrame({
   gap: var(--space-10);
   min-width: 0;
 }
-.sul-panel-field [data-slot="select-trigger"] {
+.sul-panel-field [data-slot=&quot;select-trigger&quot;] {
   width: 100%;
 }
-.sul-panel-field &gt; [role="alert"] {
+.sul-panel-field &gt; [role=&quot;alert&quot;] {
   color: var(--foreground);
   font-size: var(--font-13);
   line-height: 1.8;
@@ -718,21 +718,21 @@ export function PanelExampleFrame({
   align-items: center;
   line-height: 1.8;
 }
-.sul-panel-sheet [data-slot="sheet-footer"] {
+.sul-panel-sheet [data-slot=&quot;sheet-footer&quot;] {
   padding: var(--space-20) var(--space-24);
   border-top: var(--theme-border-width) solid var(--border);
   background: var(--background);
 }
-.sul-panel-example [data-slot="button"],
-.sul-panel-sheet [data-slot="button"],
-.sul-panel-drawer [data-slot="button"],
-.sul-panel-sheet [data-slot="input"],
-.sul-panel-sheet [data-slot="select-trigger"] {
+.sul-panel-example [data-slot=&quot;button&quot;],
+.sul-panel-sheet [data-slot=&quot;button&quot;],
+.sul-panel-drawer [data-slot=&quot;button&quot;],
+.sul-panel-sheet [data-slot=&quot;input&quot;],
+.sul-panel-sheet [data-slot=&quot;select-trigger&quot;] {
   min-height: calc(var(--theme-control-height) * 44 / 36);
 }
-.sul-panel-example [data-slot="button"],
-.sul-panel-sheet [data-slot="button"],
-.sul-panel-drawer [data-slot="button"] {
+.sul-panel-example [data-slot=&quot;button&quot;],
+.sul-panel-sheet [data-slot=&quot;button&quot;],
+.sul-panel-drawer [data-slot=&quot;button&quot;] {
   white-space: normal;
   height: auto;
   padding-block: var(--space-10);
@@ -748,10 +748,10 @@ export function PanelExampleFrame({
   margin: 0 auto;
   min-width: 0;
 }
-.sul-panel-drawer [data-slot="drawer-header"] {
+.sul-panel-drawer [data-slot=&quot;drawer-header&quot;] {
   padding: var(--space-24);
 }
-.sul-panel-drawer [data-slot="drawer-footer"] {
+.sul-panel-drawer [data-slot=&quot;drawer-footer&quot;] {
   padding: var(--space-20) var(--space-24);
 }
 .sul-panel-goal {
@@ -784,8 +784,8 @@ export function PanelExampleFrame({
   min-width: 0;
   border-radius: calc(var(--radius) * 3 / 8) calc(var(--radius) * 3 / 8) 0 0;
 }
-.sul-panel-sheet [data-slot="alert-title"],
-.sul-panel-drawer [data-slot="alert-title"] {
+.sul-panel-sheet [data-slot=&quot;alert-title&quot;],
+.sul-panel-drawer [data-slot=&quot;alert-title&quot;] {
   display: block;
   overflow: visible;
   -webkit-line-clamp: unset;
@@ -810,41 +810,41 @@ export function PanelExampleFrame({
 
 ```
 {
-  "projects": [
+  &quot;projects&quot;: [
     {
-      "id": "customer-dashboard",
-      "name": "고객 대시보드",
-      "ownerId": "jiwoo",
-      "statusId": "active"
+      &quot;id&quot;: &quot;customer-dashboard&quot;,
+      &quot;name&quot;: &quot;고객 대시보드&quot;,
+      &quot;ownerId&quot;: &quot;jiwoo&quot;,
+      &quot;statusId&quot;: &quot;active&quot;
     },
     {
-      "id": "brand-renewal",
-      "name": "브랜드 리뉴얼",
-      "ownerId": "harin",
-      "statusId": "review"
+      &quot;id&quot;: &quot;brand-renewal&quot;,
+      &quot;name&quot;: &quot;브랜드 리뉴얼&quot;,
+      &quot;ownerId&quot;: &quot;harin&quot;,
+      &quot;statusId&quot;: &quot;review&quot;
     },
     {
-      "id": "mobile-app",
-      "name": "모바일 앱",
-      "ownerId": "jiwoo",
-      "statusId": "done"
+      &quot;id&quot;: &quot;mobile-app&quot;,
+      &quot;name&quot;: &quot;모바일 앱&quot;,
+      &quot;ownerId&quot;: &quot;jiwoo&quot;,
+      &quot;statusId&quot;: &quot;done&quot;
     }
   ],
-  "statuses": [
+  &quot;statuses&quot;: [
     {
-      "id": "active",
-      "label": "진행 중"
+      &quot;id&quot;: &quot;active&quot;,
+      &quot;label&quot;: &quot;진행 중&quot;
     },
     {
-      "id": "review",
-      "label": "검토 중"
+      &quot;id&quot;: &quot;review&quot;,
+      &quot;label&quot;: &quot;검토 중&quot;
     },
     {
-      "id": "done",
-      "label": "완료"
+      &quot;id&quot;: &quot;done&quot;,
+      &quot;label&quot;: &quot;완료&quot;
     }
   ],
-  "currentUserId": "jiwoo"
+  &quot;currentUserId&quot;: &quot;jiwoo&quot;
 }
 
 ```
@@ -855,73 +855,73 @@ export function PanelExampleFrame({
 
 ```
 {
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "projects",
-    "statuses",
-    "currentUserId"
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;projects&quot;,
+    &quot;statuses&quot;,
+    &quot;currentUserId&quot;
   ],
-  "properties": {
-    "projects": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id",
-          "name",
-          "ownerId",
-          "statusId"
+  &quot;properties&quot;: {
+    &quot;projects&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;additionalProperties&quot;: false,
+        &quot;required&quot;: [
+          &quot;id&quot;,
+          &quot;name&quot;,
+          &quot;ownerId&quot;,
+          &quot;statusId&quot;
         ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "minLength": 1
+        &quot;properties&quot;: {
+          &quot;id&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1
           },
-          "name": {
-            "type": "string",
-            "minLength": 1
+          &quot;name&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1
           },
-          "ownerId": {
-            "type": "string",
-            "minLength": 1
+          &quot;ownerId&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1
           },
-          "statusId": {
-            "type": "string",
-            "minLength": 1
+          &quot;statusId&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1
           }
         }
       }
     },
-    "statuses": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id",
-          "label"
+    &quot;statuses&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;additionalProperties&quot;: false,
+        &quot;required&quot;: [
+          &quot;id&quot;,
+          &quot;label&quot;
         ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "minLength": 1
+        &quot;properties&quot;: {
+          &quot;id&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1
           },
-          "label": {
-            "type": "string",
-            "minLength": 1
+          &quot;label&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1
           }
         }
       }
     },
-    "currentUserId": {
-      "type": "string",
-      "minLength": 1
+    &quot;currentUserId&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1
     }
   },
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "filter-sheet"
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;title&quot;: &quot;filter-sheet&quot;
 }
 
 ```
@@ -974,7 +974,7 @@ export type PanelOpenProps = {
 }
 ```
 
-## 원본 파일
+## 설치 파일
 
 - @components/nfunction/example-panels-2/FilterSheetExample.tsx
 - @components/nfunction/example-panels-2/panel-shared.tsx
@@ -983,5 +983,7 @@ export type PanelOpenProps = {
 - @components/nfunction/example-panels-2/filter-sheet.samples.json
 - @components/nfunction/example-panels-2/filter-sheet.schema.json
 
-MCP는 선택 사항입니다. MCP가 없어도 위 설치 명령과 예제로 사용할 수 있습니다. 네트워크나 프로젝트 파일 접근이 없으면 적용했다고 주장하지 말고 필요한 작업을 안내하세요.
-</pre>
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.2 (MIT).
+</pre></article></html>

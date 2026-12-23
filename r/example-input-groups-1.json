@@ -3,6 +3,7 @@
   "name": "example-input-groups-1",
   "title": "입력 그룹 · 비밀번호 보기",
   "description": "Input Group 아이콘·버튼·도움말을 하나의 입력으로 조합합니다. Input Group 조합 입력 버튼 범위 선택 검증 알림",
+  "type": "registry:block",
   "dependencies": [
     "react",
     "lucide-react"
@@ -15,22 +16,21 @@
   "files": [
     {
       "path": "examples/example-input-groups-1/PasswordInputGroupExample.tsx",
-      "content": "\"use client\"\n\n/** 입력 그룹 · 비밀번호 보기\n * PasswordInputGroupExample.tsx는 선택한 예제 하나의 진입 파일입니다.\n * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.\n */\n\nimport sampleData from \"./input-group-example.samples.json\"\nimport { useId, useState } from \"react\"\nimport { Eye, EyeOff } from \"lucide-react\"\nimport {\n  InputGroup,\n  InputGroupAddon,\n  InputGroupButton,\n  InputGroupInput,\n} from \"@/components/ui/input-group\"\nimport { Field, FieldLabel, FieldDescription } from \"@/components/ui/field\"\nexport default function PasswordInputGroupExample() {\n  const id = useId()\n  const [value, setValue] = useState(\"\"),\n    [visible, setVisible] = useState(false)\n  const projects = structuredClone(sampleData.projects)\n  const results = projects.filter((name) => name.includes(value.trim()))\n  return (\n    <section className=\"mx-auto grid w-full max-w-lg gap-5 p-4\">\n      <Field>\n        <FieldLabel htmlFor={id}>{\"예시 비밀번호\"}</FieldLabel>\n        <InputGroup\n          aria-label={\"비밀번호 입력\"}\n          onBlur={(event) => {\n            if (!event.currentTarget.contains(event.relatedTarget))\n              setVisible(false)\n          }}\n        >\n          {\n            <InputGroupInput\n              id={id}\n              value={value}\n              type={!visible ? \"password\" : \"text\"}\n              autoComplete=\"off\"\n              aria-describedby={id + \"-hint\"}\n              onChange={(event) => setValue(event.target.value)}\n              placeholder={\"테스트용 문자열\"}\n            />\n          }\n\n          <InputGroupAddon align={\"inline-end\"}>\n            {\n              <InputGroupButton\n                aria-label={visible ? \"비밀번호 숨기기\" : \"비밀번호 보기\"}\n                aria-pressed={visible}\n                aria-controls={id}\n                onClick={() => setVisible(!visible)}\n              >\n                {visible ? (\n                  <EyeOff aria-hidden=\"true\" />\n                ) : (\n                  <Eye aria-hidden=\"true\" />\n                )}\n              </InputGroupButton>\n            }\n          </InputGroupAddon>\n        </InputGroup>\n        <FieldDescription id={id + \"-hint\"}>\n          {\n            \"입력 영역을 벗어나면 다시 숨깁니다. 실제 비밀번호 대신 테스트 문자열을 사용하세요.\"\n          }\n        </FieldDescription>\n      </Field>\n    </section>\n  )\n}\n",
+      "target": "@components/nfunction/example-input-groups-1/PasswordInputGroupExample.tsx",
       "type": "registry:component",
-      "target": "@components/nfunction/example-input-groups-1/PasswordInputGroupExample.tsx"
+      "content": "\"use client\"\n\n/** 입력 그룹 · 비밀번호 보기\n * PasswordInputGroupExample.tsx는 선택한 예제 하나의 진입 파일입니다.\n * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.\n */\n\nimport sampleData from \"./input-group-example.samples.json\"\nimport { useId, useState } from \"react\"\nimport { Eye, EyeOff } from \"lucide-react\"\nimport {\n  InputGroup,\n  InputGroupAddon,\n  InputGroupButton,\n  InputGroupInput,\n} from \"@/components/ui/input-group\"\nimport { Field, FieldLabel, FieldDescription } from \"@/components/ui/field\"\nexport default function PasswordInputGroupExample() {\n  const id = useId()\n  const [value, setValue] = useState(\"\"),\n    [visible, setVisible] = useState(false)\n  const projects = structuredClone(sampleData.projects)\n  const results = projects.filter((name) => name.includes(value.trim()))\n  return (\n    <section className=\"mx-auto grid w-full max-w-lg gap-5 p-4\">\n      <Field>\n        <FieldLabel htmlFor={id}>{\"예시 비밀번호\"}</FieldLabel>\n        <InputGroup\n          aria-label={\"비밀번호 입력\"}\n          onBlur={(event) => {\n            if (!event.currentTarget.contains(event.relatedTarget))\n              setVisible(false)\n          }}\n        >\n          {\n            <InputGroupInput\n              id={id}\n              value={value}\n              type={!visible ? \"password\" : \"text\"}\n              autoComplete=\"off\"\n              aria-describedby={id + \"-hint\"}\n              onChange={(event) => setValue(event.target.value)}\n              placeholder={\"테스트용 문자열\"}\n            />\n          }\n\n          <InputGroupAddon align={\"inline-end\"}>\n            {\n              <InputGroupButton\n                aria-label={visible ? \"비밀번호 숨기기\" : \"비밀번호 보기\"}\n                aria-pressed={visible}\n                aria-controls={id}\n                onClick={() => setVisible(!visible)}\n              >\n                {visible ? (\n                  <EyeOff aria-hidden=\"true\" />\n                ) : (\n                  <Eye aria-hidden=\"true\" />\n                )}\n              </InputGroupButton>\n            }\n          </InputGroupAddon>\n        </InputGroup>\n        <FieldDescription id={id + \"-hint\"}>\n          {\n            \"입력 영역을 벗어나면 다시 숨깁니다. 실제 비밀번호 대신 테스트 문자열을 사용하세요.\"\n          }\n        </FieldDescription>\n      </Field>\n    </section>\n  )\n}\n"
     },
     {
       "path": "examples/example-input-groups-1/input-group-example.samples.json",
-      "content": "{\n  \"projects\": [\n    \"고객 대시보드\",\n    \"브랜드 가이드\",\n    \"모바일 앱\"\n  ]\n}\n",
+      "target": "@components/nfunction/example-input-groups-1/input-group-example.samples.json",
       "type": "registry:file",
-      "target": "@components/nfunction/example-input-groups-1/input-group-example.samples.json"
+      "content": "{\n  \"projects\": [\n    \"고객 대시보드\",\n    \"브랜드 가이드\",\n    \"모바일 앱\"\n  ]\n}\n"
     },
     {
       "path": "examples/example-input-groups-1/input-group-example.schema.json",
-      "content": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"input-group-example preview samples\",\n  \"type\": \"object\",\n  \"additionalProperties\": false,\n  \"required\": [\n    \"projects\"\n  ],\n  \"properties\": {\n    \"projects\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    }\n  }\n}\n",
+      "target": "@components/nfunction/example-input-groups-1/input-group-example.schema.json",
       "type": "registry:file",
-      "target": "@components/nfunction/example-input-groups-1/input-group-example.schema.json"
+      "content": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"input-group-example preview samples\",\n  \"type\": \"object\",\n  \"additionalProperties\": false,\n  \"required\": [\n    \"projects\"\n  ],\n  \"properties\": {\n    \"projects\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    }\n  }\n}\n"
     }
-  ],
-  "type": "registry:block"
+  ]
 }

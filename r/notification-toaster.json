@@ -3,6 +3,7 @@
   "name": "notification-toaster",
   "title": "Notification Toaster",
   "description": "공통 알림의 대기열·닫기·재시도·되돌리기를 연결합니다.",
+  "type": "registry:ui",
   "dependencies": [
     "sonner@2.0.8",
     "sonner"
@@ -14,10 +15,9 @@
   "files": [
     {
       "path": "src/components/ui/notification-toaster.tsx",
-      "content": "\"use client\"\n\nimport { Toaster, toast, type ToasterProps } from \"sonner\"\nimport { cn } from \"@/lib/utils\"\n\n/** Mount once per host application. Pass the host's resolved theme when it uses a custom theme switcher. */\nexport function NotificationToaster({\n  className,\n  toastOptions,\n  ...props\n}: ToasterProps) {\n  return (\n    <Toaster\n      closeButton\n      position=\"bottom-right\"\n      visibleToasts={3}\n      {...props}\n      className={cn(\"notification-toaster\", className)}\n      style={\n        {\n          \"--normal-bg\": \"var(--popover, var(--card))\",\n          \"--normal-text\": \"var(--popover-foreground, var(--foreground))\",\n          \"--normal-border\": \"var(--border)\",\n          \"--border-radius\": \"var(--radius)\",\n          ...props.style,\n        } as React.CSSProperties\n      }\n      toastOptions={{\n        ...toastOptions,\n        classNames: {\n          toast: \"font-sans\",\n          actionButton: \"min-h-11\",\n          cancelButton: \"min-h-11\",\n          ...toastOptions?.classNames,\n        },\n      }}\n    />\n  )\n}\nexport { toast }\n",
+      "target": "@ui/notification-toaster.tsx",
       "type": "registry:ui",
-      "target": "@ui/notification-toaster.tsx"
+      "content": "\"use client\"\n\nimport { Toaster, toast, type ToasterProps } from \"sonner\"\nimport { cn } from \"@/lib/utils\"\n\n/** Mount once per host application. Pass the host's resolved theme when it uses a custom theme switcher. */\nexport function NotificationToaster({\n  className,\n  toastOptions,\n  ...props\n}: ToasterProps) {\n  return (\n    <Toaster\n      closeButton\n      position=\"bottom-right\"\n      visibleToasts={3}\n      {...props}\n      className={cn(\"notification-toaster\", className)}\n      style={\n        {\n          \"--normal-bg\": \"var(--popover, var(--card))\",\n          \"--normal-text\": \"var(--popover-foreground, var(--foreground))\",\n          \"--normal-border\": \"var(--border)\",\n          \"--border-radius\": \"var(--radius)\",\n          ...props.style,\n        } as React.CSSProperties\n      }\n      toastOptions={{\n        ...toastOptions,\n        classNames: {\n          toast: \"font-sans\",\n          actionButton: \"min-h-11\",\n          cancelButton: \"min-h-11\",\n          ...toastOptions?.classNames,\n        },\n      }}\n    />\n  )\n}\nexport { toast }\n"
     }
-  ],
-  "type": "registry:ui"
+  ]
 }
