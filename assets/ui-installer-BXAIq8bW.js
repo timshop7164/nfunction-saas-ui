@@ -1,0 +1,1 @@
+var e=`nfunction-saas-ui-mcp@0.1.0-beta.2`,t=`NFunction 전용 설치 도구 0.1.0-beta.2가 npm에 공개되었습니다. 설치·업데이트 명령과 MCP 연결에 같은 버전을 사용합니다.`;function n(t,n=`add`){if(!/^[a-z][a-z0-9-]*$/.test(t))throw Error(`컴포넌트 ID를 확인하세요.`);return`npx ${e} ${n} ${t}`}export{e as n,n as r,t};

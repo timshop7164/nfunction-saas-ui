@@ -1,0 +1,419 @@
+/* 필수 동봉 스타일: InputExampleFrame.tsx가 import합니다.
+   사이트 전체 CSS는 필요하지 않습니다. 팝업도 전용 범위만 사용합니다. */
+.sul-input-example {
+  width: 100%;
+  max-width: var(--space-430);
+  min-width: 0;
+  margin: 0 auto;
+  overflow: hidden;
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  background: var(--card);
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: var(--font-14);
+  line-height: 1.7;
+  container-type: inline-size;
+  container-name: sul-input;
+}
+
+.sul-input-example *,
+.sul-input-example-popup *,
+.sul-input-example *::before,
+.sul-input-example *::after {
+  box-sizing: border-box;
+}
+
+.sul-input-example .input-example-heading {
+  padding: var(--space-26) var(--space-26) var(--space-18);
+}
+
+.sul-input-example .input-example-heading h3 {
+  margin: var(--space-15) 0 var(--space-9);
+  font-size: var(--font-22);
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: calc(var(--font-0_9) * -1);
+  overflow-wrap: anywhere;
+}
+
+.sul-input-example .input-example-heading p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-12);
+  line-height: 1.85;
+}
+
+.sul-input-example .input-example-icon {
+  display: grid;
+  place-items: center;
+  width: var(--space-37);
+  height: calc(var(--theme-control-height) * 37 / 36);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  background: color-mix(in srgb, var(--primary), transparent 93%);
+  color: var(--primary);
+}
+
+.sul-input-example .input-example-icon svg {
+  width: var(--space-20);
+  height: var(--space-20);
+}
+
+.sul-input-example .input-example-content {
+  min-width: 0;
+  padding: 0 var(--space-26) var(--space-12);
+}
+
+.sul-input-example [data-slot="button"],
+.sul-input-example [data-slot="select-trigger"] {
+  height: auto;
+  min-height: calc(var(--theme-control-height) * 44 / 36);
+  font-size: var(--font-14);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.sul-input-example [data-slot="select-trigger"] {
+  width: 100%;
+}
+
+.sul-input-example .input-example-field {
+  gap: var(--space-9);
+  margin: var(--space-6) 0 var(--space-18);
+}
+
+.sul-input-example .input-example-hint {
+  margin-left: auto;
+  color: var(--muted-foreground);
+  font-size: var(--font-12);
+  font-weight: 400;
+}
+
+.sul-input-example .input-example-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: var(--space-14) 0;
+}
+
+.sul-input-example .input-example-tags > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  max-width: 100%;
+  padding-left: var(--space-10);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  background: var(--secondary);
+  overflow-wrap: anywhere;
+}
+
+.sul-input-example .input-example-tags button {
+  flex-shrink: 0;
+  min-width: var(--space-44);
+}
+
+.sul-input-example .input-example-result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+  margin: var(--space-18) 0 var(--space-14);
+  padding: var(--space-14);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  background: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.sul-input-example .input-example-result > span,
+.sul-input-example .input-example-result small,
+.sul-input-example .input-example-reference {
+  color: var(--muted-foreground);
+  font-size: var(--font-12);
+}
+
+.sul-input-example .input-example-result > strong {
+  font-weight: 500;
+}
+
+.sul-input-example .input-example-reference {
+  margin: 0 0 var(--space-13);
+}
+
+.sul-input-example .input-example-note {
+  margin: var(--space-20) 0 0;
+  padding: var(--space-13) 0 var(--space-2);
+  border-top: var(--theme-border-width) solid var(--border);
+  color: var(--muted-foreground);
+  font-size: var(--font-12);
+  line-height: 1.8;
+}
+
+.sul-input-example .input-example-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin-bottom: var(--space-13);
+}
+
+.sul-input-example .input-example-date-trigger {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  margin: var(--space-6) 0 var(--space-13);
+  text-align: start;
+}
+
+.sul-input-example .input-example-date-trigger > svg {
+  flex-shrink: 0;
+}
+
+.sul-input-example .input-example-inline-calendar {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+}
+
+.sul-input-example .input-example-calendar,
+.sul-input-example-popup .input-example-calendar {
+  width: 100%;
+  min-width: 0;
+  --cell-size: var(--space-36);
+  padding: var(--space-10);
+  font-size: var(--font-14);
+}
+
+.sul-input-example .input-example-calendar [data-slot="button"] {
+  min-height: var(--cell-size);
+  height: var(--cell-size);
+}
+
+.sul-input-example-popup.input-example-date-popup {
+  width: var(--space-294);
+  max-width: calc(100vw - var(--space-24));
+  padding: 0;
+  color: var(--popover-foreground);
+  font-family: inherit;
+  font-size: var(--font-14);
+}
+
+.sul-input-example-popup .input-example-calendar-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-10) var(--space-12);
+  border-top: var(--theme-border-width) solid var(--border);
+}
+
+.sul-input-example-popup .input-example-calendar-footer button {
+  min-height: calc(var(--theme-control-height) * 44 / 36);
+}
+
+.sul-input-example .input-example-validation {
+  margin-block: var(--space-16);
+}
+
+@container sul-input (max-width: 420px) {
+  .sul-input-example .input-example-heading {
+    padding: var(--space-22) var(--space-20) var(--space-18);
+  }
+
+  .sul-input-example .input-example-content {
+    padding-inline: var(--space-20);
+  }
+}
+
+@container sul-input (max-width: 300px) {
+  .sul-input-example .input-example-calendar {
+    --cell-size: var(--space-26);
+    padding: var(--space-4);
+  }
+}
+
+/* AuthExample uses the same input frame. These rules affect auth classes only. */
+.sul-input-example .auth-form {
+  display: grid;
+  gap: var(--space-20);
+  min-width: 0;
+}
+
+.sul-input-example .auth-form [data-slot="field"] {
+  min-width: 0;
+  gap: var(--space-8);
+}
+
+.sul-input-example .auth-form [data-slot="input"],
+.sul-input-example .auth-form [data-slot="input-group-control"] {
+  min-height: calc(var(--theme-control-height) * 44 / 36);
+  font-size: var(--font-16);
+}
+
+.sul-input-example .auth-form [data-slot="input-group"] {
+  flex-wrap: nowrap;
+  min-height: calc(var(--theme-control-height) * 46 / 36);
+}
+
+.sul-input-example .auth-form [data-slot="input-group-button"] {
+  width: calc(var(--theme-control-height) * 44 / 36);
+  height: calc(var(--theme-control-height) * 44 / 36);
+  flex-shrink: 0;
+}
+
+.sul-input-example .auth-form [data-slot="field-error"],
+.sul-input-example .auth-form [data-slot="field-description"] {
+  font-size: var(--font-12);
+  line-height: 1.8;
+}
+
+.sul-input-example .auth-submit {
+  width: 100%;
+}
+
+.sul-input-example .auth-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-10);
+}
+
+.sul-input-example .auth-consent [data-slot="checkbox"] {
+  flex-shrink: 0;
+  margin-top: var(--space-5);
+}
+
+.sul-input-example .auth-consent [data-slot="field-label"] {
+  min-height: calc(var(--theme-control-height) * 44 / 36);
+  align-items: flex-start;
+  padding-block: var(--space-2);
+  line-height: 1.8;
+}
+
+.sul-input-example .auth-form .auth-code-input {
+  text-align: center;
+  letter-spacing: 0.25em;
+  font-size: var(--font-22);
+  font-variant-numeric: tabular-nums;
+}
+
+.sul-input-example .auth-feedback {
+  min-width: 0;
+  margin-top: var(--space-20);
+}
+
+.sul-input-example .auth-feedback:focus-visible,
+.sul-input-example .auth-completion h4:focus-visible {
+  outline: var(--space-2) solid var(--ring);
+  outline-offset: var(--space-4);
+}
+
+.sul-input-example .auth-provider-list {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.sul-input-example .auth-provider-list > button {
+  width: 100%;
+  min-width: 0;
+  justify-content: flex-start;
+  gap: var(--space-12);
+  text-align: start;
+}
+
+.sul-input-example .auth-provider-list > button > span:nth-child(2) {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.sul-input-example .auth-provider-symbol {
+  display: grid;
+  place-items: center;
+  width: var(--space-24);
+  flex-shrink: 0;
+  font-size: var(--font-18);
+  font-weight: 600;
+}
+
+.sul-input-example .auth-completion {
+  padding-block: var(--space-16) var(--space-10);
+  text-align: center;
+}
+
+.sul-input-example .auth-completion-icon {
+  display: grid;
+  place-items: center;
+  width: var(--space-68);
+  height: var(--space-68);
+  margin: 0 auto var(--space-24);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: 50%;
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.sul-input-example .auth-completion h4 {
+  margin: 0 0 var(--space-12);
+  font-size: var(--font-19);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.sul-input-example .auth-completion p {
+  margin: 0 0 var(--space-24);
+  color: var(--muted-foreground);
+  font-size: var(--font-12);
+  line-height: 1.8;
+}
+
+.sul-input-example .auth-accepted-provider {
+  display: block;
+  margin-block: var(--space-12);
+  overflow-wrap: anywhere;
+}
+
+/* 입력 폼은 기존 공통 화면 틀 안에서만 적용합니다. */
+.sul-input-example .business-form {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-20);
+}
+
+.sul-input-example .business-form [data-slot="input"],
+.sul-input-example .business-form [data-slot="input-group"] {
+  min-height: calc(var(--theme-control-height) * 44 / 36);
+  font-size: var(--font-14);
+}
+
+.sul-input-example
+  .business-form
+  [data-slot="input-group"]
+  [data-slot="input"] {
+  min-height: calc(var(--theme-control-height) * 42 / 36);
+}
+
+.sul-input-example .business-form [data-slot="input-group-button"] {
+  min-width: var(--space-44);
+  min-height: calc(var(--theme-control-height) * 44 / 36);
+}
+
+.sul-input-example .business-form-switch {
+  display: flex;
+  width: 100%;
+  min-height: calc(var(--theme-control-height) * 44 / 36);
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+
+.sul-input-example .business-form-submit {
+  width: 100%;
+}
+
+.sul-input-example .business-form-feedback {
+  min-width: 0;
+  margin-top: var(--space-20);
+}
+
+.sul-input-example .business-form-feedback:focus-visible {
+  outline: var(--space-2) solid var(--ring);
+  outline-offset: var(--space-4);
+}

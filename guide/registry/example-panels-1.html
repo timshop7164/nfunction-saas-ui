@@ -1,48 +1,48 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>시트·드로어 · 편집 시트 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 시트·드로어 · 편집 시트
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFunction usage</title><pre style="white-space:pre-wrap;overflow-wrap:anywhere"># NFunction — 시트·드로어 · 편집 시트
 
-ID: example-panels-1
+항목 ID: example-panels-1
 
 Sheet &amp; Drawer 지금 화면을 유지하며 한 단계 더 깊이. sheet drawer panel 상세 편집 패널 사이드 필터 바텀시트
 
 ## 설치
 
-React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+React·TypeScript·Tailwind v4 프로젝트에서 NFunction 전용 도구로 설치하세요. 먼저 npx nfunction-saas-ui-mcp@0.1.0-beta.2 init 으로 nfunction-ui.json을 만들고 경로·별칭을 기존 프로젝트에 맞추세요. add 명령에 --dry-run을 붙이면 변경 파일만 확인합니다. 사용자 수정 파일은 보호하며 --overwrite를 명시할 때만 백업 후 교체합니다. update 명령은 선택한 패키지 버전을 재적용합니다. 유료 API 호출은 없습니다.
 
 ```
-npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-panels-1.json
+npx nfunction-saas-ui-mcp@0.1.0-beta.2 add example-panels-1
 ```
 
-Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-panels-1.json
+원본 Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-panels-1.json
 
-TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+전용 TSX·CSS 및 필요한 지원 파일을 함께 설치합니다. 경로의 @components·@ui·@lib·@hooks는 대상 nfunction-ui.json의 경로·별칭을 따릅니다. src/theme.css도 설치됩니다. 사용 중인 전역 CSS에서 이 파일을 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 변경점을 확인해 병합하세요.
 
 ## 사용 예제
 
-아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+아래 예제는 공개 기본 설정입니다. 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 실제 데이터·라우터·API는 호스트에서 연결합니다.
 
 ### EditSheetExample.tsx
 
 설치 위치: @components/nfunction/example-panels-1/EditSheetExample.tsx
 
 ```
-&quot;use client&quot;
+"use client"
 
 /** 시트·드로어 · 편집 시트
  * EditSheetExample.tsx는 선택한 예제 하나의 진입 파일입니다.
  * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
  */
 
-import { useEffect, useId, useRef, useState, type FormEvent } from &quot;react&quot;
-import { Button } from &quot;@/components/ui/button&quot;
-import { Input } from &quot;@/components/ui/input&quot;
-import { Label } from &quot;@/components/ui/label&quot;
+import { useEffect, useId, useRef, useState, type FormEvent } from "react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import {
   Select,
   SelectTrigger,
   SelectValue,
   SelectContent,
   SelectItem,
-} from &quot;@/components/ui/select&quot;
+} from "@/components/ui/select"
 import {
   Sheet,
   SheetContent,
@@ -50,8 +50,8 @@ import {
   SheetTitle,
   SheetDescription,
   SheetFooter,
-} from &quot;@/components/ui/sheet&quot;
-import { PanelExampleFrame } from &quot;./PanelExampleFrame&quot;
+} from "@/components/ui/sheet"
+import { PanelExampleFrame } from "./PanelExampleFrame"
 import {
   panelFocusTarget,
   usePanelScopeReset,
@@ -64,9 +64,9 @@ import {
   type PanelProject,
   type PanelOpenProps,
   type PanelRequestContext,
-} from &quot;./panel-shared&quot;
-import sampleData from &quot;./edit-sheet.samples.json&quot;
-export { PanelActionError } from &quot;./panel-shared&quot;
+} from "./panel-shared"
+import sampleData from "./edit-sheet.samples.json"
+export { PanelActionError } from "./panel-shared"
 export type EditSheetProps = PanelOpenProps &amp; {
   project?: PanelProject | null
   owners?: readonly PanelChoice[]
@@ -84,11 +84,11 @@ export function validatePanelDraft(
 ) {
   const errors: { name?: string; ownerId?: string; statusId?: string } = {}
   if (!draft.name.trim() || draft.name.trim().length &gt; 40)
-    errors.name = &quot;프로젝트 이름을 1~40자로 입력해 주세요.&quot;
+    errors.name = "프로젝트 이름을 1~40자로 입력해 주세요."
   if (!panelChoices(owners).some((owner) =&gt; owner.id === draft.ownerId))
-    errors.ownerId = &quot;유효한 담당자를 선택해 주세요.&quot;
+    errors.ownerId = "유효한 담당자를 선택해 주세요."
   if (!panelChoices(statuses).some((status) =&gt; status.id === draft.statusId))
-    errors.statusId = &quot;유효한 진행 상태를 선택해 주세요.&quot;
+    errors.statusId = "유효한 진행 상태를 선택해 주세요."
   return errors
 }
 export default function EditSheetExample({
@@ -99,8 +99,8 @@ export default function EditSheetExample({
   onSave,
   open,
   onOpenChange,
-  accountKey = &quot;demo&quot;,
-  resetKey = &quot;&quot;,
+  accountKey = "demo",
+  resetKey = "",
   disabled = false,
 }: EditSheetProps = {}) {
   const trigger = useRef&lt;HTMLButtonElement&gt;(null),
@@ -172,38 +172,38 @@ export default function EditSheetExample({
       },
     )
   }
-  function update(key: &quot;name&quot; | &quot;ownerId&quot; | &quot;statusId&quot;, value: string) {
+  function update(key: "name" | "ownerId" | "statusId", value: string) {
     setDraft((current) =&gt; ({ ...current, [key]: value }))
     setErrors({})
     request.cancel()
   }
   return (
     &lt;PanelExampleFrame
-      title=&quot;필요한 정보만 빠르게 수정.&quot;
-      description=&quot;저장하면 요약에 반영되고, 취소하면 입력을 되돌립니다.&quot;
+      title="필요한 정보만 빠르게 수정."
+      description="저장하면 요약에 반영되고, 취소하면 입력을 되돌립니다."
     &gt;
       &lt;div
-        className=&quot;sul-panel-summary&quot;
+        className="sul-panel-summary"
         ref={(element) =&gt; {
           summary.current = element
         }}
         tabIndex={-1}
       &gt;
-        &lt;strong&gt;{record?.name ?? &quot;선택한 프로젝트가 없습니다.&quot;}&lt;/strong&gt;
+        &lt;strong&gt;{record?.name ?? "선택한 프로젝트가 없습니다."}&lt;/strong&gt;
         &lt;p&gt;
           {record
             ? (panelChoices(owners).find((owner) =&gt; owner.id === record.ownerId)
-                ?.label ?? &quot;담당자 미지정&quot;) +
-              &quot; · &quot; +
+                ?.label ?? "담당자 미지정") +
+              " · " +
               (panelChoices(statuses).find(
                 (status) =&gt; status.id === record.statusId,
-              )?.label ?? &quot;상태 미지정&quot;)
-            : &quot;편집할 프로젝트를 먼저 선택하세요.&quot;}
+              )?.label ?? "상태 미지정")
+            : "편집할 프로젝트를 먼저 선택하세요."}
         &lt;/p&gt;
       &lt;/div&gt;
       &lt;Button
         ref={trigger}
-        type=&quot;button&quot;
+        type="button"
         disabled={disabled || !record}
         onClick={() =&gt; show(true)}
       &gt;
@@ -218,7 +218,7 @@ export default function EditSheetExample({
             event.preventDefault()
             panelFocusTarget(trigger.current, summary.current)
           }}
-          className=&quot;sul-panel-sheet&quot;
+          className="sul-panel-sheet"
           showCloseButton={false}
           onEscapeKeyDown={(event) =&gt; {
             if (request.busy) event.preventDefault()
@@ -236,48 +236,48 @@ export default function EditSheetExample({
           &lt;form
             noValidate
             onSubmit={submit}
-            className=&quot;sul-panel-form&quot;
+            className="sul-panel-form"
           &gt;
-            &lt;div className=&quot;sul-panel-body&quot;&gt;
-              &lt;div className=&quot;sul-panel-field&quot;&gt;
-                &lt;Label htmlFor={id + &quot;-name&quot;}&gt;프로젝트 이름&lt;/Label&gt;
+            &lt;div className="sul-panel-body"&gt;
+              &lt;div className="sul-panel-field"&gt;
+                &lt;Label htmlFor={id + "-name"}&gt;프로젝트 이름&lt;/Label&gt;
                 &lt;Input
                   ref={nameInput}
-                  id={id + &quot;-name&quot;}
+                  id={id + "-name"}
                   value={draft.name}
                   maxLength={40}
                   disabled={disabled || request.busy}
                   aria-invalid={!!errors.name}
                   aria-describedby={
-                    errors.name ? id + &quot;-name-error&quot; : undefined
+                    errors.name ? id + "-name-error" : undefined
                   }
-                  onChange={(event) =&gt; update(&quot;name&quot;, event.target.value)}
+                  onChange={(event) =&gt; update("name", event.target.value)}
                 /&gt;
                 {errors.name &amp;&amp; (
                   &lt;p
-                    id={id + &quot;-name-error&quot;}
-                    role=&quot;alert&quot;
+                    id={id + "-name-error"}
+                    role="alert"
                   &gt;
                     {errors.name}
                   &lt;/p&gt;
                 )}
               &lt;/div&gt;
-              &lt;div className=&quot;sul-panel-field&quot;&gt;
-                &lt;Label htmlFor={id + &quot;-owner&quot;}&gt;담당자&lt;/Label&gt;
+              &lt;div className="sul-panel-field"&gt;
+                &lt;Label htmlFor={id + "-owner"}&gt;담당자&lt;/Label&gt;
                 &lt;Select
                   value={draft.ownerId}
-                  onValueChange={(value) =&gt; update(&quot;ownerId&quot;, value)}
+                  onValueChange={(value) =&gt; update("ownerId", value)}
                   disabled={disabled || request.busy}
                 &gt;
                   &lt;SelectTrigger
                     ref={ownerInput}
-                    id={id + &quot;-owner&quot;}
+                    id={id + "-owner"}
                     aria-invalid={!!errors.ownerId}
                     aria-describedby={
-                      errors.ownerId ? id + &quot;-owner-error&quot; : undefined
+                      errors.ownerId ? id + "-owner-error" : undefined
                     }
                   &gt;
-                    &lt;SelectValue placeholder=&quot;담당자 선택&quot; /&gt;
+                    &lt;SelectValue placeholder="담당자 선택" /&gt;
                   &lt;/SelectTrigger&gt;
                   &lt;SelectContent&gt;
                     {panelChoices(owners).map((owner) =&gt; (
@@ -292,29 +292,29 @@ export default function EditSheetExample({
                 &lt;/Select&gt;
                 {errors.ownerId &amp;&amp; (
                   &lt;p
-                    id={id + &quot;-owner-error&quot;}
-                    role=&quot;alert&quot;
+                    id={id + "-owner-error"}
+                    role="alert"
                   &gt;
                     {errors.ownerId}
                   &lt;/p&gt;
                 )}
               &lt;/div&gt;
-              &lt;div className=&quot;sul-panel-field&quot;&gt;
-                &lt;Label htmlFor={id + &quot;-status&quot;}&gt;진행 상태&lt;/Label&gt;
+              &lt;div className="sul-panel-field"&gt;
+                &lt;Label htmlFor={id + "-status"}&gt;진행 상태&lt;/Label&gt;
                 &lt;Select
                   value={draft.statusId}
-                  onValueChange={(value) =&gt; update(&quot;statusId&quot;, value)}
+                  onValueChange={(value) =&gt; update("statusId", value)}
                   disabled={disabled || request.busy}
                 &gt;
                   &lt;SelectTrigger
                     ref={statusInput}
-                    id={id + &quot;-status&quot;}
+                    id={id + "-status"}
                     aria-invalid={!!errors.statusId}
                     aria-describedby={
-                      errors.statusId ? id + &quot;-status-error&quot; : undefined
+                      errors.statusId ? id + "-status-error" : undefined
                     }
                   &gt;
-                    &lt;SelectValue placeholder=&quot;상태 선택&quot; /&gt;
+                    &lt;SelectValue placeholder="상태 선택" /&gt;
                   &lt;/SelectTrigger&gt;
                   &lt;SelectContent&gt;
                     {panelChoices(statuses).map((status) =&gt; (
@@ -329,8 +329,8 @@ export default function EditSheetExample({
                 &lt;/Select&gt;
                 {errors.statusId &amp;&amp; (
                   &lt;p
-                    id={id + &quot;-status-error&quot;}
-                    role=&quot;alert&quot;
+                    id={id + "-status-error"}
+                    role="alert"
                   &gt;
                     {errors.statusId}
                   &lt;/p&gt;
@@ -344,14 +344,14 @@ export default function EditSheetExample({
             &lt;/div&gt;
             &lt;SheetFooter&gt;
               &lt;Button
-                type=&quot;submit&quot;
+                type="submit"
                 disabled={disabled || request.busy}
               &gt;
-                {request.busy ? &quot;저장 중…&quot; : &quot;변경사항 저장&quot;}
+                {request.busy ? "저장 중…" : "변경사항 저장"}
               &lt;/Button&gt;
               &lt;Button
-                type=&quot;button&quot;
-                variant=&quot;outline&quot;
+                type="button"
+                variant="outline"
                 disabled={request.busy}
                 onClick={() =&gt; show(false)}
               &gt;
@@ -372,29 +372,29 @@ export default function EditSheetExample({
 설치 위치: @components/nfunction/example-panels-1/panel-shared.tsx
 
 ```
-&quot;use client&quot;
+"use client"
 
-import { FormFeedback } from &quot;@/components/ui/form-feedback&quot;
-import { useCallback, useEffect, useRef, useState } from &quot;react&quot;
+import { FormFeedback } from "@/components/ui/form-feedback"
+import { useCallback, useEffect, useRef, useState } from "react"
 
 export type PanelRequestContext = { signal: AbortSignal }
 /** 사용자에게 공개해도 되는 오류만 이 타입으로 전달하세요. */
 export class PanelActionError extends Error {}
 
 /** 중복 실행을 막고 취소·화면 해제 후 도착한 결과를 무시합니다. */
-export function usePanelRequest(disabled = false, resourceKey = &quot;&quot;) {
+export function usePanelRequest(disabled = false, resourceKey = "") {
   const active = useRef&lt;AbortController | null&gt;(null)
   const mounted = useRef(false)
   const [status, setStatus] = useState&lt;
-    &quot;idle&quot; | &quot;loading&quot; | &quot;error&quot; | &quot;success&quot;
-  &gt;(&quot;idle&quot;)
-  const [error, setError] = useState(&quot;&quot;)
+    "idle" | "loading" | "error" | "success"
+  &gt;("idle")
+  const [error, setError] = useState("")
   const cancel = useCallback(() =&gt; {
     active.current?.abort()
     active.current = null
     if (mounted.current) {
-      setStatus(&quot;idle&quot;)
-      setError(&quot;&quot;)
+      setStatus("idle")
+      setError("")
     }
   }, [])
   useEffect(() =&gt; {
@@ -415,8 +415,8 @@ export function usePanelRequest(disabled = false, resourceKey = &quot;&quot;) {
     if (disabled || active.current || !mounted.current) return
     const controller = new AbortController()
     active.current = controller
-    setStatus(&quot;loading&quot;)
-    setError(&quot;&quot;)
+    setStatus("loading")
+    setError("")
     try {
       await task({ signal: controller.signal })
       if (
@@ -426,7 +426,7 @@ export function usePanelRequest(disabled = false, resourceKey = &quot;&quot;) {
       )
         return
       active.current = null
-      setStatus(&quot;success&quot;)
+      setStatus("success")
       success?.()
     } catch (failure) {
       if (
@@ -439,12 +439,12 @@ export function usePanelRequest(disabled = false, resourceKey = &quot;&quot;) {
       setError(
         failure instanceof PanelActionError
           ? failure.message
-          : &quot;처리하지 못했습니다. 잠시 후 다시 시도해 주세요.&quot;,
+          : "처리하지 못했습니다. 잠시 후 다시 시도해 주세요.",
       )
-      setStatus(&quot;error&quot;)
+      setStatus("error")
     }
   }
-  return { status, error, busy: status === &quot;loading&quot;, run, cancel }
+  return { status, error, busy: status === "loading", run, cancel }
 }
 
 export function panelRecords&lt;T extends { id: string }&gt;(
@@ -454,7 +454,7 @@ export function panelRecords&lt;T extends { id: string }&gt;(
   return records.filter((record) =&gt; {
     if (
       !record ||
-      typeof record.id !== &quot;string&quot; ||
+      typeof record.id !== "string" ||
       !record.id.trim() ||
       seen.has(record.id)
     )
@@ -485,7 +485,7 @@ export type PanelOpenProps = {
 }
 export function panelChoices(choices: readonly PanelChoice[]) {
   return panelRecords(choices).filter(
-    (choice) =&gt; typeof choice.label === &quot;string&quot; &amp;&amp; choice.label.trim(),
+    (choice) =&gt; typeof choice.label === "string" &amp;&amp; choice.label.trim(),
   )
 }
 export function validPanelProject(
@@ -493,13 +493,13 @@ export function validPanelProject(
 ): project is PanelProject {
   return (
     !!project &amp;&amp;
-    typeof project.id === &quot;string&quot; &amp;&amp;
+    typeof project.id === "string" &amp;&amp;
     !!project.id.trim() &amp;&amp;
-    typeof project.name === &quot;string&quot; &amp;&amp;
-    typeof project.ownerId === &quot;string&quot; &amp;&amp;
-    typeof project.statusId === &quot;string&quot; &amp;&amp;
-    typeof project.dueDate === &quot;string&quot; &amp;&amp;
-    typeof project.description === &quot;string&quot; &amp;&amp;
+    typeof project.name === "string" &amp;&amp;
+    typeof project.ownerId === "string" &amp;&amp;
+    typeof project.statusId === "string" &amp;&amp;
+    typeof project.dueDate === "string" &amp;&amp;
+    typeof project.description === "string" &amp;&amp;
     Number.isSafeInteger(project.completed) &amp;&amp;
     project.completed &gt;= 0 &amp;&amp;
     Number.isSafeInteger(project.total) &amp;&amp;
@@ -537,16 +537,16 @@ export function PanelResult({
   if (request.busy)
     return (
       &lt;p
-        role=&quot;status&quot;
-        className=&quot;sul-panel-quiet&quot;
+        role="status"
+        className="sul-panel-quiet"
       &gt;
         저장 중입니다…
       &lt;/p&gt;
     )
   return request.error ? (
     &lt;FormFeedback
-      tone=&quot;error&quot;
-      title=&quot;처리하지 못했습니다.&quot;
+      tone="error"
+      title="처리하지 못했습니다."
       onRetry={retry}
       busy={disabled}
     &gt;
@@ -579,10 +579,10 @@ export function panelFocusTarget(
 설치 위치: @components/nfunction/example-panels-1/PanelExampleFrame.tsx
 
 ```
-&quot;use client&quot;
-import { useId, type ReactNode } from &quot;react&quot;
-import { PanelRight } from &quot;lucide-react&quot;
-import &quot;./panel-example.css&quot;
+"use client"
+import { useId, type ReactNode } from "react"
+import { PanelRight } from "lucide-react"
+import "./panel-example.css"
 export function PanelExampleFrame({
   title,
   description,
@@ -595,16 +595,16 @@ export function PanelExampleFrame({
   const id = useId()
   return (
     &lt;section
-      className=&quot;sul-panel-example&quot;
+      className="sul-panel-example"
       aria-labelledby={id}
     &gt;
-      &lt;header className=&quot;sul-panel-heading&quot;&gt;
-        &lt;PanelRight aria-hidden=&quot;true&quot; /&gt;
+      &lt;header className="sul-panel-heading"&gt;
+        &lt;PanelRight aria-hidden="true" /&gt;
         &lt;h3 id={id}&gt;{title}&lt;/h3&gt;
         &lt;p&gt;{description}&lt;/p&gt;
       &lt;/header&gt;
-      &lt;div className=&quot;sul-panel-content&quot;&gt;{children}&lt;/div&gt;
-      &lt;p className=&quot;sul-panel-note&quot;&gt;
+      &lt;div className="sul-panel-content"&gt;{children}&lt;/div&gt;
+      &lt;p className="sul-panel-note"&gt;
         기본 예제는 화면 메모리에서 동작합니다. 저장·조회 결과는 사용하는
         서비스에서 연결할 수 있습니다.
       &lt;/p&gt;
@@ -701,7 +701,7 @@ export function PanelExampleFrame({
   gap: 0;
   color: var(--foreground);
 }
-.sul-panel-sheet [data-slot=&quot;sheet-header&quot;] {
+.sul-panel-sheet [data-slot="sheet-header"] {
   padding: var(--space-28) var(--space-24) var(--space-20);
   border-bottom: var(--theme-border-width) solid var(--border);
   flex-shrink: 0;
@@ -748,10 +748,10 @@ export function PanelExampleFrame({
   gap: var(--space-10);
   min-width: 0;
 }
-.sul-panel-field [data-slot=&quot;select-trigger&quot;] {
+.sul-panel-field [data-slot="select-trigger"] {
   width: 100%;
 }
-.sul-panel-field &gt; [role=&quot;alert&quot;] {
+.sul-panel-field &gt; [role="alert"] {
   color: var(--foreground);
   font-size: var(--font-13);
   line-height: 1.8;
@@ -768,21 +768,21 @@ export function PanelExampleFrame({
   align-items: center;
   line-height: 1.8;
 }
-.sul-panel-sheet [data-slot=&quot;sheet-footer&quot;] {
+.sul-panel-sheet [data-slot="sheet-footer"] {
   padding: var(--space-20) var(--space-24);
   border-top: var(--theme-border-width) solid var(--border);
   background: var(--background);
 }
-.sul-panel-example [data-slot=&quot;button&quot;],
-.sul-panel-sheet [data-slot=&quot;button&quot;],
-.sul-panel-drawer [data-slot=&quot;button&quot;],
-.sul-panel-sheet [data-slot=&quot;input&quot;],
-.sul-panel-sheet [data-slot=&quot;select-trigger&quot;] {
+.sul-panel-example [data-slot="button"],
+.sul-panel-sheet [data-slot="button"],
+.sul-panel-drawer [data-slot="button"],
+.sul-panel-sheet [data-slot="input"],
+.sul-panel-sheet [data-slot="select-trigger"] {
   min-height: calc(var(--theme-control-height) * 44 / 36);
 }
-.sul-panel-example [data-slot=&quot;button&quot;],
-.sul-panel-sheet [data-slot=&quot;button&quot;],
-.sul-panel-drawer [data-slot=&quot;button&quot;] {
+.sul-panel-example [data-slot="button"],
+.sul-panel-sheet [data-slot="button"],
+.sul-panel-drawer [data-slot="button"] {
   white-space: normal;
   height: auto;
   padding-block: var(--space-10);
@@ -798,10 +798,10 @@ export function PanelExampleFrame({
   margin: 0 auto;
   min-width: 0;
 }
-.sul-panel-drawer [data-slot=&quot;drawer-header&quot;] {
+.sul-panel-drawer [data-slot="drawer-header"] {
   padding: var(--space-24);
 }
-.sul-panel-drawer [data-slot=&quot;drawer-footer&quot;] {
+.sul-panel-drawer [data-slot="drawer-footer"] {
   padding: var(--space-20) var(--space-24);
 }
 .sul-panel-goal {
@@ -834,8 +834,8 @@ export function PanelExampleFrame({
   min-width: 0;
   border-radius: calc(var(--radius) * 3 / 8) calc(var(--radius) * 3 / 8) 0 0;
 }
-.sul-panel-sheet [data-slot=&quot;alert-title&quot;],
-.sul-panel-drawer [data-slot=&quot;alert-title&quot;] {
+.sul-panel-sheet [data-slot="alert-title"],
+.sul-panel-drawer [data-slot="alert-title"] {
   display: block;
   overflow: visible;
   -webkit-line-clamp: unset;
@@ -860,42 +860,42 @@ export function PanelExampleFrame({
 
 ```
 {
-  &quot;project&quot;: {
-    &quot;id&quot;: &quot;customer-dashboard&quot;,
-    &quot;name&quot;: &quot;고객 대시보드&quot;,
-    &quot;ownerId&quot;: &quot;jiwoo&quot;,
-    &quot;statusId&quot;: &quot;active&quot;,
-    &quot;dueDate&quot;: &quot;2026-11-30&quot;,
-    &quot;completed&quot;: 18,
-    &quot;total&quot;: 24,
-    &quot;description&quot;: &quot;팀이 매일 사용하는 정보를 한곳에 모으는 대시보드입니다. 주요 지표와 고객 활동을 확인할 수 있습니다.&quot;
+  "project": {
+    "id": "customer-dashboard",
+    "name": "고객 대시보드",
+    "ownerId": "jiwoo",
+    "statusId": "active",
+    "dueDate": "2026-11-30",
+    "completed": 18,
+    "total": 24,
+    "description": "팀이 매일 사용하는 정보를 한곳에 모으는 대시보드입니다. 주요 지표와 고객 활동을 확인할 수 있습니다."
   },
-  &quot;owners&quot;: [
+  "owners": [
     {
-      &quot;id&quot;: &quot;jiwoo&quot;,
-      &quot;label&quot;: &quot;김지우&quot;
+      "id": "jiwoo",
+      "label": "김지우"
     },
     {
-      &quot;id&quot;: &quot;harin&quot;,
-      &quot;label&quot;: &quot;서하린&quot;
+      "id": "harin",
+      "label": "서하린"
     },
     {
-      &quot;id&quot;: &quot;yujin&quot;,
-      &quot;label&quot;: &quot;민유진&quot;
+      "id": "yujin",
+      "label": "민유진"
     }
   ],
-  &quot;statuses&quot;: [
+  "statuses": [
     {
-      &quot;id&quot;: &quot;active&quot;,
-      &quot;label&quot;: &quot;진행 중&quot;
+      "id": "active",
+      "label": "진행 중"
     },
     {
-      &quot;id&quot;: &quot;review&quot;,
-      &quot;label&quot;: &quot;검토 중&quot;
+      "id": "review",
+      "label": "검토 중"
     },
     {
-      &quot;id&quot;: &quot;done&quot;,
-      &quot;label&quot;: &quot;완료&quot;
+      "id": "done",
+      "label": "완료"
     }
   ]
 }
@@ -908,107 +908,107 @@ export function PanelExampleFrame({
 
 ```
 {
-  &quot;type&quot;: &quot;object&quot;,
-  &quot;additionalProperties&quot;: false,
-  &quot;required&quot;: [
-    &quot;project&quot;,
-    &quot;owners&quot;,
-    &quot;statuses&quot;
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "project",
+    "owners",
+    "statuses"
   ],
-  &quot;properties&quot;: {
-    &quot;project&quot;: {
-      &quot;type&quot;: &quot;object&quot;,
-      &quot;additionalProperties&quot;: false,
-      &quot;required&quot;: [
-        &quot;id&quot;,
-        &quot;name&quot;,
-        &quot;ownerId&quot;,
-        &quot;statusId&quot;,
-        &quot;dueDate&quot;,
-        &quot;completed&quot;,
-        &quot;total&quot;,
-        &quot;description&quot;
+  "properties": {
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "ownerId",
+        "statusId",
+        "dueDate",
+        "completed",
+        "total",
+        "description"
       ],
-      &quot;properties&quot;: {
-        &quot;id&quot;: {
-          &quot;type&quot;: &quot;string&quot;,
-          &quot;minLength&quot;: 1
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
         },
-        &quot;name&quot;: {
-          &quot;type&quot;: &quot;string&quot;,
-          &quot;minLength&quot;: 1
+        "name": {
+          "type": "string",
+          "minLength": 1
         },
-        &quot;ownerId&quot;: {
-          &quot;type&quot;: &quot;string&quot;,
-          &quot;minLength&quot;: 1
+        "ownerId": {
+          "type": "string",
+          "minLength": 1
         },
-        &quot;statusId&quot;: {
-          &quot;type&quot;: &quot;string&quot;,
-          &quot;minLength&quot;: 1
+        "statusId": {
+          "type": "string",
+          "minLength": 1
         },
-        &quot;dueDate&quot;: {
-          &quot;type&quot;: &quot;string&quot;,
-          &quot;minLength&quot;: 1
+        "dueDate": {
+          "type": "string",
+          "minLength": 1
         },
-        &quot;completed&quot;: {
-          &quot;type&quot;: &quot;number&quot;,
-          &quot;minimum&quot;: 0
+        "completed": {
+          "type": "number",
+          "minimum": 0
         },
-        &quot;total&quot;: {
-          &quot;type&quot;: &quot;number&quot;,
-          &quot;minimum&quot;: 0
+        "total": {
+          "type": "number",
+          "minimum": 0
         },
-        &quot;description&quot;: {
-          &quot;type&quot;: &quot;string&quot;,
-          &quot;minLength&quot;: 1
+        "description": {
+          "type": "string",
+          "minLength": 1
         }
       }
     },
-    &quot;owners&quot;: {
-      &quot;type&quot;: &quot;array&quot;,
-      &quot;items&quot;: {
-        &quot;type&quot;: &quot;object&quot;,
-        &quot;additionalProperties&quot;: false,
-        &quot;required&quot;: [
-          &quot;id&quot;,
-          &quot;label&quot;
+    "owners": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label"
         ],
-        &quot;properties&quot;: {
-          &quot;id&quot;: {
-            &quot;type&quot;: &quot;string&quot;,
-            &quot;minLength&quot;: 1
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
           },
-          &quot;label&quot;: {
-            &quot;type&quot;: &quot;string&quot;,
-            &quot;minLength&quot;: 1
+          "label": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }
     },
-    &quot;statuses&quot;: {
-      &quot;type&quot;: &quot;array&quot;,
-      &quot;items&quot;: {
-        &quot;type&quot;: &quot;object&quot;,
-        &quot;additionalProperties&quot;: false,
-        &quot;required&quot;: [
-          &quot;id&quot;,
-          &quot;label&quot;
+    "statuses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label"
         ],
-        &quot;properties&quot;: {
-          &quot;id&quot;: {
-            &quot;type&quot;: &quot;string&quot;,
-            &quot;minLength&quot;: 1
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
           },
-          &quot;label&quot;: {
-            &quot;type&quot;: &quot;string&quot;,
-            &quot;minLength&quot;: 1
+          "label": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }
     }
   },
-  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
-  &quot;title&quot;: &quot;edit-sheet&quot;
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "edit-sheet"
 }
 
 ```
@@ -1053,7 +1053,7 @@ export type PanelOpenProps = {
 }
 ```
 
-## 설치 파일
+## 원본 파일
 
 - @components/nfunction/example-panels-1/EditSheetExample.tsx
 - @components/nfunction/example-panels-1/panel-shared.tsx
@@ -1062,7 +1062,5 @@ export type PanelOpenProps = {
 - @components/nfunction/example-panels-1/edit-sheet.samples.json
 - @components/nfunction/example-panels-1/edit-sheet.schema.json
 
-MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
-
-원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).
-</pre></article></html>
+MCP는 선택 사항입니다. MCP가 없어도 위 설치 명령과 예제로 사용할 수 있습니다. 네트워크나 프로젝트 파일 접근이 없으면 적용했다고 주장하지 말고 필요한 작업을 안내하세요.
+</pre>

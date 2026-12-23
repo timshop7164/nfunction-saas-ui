@@ -1,0 +1,41 @@
+{
+  "capturedOn": "2026-11-05",
+  "notes": [
+    "Official website screenshots show download selection, not the installer wizard.",
+    "Folder and terminal walkthroughs are explicitly labeled illustrations.",
+    "The example screenshots were captured from the actual learning-input.zip project, before and after the documented pageTitle edit.",
+    "The macOS Node screenshot shows the Intel/x64 selection; instructions explain arm64 for Apple silicon."
+  ],
+  "images": [
+    {
+      "file": "node-windows.png",
+      "kind": "official-download-screenshot",
+      "source": "https://nodejs.org/en/download",
+      "sha256": "e22424dcf82519a94925be1a4d2a726751c31ea565c9742c3aa3c3642a689ae1"
+    },
+    {
+      "file": "node-mac.png",
+      "kind": "official-download-screenshot",
+      "source": "https://nodejs.org/en/download",
+      "sha256": "b0c5e03f5755a095afc9ffa55a81d7aa5c9509742796a39d0e4486b569fa21a6"
+    },
+    {
+      "file": "vscode-download.png",
+      "kind": "official-download-screenshot",
+      "source": "https://code.visualstudio.com/download",
+      "sha256": "3bdb17e5242417cf706178874af41464baa23326e526f56b0983b8be47d66de5"
+    },
+    {
+      "file": "starter-before.png",
+      "kind": "actual-example-screenshot",
+      "source": "public/starters/learning-input.zip",
+      "sha256": "0b1a2497dc902f47fdef28fcaa15692d9f8eeda0bcb6b6d869c1cb6441f96070"
+    },
+    {
+      "file": "starter-after.png",
+      "kind": "actual-example-screenshot",
+      "source": "public/starters/learning-input.zip",
+      "sha256": "de94eb903fac2c83e406aaae3375c65c1dc4a15eb8acf25a7c2d641eb1baf125"
+    }
+  ]
+}

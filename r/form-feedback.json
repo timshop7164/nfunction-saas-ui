@@ -3,7 +3,6 @@
   "name": "form-feedback",
   "title": "form-feedback",
   "description": "SaaS UI Lab reusable form-feedback",
-  "type": "registry:ui",
   "dependencies": [
     "lucide-react",
     "react"
@@ -17,9 +16,10 @@
   "files": [
     {
       "path": "src/components/ui/form-feedback.tsx",
-      "target": "@ui/form-feedback.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { CheckCircle2, CircleAlert, Info, X } from \"lucide-react\"\nimport { Alert, AlertTitle, AlertDescription } from \"@/components/ui/alert\"\nimport { Button } from \"@/components/ui/button\"\nimport { cn } from \"@/lib/utils\"\n\ntype FormFeedbackProps = Omit<React.ComponentProps<typeof Alert>, \"title\"> & {\n  tone?: \"info\" | \"success\" | \"error\"\n  title: React.ReactNode\n  onRetry?: () => void\n  onDismiss?: () => void\n  busy?: boolean\n}\nfunction FormFeedback({ tone = \"info\", title, children, onRetry, onDismiss, busy = false, className, ...props }: FormFeedbackProps) {\n  const Icon = tone === \"error\" ? CircleAlert : tone === \"success\" ? CheckCircle2 : Info\n  return <Alert {...props} role={tone === \"error\" ? \"alert\" : \"status\"} aria-atomic=\"true\" variant={tone === \"error\" ? \"destructive\" : \"default\"}\n    className={cn(\"min-w-0 rounded-lg [overflow-wrap:anywhere]\", onDismiss && \"pe-16\", tone === \"error\" && \"*:data-[slot=alert-description]:text-foreground\", className)} data-slot=\"form-feedback\" data-tone={tone}>\n    <Icon aria-hidden=\"true\"/>\n    <AlertTitle>{title}</AlertTitle>\n    {(children || onRetry) && <AlertDescription>{children}\n      {onRetry && <Button type=\"button\" variant=\"outline\" size=\"sm\" className=\"min-h-11 text-foreground\" disabled={busy} onClick={onRetry}>{busy ? \"처리 중…\" : \"다시 시도\"}</Button>}\n    </AlertDescription>}\n    {onDismiss && <Button type=\"button\" size=\"icon-sm\" variant=\"ghost\" className=\"absolute end-1 top-1 min-h-11 min-w-11\" aria-label=\"알림 닫기\" disabled={busy} onClick={onDismiss}><X aria-hidden=\"true\"/></Button>}\n  </Alert>\n}\nexport { FormFeedback, type FormFeedbackProps }\n",
       "type": "registry:ui",
-      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { CheckCircle2, CircleAlert, Info, X } from \"lucide-react\"\nimport { Alert, AlertTitle, AlertDescription } from \"@/components/ui/alert\"\nimport { Button } from \"@/components/ui/button\"\nimport { cn } from \"@/lib/utils\"\n\ntype FormFeedbackProps = Omit<React.ComponentProps<typeof Alert>, \"title\"> & {\n  tone?: \"info\" | \"success\" | \"error\"\n  title: React.ReactNode\n  onRetry?: () => void\n  onDismiss?: () => void\n  busy?: boolean\n}\nfunction FormFeedback({ tone = \"info\", title, children, onRetry, onDismiss, busy = false, className, ...props }: FormFeedbackProps) {\n  const Icon = tone === \"error\" ? CircleAlert : tone === \"success\" ? CheckCircle2 : Info\n  return <Alert {...props} role={tone === \"error\" ? \"alert\" : \"status\"} aria-atomic=\"true\" variant={tone === \"error\" ? \"destructive\" : \"default\"}\n    className={cn(\"min-w-0 rounded-lg [overflow-wrap:anywhere]\", onDismiss && \"pe-16\", tone === \"error\" && \"*:data-[slot=alert-description]:text-foreground\", className)} data-slot=\"form-feedback\" data-tone={tone}>\n    <Icon aria-hidden=\"true\"/>\n    <AlertTitle>{title}</AlertTitle>\n    {(children || onRetry) && <AlertDescription>{children}\n      {onRetry && <Button type=\"button\" variant=\"outline\" size=\"sm\" className=\"min-h-11 text-foreground\" disabled={busy} onClick={onRetry}>{busy ? \"처리 중…\" : \"다시 시도\"}</Button>}\n    </AlertDescription>}\n    {onDismiss && <Button type=\"button\" size=\"icon-sm\" variant=\"ghost\" className=\"absolute end-1 top-1 min-h-11 min-w-11\" aria-label=\"알림 닫기\" disabled={busy} onClick={onDismiss}><X aria-hidden=\"true\"/></Button>}\n  </Alert>\n}\nexport { FormFeedback, type FormFeedbackProps }\n"
+      "target": "@ui/form-feedback.tsx"
     }
-  ]
+  ],
+  "type": "registry:ui"
 }

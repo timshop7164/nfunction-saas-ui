@@ -1,40 +1,40 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>시트·드로어 · 모바일 드로어 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 시트·드로어 · 모바일 드로어
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFunction usage</title><pre style="white-space:pre-wrap;overflow-wrap:anywhere"># NFunction — 시트·드로어 · 모바일 드로어
 
-ID: example-panels-3
+항목 ID: example-panels-3
 
 Sheet &amp; Drawer 지금 화면을 유지하며 한 단계 더 깊이. sheet drawer panel 상세 편집 패널 사이드 필터 바텀시트
 
 ## 설치
 
-React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+React·TypeScript·Tailwind v4 프로젝트에서 NFunction 전용 도구로 설치하세요. 먼저 npx nfunction-saas-ui-mcp@0.1.0-beta.2 init 으로 nfunction-ui.json을 만들고 경로·별칭을 기존 프로젝트에 맞추세요. add 명령에 --dry-run을 붙이면 변경 파일만 확인합니다. 사용자 수정 파일은 보호하며 --overwrite를 명시할 때만 백업 후 교체합니다. update 명령은 선택한 패키지 버전을 재적용합니다. 유료 API 호출은 없습니다.
 
 ```
-npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-panels-3.json
+npx nfunction-saas-ui-mcp@0.1.0-beta.2 add example-panels-3
 ```
 
-Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-panels-3.json
+원본 Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-panels-3.json
 
-TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+전용 TSX·CSS 및 필요한 지원 파일을 함께 설치합니다. 경로의 @components·@ui·@lib·@hooks는 대상 nfunction-ui.json의 경로·별칭을 따릅니다. src/theme.css도 설치됩니다. 사용 중인 전역 CSS에서 이 파일을 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 변경점을 확인해 병합하세요.
 
 ## 사용 예제
 
-아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+아래 예제는 공개 기본 설정입니다. 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 실제 데이터·라우터·API는 호스트에서 연결합니다.
 
 ### MobileDrawerExample.tsx
 
 설치 위치: @components/nfunction/example-panels-3/MobileDrawerExample.tsx
 
 ```
-&quot;use client&quot;
+"use client"
 
 /** 시트·드로어 · 모바일 드로어
  * MobileDrawerExample.tsx는 선택한 예제 하나의 진입 파일입니다.
  * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
  */
 
-import { useEffect, useRef, useState } from &quot;react&quot;
-import { Minus, Plus } from &quot;lucide-react&quot;
-import { Button } from &quot;@/components/ui/button&quot;
+import { useEffect, useRef, useState } from "react"
+import { Minus, Plus } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import {
   Drawer,
   DrawerContent,
@@ -42,8 +42,8 @@ import {
   DrawerTitle,
   DrawerDescription,
   DrawerFooter,
-} from &quot;@/components/ui/drawer&quot;
-import { PanelExampleFrame } from &quot;./PanelExampleFrame&quot;
+} from "@/components/ui/drawer"
+import { PanelExampleFrame } from "./PanelExampleFrame"
 import {
   panelFocusTarget,
   usePanelScopeReset,
@@ -53,9 +53,9 @@ import {
   validPanelGoal,
   type PanelOpenProps,
   type PanelRequestContext,
-} from &quot;./panel-shared&quot;
-import sampleData from &quot;./mobile-drawer.samples.json&quot;
-export { PanelActionError } from &quot;./panel-shared&quot;
+} from "./panel-shared"
+import sampleData from "./mobile-drawer.samples.json"
+export { PanelActionError } from "./panel-shared"
 export type MobileDrawerProps = PanelOpenProps &amp; {
   value?: number
   onValueChange?: (goal: number) =&gt; void
@@ -67,8 +67,8 @@ export default function MobileDrawerExample({
   onSave,
   open,
   onOpenChange,
-  accountKey = &quot;demo&quot;,
-  resetKey = &quot;&quot;,
+  accountKey = "demo",
+  resetKey = "",
   disabled = false,
 }: MobileDrawerProps = {}) {
   const trigger = useRef&lt;HTMLButtonElement&gt;(null),
@@ -117,11 +117,11 @@ export default function MobileDrawerExample({
   }
   return (
     &lt;PanelExampleFrame
-      title=&quot;작은 화면에서도 편안하게.&quot;
-      description=&quot;하단 패널에서 목표를 조정하고 저장·취소를 비교해 보세요.&quot;
+      title="작은 화면에서도 편안하게."
+      description="하단 패널에서 목표를 조정하고 저장·취소를 비교해 보세요."
     &gt;
       &lt;div
-        className=&quot;sul-panel-summary&quot;
+        className="sul-panel-summary"
         ref={(element) =&gt; {
           summary.current = element
         }}
@@ -129,12 +129,12 @@ export default function MobileDrawerExample({
       &gt;
         &lt;span&gt;주간 작업 목표&lt;/span&gt;
         &lt;strong&gt;
-          {validPanelGoal(goal) ? goal + &quot;건&quot; : &quot;목표 범위를 확인해 주세요.&quot;}
+          {validPanelGoal(goal) ? goal + "건" : "목표 범위를 확인해 주세요."}
         &lt;/strong&gt;
       &lt;/div&gt;
       &lt;Button
         ref={trigger}
-        type=&quot;button&quot;
+        type="button"
         disabled={disabled || !validPanelGoal(goal)}
         onClick={() =&gt; show(true)}
       &gt;
@@ -151,25 +151,25 @@ export default function MobileDrawerExample({
             event.preventDefault()
             panelFocusTarget(trigger.current, summary.current)
           }}
-          className=&quot;sul-panel-drawer&quot;
+          className="sul-panel-drawer"
           onEscapeKeyDown={(event) =&gt; {
             if (request.busy) event.preventDefault()
           }}
         &gt;
-          &lt;div className=&quot;sul-panel-drawer-inner&quot;&gt;
+          &lt;div className="sul-panel-drawer-inner"&gt;
             &lt;DrawerHeader&gt;
               &lt;DrawerTitle&gt;이번 주의 목표&lt;/DrawerTitle&gt;
               &lt;DrawerDescription&gt;
                 20~200건 사이에서 10건 단위로 조정할 수 있어요.
               &lt;/DrawerDescription&gt;
             &lt;/DrawerHeader&gt;
-            &lt;div className=&quot;sul-panel-body&quot;&gt;
-              &lt;div className=&quot;sul-panel-goal&quot;&gt;
+            &lt;div className="sul-panel-body"&gt;
+              &lt;div className="sul-panel-goal"&gt;
                 &lt;Button
-                  type=&quot;button&quot;
-                  variant=&quot;outline&quot;
-                  size=&quot;icon&quot;
-                  aria-label=&quot;목표 10건 줄이기&quot;
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  aria-label="목표 10건 줄이기"
                   disabled={
                     disabled ||
                     request.busy ||
@@ -181,20 +181,20 @@ export default function MobileDrawerExample({
                     request.cancel()
                   }}
                 &gt;
-                  &lt;Minus aria-hidden=&quot;true&quot; /&gt;
+                  &lt;Minus aria-hidden="true" /&gt;
                 &lt;/Button&gt;
                 &lt;output
-                  aria-live=&quot;polite&quot;
-                  aria-atomic=&quot;true&quot;
+                  aria-live="polite"
+                  aria-atomic="true"
                 &gt;
                   {draft}
                   &lt;small&gt;건 / 주&lt;/small&gt;
                 &lt;/output&gt;
                 &lt;Button
-                  type=&quot;button&quot;
-                  variant=&quot;outline&quot;
-                  size=&quot;icon&quot;
-                  aria-label=&quot;목표 10건 늘리기&quot;
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  aria-label="목표 10건 늘리기"
                   disabled={
                     disabled ||
                     request.busy ||
@@ -206,17 +206,17 @@ export default function MobileDrawerExample({
                     request.cancel()
                   }}
                 &gt;
-                  &lt;Plus aria-hidden=&quot;true&quot; /&gt;
+                  &lt;Plus aria-hidden="true" /&gt;
                 &lt;/Button&gt;
               &lt;/div&gt;
               &lt;div
-                className=&quot;sul-panel-goal-bars&quot;
-                aria-hidden=&quot;true&quot;
+                className="sul-panel-goal-bars"
+                aria-hidden="true"
               &gt;
                 {sampleData.bars.map((height, index) =&gt; (
                   &lt;i
                     key={index}
-                    style={{ height: (height * draft) / 200 + &quot;%&quot; }}
+                    style={{ height: (height * draft) / 200 + "%" }}
                   /&gt;
                 ))}
               &lt;/div&gt;
@@ -228,15 +228,15 @@ export default function MobileDrawerExample({
             &lt;/div&gt;
             &lt;DrawerFooter&gt;
               &lt;Button
-                type=&quot;button&quot;
+                type="button"
                 disabled={disabled || request.busy || !validPanelGoal(draft)}
                 onClick={save}
               &gt;
-                {request.busy ? &quot;저장 중…&quot; : &quot;목표 저장&quot;}
+                {request.busy ? "저장 중…" : "목표 저장"}
               &lt;/Button&gt;
               &lt;Button
-                type=&quot;button&quot;
-                variant=&quot;outline&quot;
+                type="button"
+                variant="outline"
                 disabled={request.busy}
                 onClick={() =&gt; show(false)}
               &gt;
@@ -257,29 +257,29 @@ export default function MobileDrawerExample({
 설치 위치: @components/nfunction/example-panels-3/panel-shared.tsx
 
 ```
-&quot;use client&quot;
+"use client"
 
-import { FormFeedback } from &quot;@/components/ui/form-feedback&quot;
-import { useCallback, useEffect, useRef, useState } from &quot;react&quot;
+import { FormFeedback } from "@/components/ui/form-feedback"
+import { useCallback, useEffect, useRef, useState } from "react"
 
 export type PanelRequestContext = { signal: AbortSignal }
 /** 사용자에게 공개해도 되는 오류만 이 타입으로 전달하세요. */
 export class PanelActionError extends Error {}
 
 /** 중복 실행을 막고 취소·화면 해제 후 도착한 결과를 무시합니다. */
-export function usePanelRequest(disabled = false, resourceKey = &quot;&quot;) {
+export function usePanelRequest(disabled = false, resourceKey = "") {
   const active = useRef&lt;AbortController | null&gt;(null)
   const mounted = useRef(false)
   const [status, setStatus] = useState&lt;
-    &quot;idle&quot; | &quot;loading&quot; | &quot;error&quot; | &quot;success&quot;
-  &gt;(&quot;idle&quot;)
-  const [error, setError] = useState(&quot;&quot;)
+    "idle" | "loading" | "error" | "success"
+  &gt;("idle")
+  const [error, setError] = useState("")
   const cancel = useCallback(() =&gt; {
     active.current?.abort()
     active.current = null
     if (mounted.current) {
-      setStatus(&quot;idle&quot;)
-      setError(&quot;&quot;)
+      setStatus("idle")
+      setError("")
     }
   }, [])
   useEffect(() =&gt; {
@@ -300,8 +300,8 @@ export function usePanelRequest(disabled = false, resourceKey = &quot;&quot;) {
     if (disabled || active.current || !mounted.current) return
     const controller = new AbortController()
     active.current = controller
-    setStatus(&quot;loading&quot;)
-    setError(&quot;&quot;)
+    setStatus("loading")
+    setError("")
     try {
       await task({ signal: controller.signal })
       if (
@@ -311,7 +311,7 @@ export function usePanelRequest(disabled = false, resourceKey = &quot;&quot;) {
       )
         return
       active.current = null
-      setStatus(&quot;success&quot;)
+      setStatus("success")
       success?.()
     } catch (failure) {
       if (
@@ -324,12 +324,12 @@ export function usePanelRequest(disabled = false, resourceKey = &quot;&quot;) {
       setError(
         failure instanceof PanelActionError
           ? failure.message
-          : &quot;처리하지 못했습니다. 잠시 후 다시 시도해 주세요.&quot;,
+          : "처리하지 못했습니다. 잠시 후 다시 시도해 주세요.",
       )
-      setStatus(&quot;error&quot;)
+      setStatus("error")
     }
   }
-  return { status, error, busy: status === &quot;loading&quot;, run, cancel }
+  return { status, error, busy: status === "loading", run, cancel }
 }
 
 export function panelRecords&lt;T extends { id: string }&gt;(
@@ -339,7 +339,7 @@ export function panelRecords&lt;T extends { id: string }&gt;(
   return records.filter((record) =&gt; {
     if (
       !record ||
-      typeof record.id !== &quot;string&quot; ||
+      typeof record.id !== "string" ||
       !record.id.trim() ||
       seen.has(record.id)
     )
@@ -370,7 +370,7 @@ export type PanelOpenProps = {
 }
 export function panelChoices(choices: readonly PanelChoice[]) {
   return panelRecords(choices).filter(
-    (choice) =&gt; typeof choice.label === &quot;string&quot; &amp;&amp; choice.label.trim(),
+    (choice) =&gt; typeof choice.label === "string" &amp;&amp; choice.label.trim(),
   )
 }
 export function validPanelProject(
@@ -378,13 +378,13 @@ export function validPanelProject(
 ): project is PanelProject {
   return (
     !!project &amp;&amp;
-    typeof project.id === &quot;string&quot; &amp;&amp;
+    typeof project.id === "string" &amp;&amp;
     !!project.id.trim() &amp;&amp;
-    typeof project.name === &quot;string&quot; &amp;&amp;
-    typeof project.ownerId === &quot;string&quot; &amp;&amp;
-    typeof project.statusId === &quot;string&quot; &amp;&amp;
-    typeof project.dueDate === &quot;string&quot; &amp;&amp;
-    typeof project.description === &quot;string&quot; &amp;&amp;
+    typeof project.name === "string" &amp;&amp;
+    typeof project.ownerId === "string" &amp;&amp;
+    typeof project.statusId === "string" &amp;&amp;
+    typeof project.dueDate === "string" &amp;&amp;
+    typeof project.description === "string" &amp;&amp;
     Number.isSafeInteger(project.completed) &amp;&amp;
     project.completed &gt;= 0 &amp;&amp;
     Number.isSafeInteger(project.total) &amp;&amp;
@@ -422,16 +422,16 @@ export function PanelResult({
   if (request.busy)
     return (
       &lt;p
-        role=&quot;status&quot;
-        className=&quot;sul-panel-quiet&quot;
+        role="status"
+        className="sul-panel-quiet"
       &gt;
         저장 중입니다…
       &lt;/p&gt;
     )
   return request.error ? (
     &lt;FormFeedback
-      tone=&quot;error&quot;
-      title=&quot;처리하지 못했습니다.&quot;
+      tone="error"
+      title="처리하지 못했습니다."
       onRetry={retry}
       busy={disabled}
     &gt;
@@ -464,10 +464,10 @@ export function panelFocusTarget(
 설치 위치: @components/nfunction/example-panels-3/PanelExampleFrame.tsx
 
 ```
-&quot;use client&quot;
-import { useId, type ReactNode } from &quot;react&quot;
-import { PanelRight } from &quot;lucide-react&quot;
-import &quot;./panel-example.css&quot;
+"use client"
+import { useId, type ReactNode } from "react"
+import { PanelRight } from "lucide-react"
+import "./panel-example.css"
 export function PanelExampleFrame({
   title,
   description,
@@ -480,16 +480,16 @@ export function PanelExampleFrame({
   const id = useId()
   return (
     &lt;section
-      className=&quot;sul-panel-example&quot;
+      className="sul-panel-example"
       aria-labelledby={id}
     &gt;
-      &lt;header className=&quot;sul-panel-heading&quot;&gt;
-        &lt;PanelRight aria-hidden=&quot;true&quot; /&gt;
+      &lt;header className="sul-panel-heading"&gt;
+        &lt;PanelRight aria-hidden="true" /&gt;
         &lt;h3 id={id}&gt;{title}&lt;/h3&gt;
         &lt;p&gt;{description}&lt;/p&gt;
       &lt;/header&gt;
-      &lt;div className=&quot;sul-panel-content&quot;&gt;{children}&lt;/div&gt;
-      &lt;p className=&quot;sul-panel-note&quot;&gt;
+      &lt;div className="sul-panel-content"&gt;{children}&lt;/div&gt;
+      &lt;p className="sul-panel-note"&gt;
         기본 예제는 화면 메모리에서 동작합니다. 저장·조회 결과는 사용하는
         서비스에서 연결할 수 있습니다.
       &lt;/p&gt;
@@ -586,7 +586,7 @@ export function PanelExampleFrame({
   gap: 0;
   color: var(--foreground);
 }
-.sul-panel-sheet [data-slot=&quot;sheet-header&quot;] {
+.sul-panel-sheet [data-slot="sheet-header"] {
   padding: var(--space-28) var(--space-24) var(--space-20);
   border-bottom: var(--theme-border-width) solid var(--border);
   flex-shrink: 0;
@@ -633,10 +633,10 @@ export function PanelExampleFrame({
   gap: var(--space-10);
   min-width: 0;
 }
-.sul-panel-field [data-slot=&quot;select-trigger&quot;] {
+.sul-panel-field [data-slot="select-trigger"] {
   width: 100%;
 }
-.sul-panel-field &gt; [role=&quot;alert&quot;] {
+.sul-panel-field &gt; [role="alert"] {
   color: var(--foreground);
   font-size: var(--font-13);
   line-height: 1.8;
@@ -653,21 +653,21 @@ export function PanelExampleFrame({
   align-items: center;
   line-height: 1.8;
 }
-.sul-panel-sheet [data-slot=&quot;sheet-footer&quot;] {
+.sul-panel-sheet [data-slot="sheet-footer"] {
   padding: var(--space-20) var(--space-24);
   border-top: var(--theme-border-width) solid var(--border);
   background: var(--background);
 }
-.sul-panel-example [data-slot=&quot;button&quot;],
-.sul-panel-sheet [data-slot=&quot;button&quot;],
-.sul-panel-drawer [data-slot=&quot;button&quot;],
-.sul-panel-sheet [data-slot=&quot;input&quot;],
-.sul-panel-sheet [data-slot=&quot;select-trigger&quot;] {
+.sul-panel-example [data-slot="button"],
+.sul-panel-sheet [data-slot="button"],
+.sul-panel-drawer [data-slot="button"],
+.sul-panel-sheet [data-slot="input"],
+.sul-panel-sheet [data-slot="select-trigger"] {
   min-height: calc(var(--theme-control-height) * 44 / 36);
 }
-.sul-panel-example [data-slot=&quot;button&quot;],
-.sul-panel-sheet [data-slot=&quot;button&quot;],
-.sul-panel-drawer [data-slot=&quot;button&quot;] {
+.sul-panel-example [data-slot="button"],
+.sul-panel-sheet [data-slot="button"],
+.sul-panel-drawer [data-slot="button"] {
   white-space: normal;
   height: auto;
   padding-block: var(--space-10);
@@ -683,10 +683,10 @@ export function PanelExampleFrame({
   margin: 0 auto;
   min-width: 0;
 }
-.sul-panel-drawer [data-slot=&quot;drawer-header&quot;] {
+.sul-panel-drawer [data-slot="drawer-header"] {
   padding: var(--space-24);
 }
-.sul-panel-drawer [data-slot=&quot;drawer-footer&quot;] {
+.sul-panel-drawer [data-slot="drawer-footer"] {
   padding: var(--space-20) var(--space-24);
 }
 .sul-panel-goal {
@@ -719,8 +719,8 @@ export function PanelExampleFrame({
   min-width: 0;
   border-radius: calc(var(--radius) * 3 / 8) calc(var(--radius) * 3 / 8) 0 0;
 }
-.sul-panel-sheet [data-slot=&quot;alert-title&quot;],
-.sul-panel-drawer [data-slot=&quot;alert-title&quot;] {
+.sul-panel-sheet [data-slot="alert-title"],
+.sul-panel-drawer [data-slot="alert-title"] {
   display: block;
   overflow: visible;
   -webkit-line-clamp: unset;
@@ -745,8 +745,8 @@ export function PanelExampleFrame({
 
 ```
 {
-  &quot;goal&quot;: 100,
-  &quot;bars&quot;: [
+  "goal": 100,
+  "bars": [
     24,
     38,
     30,
@@ -770,29 +770,29 @@ export function PanelExampleFrame({
 
 ```
 {
-  &quot;type&quot;: &quot;object&quot;,
-  &quot;additionalProperties&quot;: false,
-  &quot;required&quot;: [
-    &quot;goal&quot;,
-    &quot;bars&quot;
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "goal",
+    "bars"
   ],
-  &quot;properties&quot;: {
-    &quot;goal&quot;: {
-      &quot;type&quot;: &quot;integer&quot;,
-      &quot;minimum&quot;: 20,
-      &quot;maximum&quot;: 200,
-      &quot;multipleOf&quot;: 10
+  "properties": {
+    "goal": {
+      "type": "integer",
+      "minimum": 20,
+      "maximum": 200,
+      "multipleOf": 10
     },
-    &quot;bars&quot;: {
-      &quot;type&quot;: &quot;array&quot;,
-      &quot;items&quot;: {
-        &quot;type&quot;: &quot;number&quot;,
-        &quot;minimum&quot;: 0
+    "bars": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0
       }
     }
   },
-  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
-  &quot;title&quot;: &quot;mobile-drawer&quot;
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "mobile-drawer"
 }
 
 ```
@@ -832,7 +832,7 @@ export type PanelOpenProps = {
 }
 ```
 
-## 설치 파일
+## 원본 파일
 
 - @components/nfunction/example-panels-3/MobileDrawerExample.tsx
 - @components/nfunction/example-panels-3/panel-shared.tsx
@@ -841,7 +841,5 @@ export type PanelOpenProps = {
 - @components/nfunction/example-panels-3/mobile-drawer.samples.json
 - @components/nfunction/example-panels-3/mobile-drawer.schema.json
 
-MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
-
-원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).
-</pre></article></html>
+MCP는 선택 사항입니다. MCP가 없어도 위 설치 명령과 예제로 사용할 수 있습니다. 네트워크나 프로젝트 파일 접근이 없으면 적용했다고 주장하지 말고 필요한 작업을 안내하세요.
+</pre>

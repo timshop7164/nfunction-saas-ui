@@ -1,0 +1,437 @@
+{
+  "lessons": 48,
+  "entries": [
+    {
+      "id": "input",
+      "stage": "basics",
+      "archive": "learning-input.zip",
+      "entry": "InputLesson.tsx",
+      "files": 16,
+      "bytes": 81956,
+      "sha256": "72609f1c4f4b7b236bb42ce6d0c1d51e2aa444363286f27fea36deda97612242"
+    },
+    {
+      "id": "button",
+      "stage": "basics",
+      "archive": "learning-button.zip",
+      "entry": "ButtonLesson.tsx",
+      "files": 15,
+      "bytes": 81883,
+      "sha256": "0075ad76e6d61d95a20fcfc30ba22e113ebf9371214ab3c2c8652818068e06c9"
+    },
+    {
+      "id": "select",
+      "stage": "basics",
+      "archive": "learning-select.zip",
+      "entry": "SelectLesson.tsx",
+      "files": 16,
+      "bytes": 83268,
+      "sha256": "533f82e45cf0841db12ed00ced3626fe5ac7841145d0cd6f50aecc93df7314da"
+    },
+    {
+      "id": "radio",
+      "stage": "basics",
+      "archive": "learning-radio.zip",
+      "entry": "RadioLesson.tsx",
+      "files": 16,
+      "bytes": 82230,
+      "sha256": "3c9b1754a2942dceacb089d633bf9c6eb25367208d62433dd6fb74e9433db57f"
+    },
+    {
+      "id": "checkbox",
+      "stage": "basics",
+      "archive": "learning-checkbox.zip",
+      "entry": "CheckboxLesson.tsx",
+      "files": 16,
+      "bytes": 82071,
+      "sha256": "28481551ee15512db763dff8477b1be3781dbccd1a28ef965e04c0345ea04c89"
+    },
+    {
+      "id": "textarea",
+      "stage": "basics",
+      "archive": "learning-textarea.zip",
+      "entry": "TextareaLesson.tsx",
+      "files": 16,
+      "bytes": 81909,
+      "sha256": "fcb9c38b0f67d9f29c12f026c1fd47bb568826a6773c8a5b1b7e431f1760eaac"
+    },
+    {
+      "id": "switch",
+      "stage": "basics",
+      "archive": "learning-switch.zip",
+      "entry": "SwitchLesson.tsx",
+      "files": 16,
+      "bytes": 82043,
+      "sha256": "f5a67a4facc74b966f3de1b99207b65be7ed8b34325c45603e9a17f0ba5c4fca"
+    },
+    {
+      "id": "label",
+      "stage": "basics",
+      "archive": "learning-label.zip",
+      "entry": "LabelLesson.tsx",
+      "files": 16,
+      "bytes": 81977,
+      "sha256": "72e4413e58549398d22ce4d2fcf70251017f0d0845ae7674ed5de02b2bc7102e"
+    },
+    {
+      "id": "slider",
+      "stage": "basics",
+      "archive": "learning-slider.zip",
+      "entry": "SliderLesson.tsx",
+      "files": 15,
+      "bytes": 81617,
+      "sha256": "dfe0fe678ab25cbf80904b07de77d9213e72b922b0aedacc14cf460a89983b6f"
+    },
+    {
+      "id": "toggle",
+      "stage": "basics",
+      "archive": "learning-toggle.zip",
+      "entry": "ToggleLesson.tsx",
+      "files": 15,
+      "bytes": 81513,
+      "sha256": "c053115508c362af4ae9c29a3f3b2e9bc4d11856aa171b34ea58cd6f5da0294f"
+    },
+    {
+      "id": "toggle-group",
+      "stage": "basics",
+      "archive": "learning-toggle-group.zip",
+      "entry": "ToggleGroupLesson.tsx",
+      "files": 16,
+      "bytes": 82521,
+      "sha256": "d929615b6757a033b8b8adac4def033825b885c17a8930fc7c1b9d75740b7eaa"
+    },
+    {
+      "id": "number-input",
+      "stage": "basics",
+      "archive": "learning-number-input.zip",
+      "entry": "NumberInputLesson.tsx",
+      "files": 21,
+      "bytes": 88651,
+      "sha256": "e992368fcb252a86d862b2086d4e2be9ee2ec4e005c3362be6ac6937cbb756f5"
+    },
+    {
+      "id": "search-select",
+      "stage": "basics",
+      "archive": "learning-search-select.zip",
+      "entry": "SearchSelectLesson.tsx",
+      "files": 20,
+      "bytes": 88738,
+      "sha256": "762c8dd3ef50192d8fe73cef1dfa8d44ed6d313b0f7211594a36d9ce33d60b08"
+    },
+    {
+      "id": "input-group",
+      "stage": "basics",
+      "archive": "learning-input-group.zip",
+      "entry": "InputGroupLesson.tsx",
+      "files": 18,
+      "bytes": 84500,
+      "sha256": "1ad798d983e20cb9df54515d21bdeec29d482bb192b4316946f947bea807db99"
+    },
+    {
+      "id": "button-group",
+      "stage": "basics",
+      "archive": "learning-button-group.zip",
+      "entry": "ButtonGroupLesson.tsx",
+      "files": 16,
+      "bytes": 82639,
+      "sha256": "d3c0a708cb6e8f301fd99cde42819f89f6af463221d476d5ef14935503e8f191"
+    },
+    {
+      "id": "field",
+      "stage": "basics",
+      "archive": "learning-field.zip",
+      "entry": "FieldLesson.tsx",
+      "files": 18,
+      "bytes": 84497,
+      "sha256": "7f57dbc336bc86b30e0defe0130e6696729c843df16046b6987c1c4e40b07542"
+    },
+    {
+      "id": "calendar",
+      "stage": "basics",
+      "archive": "learning-calendar.zip",
+      "entry": "CalendarLesson.tsx",
+      "files": 16,
+      "bytes": 84161,
+      "sha256": "2b7a25a5e46db388a5d057bc063f29929600aabc275eb88863bc1e238d45ea1d"
+    },
+    {
+      "id": "alert",
+      "stage": "basics",
+      "archive": "learning-alert.zip",
+      "entry": "AlertLesson.tsx",
+      "files": 16,
+      "bytes": 82710,
+      "sha256": "3aa990c80f79b048e6867bc835476e3591d540dc0c140d74a5fc4daaa64c2073"
+    },
+    {
+      "id": "avatar",
+      "stage": "basics",
+      "archive": "learning-avatar.zip",
+      "entry": "AvatarLesson.tsx",
+      "files": 15,
+      "bytes": 81587,
+      "sha256": "56847b1fbb4db26e79255d3b736bfeb939621cffb63b96f5bfaf10ab4496cc5f"
+    },
+    {
+      "id": "badge",
+      "stage": "basics",
+      "archive": "learning-badge.zip",
+      "entry": "BadgeLesson.tsx",
+      "files": 16,
+      "bytes": 82730,
+      "sha256": "1b438486660f2091b2b6af8ee704bd06caf09c213be277ea51023fb98614ee09"
+    },
+    {
+      "id": "card",
+      "stage": "basics",
+      "archive": "learning-card.zip",
+      "entry": "CardLesson.tsx",
+      "files": 16,
+      "bytes": 82635,
+      "sha256": "3f199de9d89771efc085bfe64919d7dc055ff70d1030cf4ef97f03262e86e6ba"
+    },
+    {
+      "id": "progress",
+      "stage": "basics",
+      "archive": "learning-progress.zip",
+      "entry": "ProgressLesson.tsx",
+      "files": 16,
+      "bytes": 82407,
+      "sha256": "b1fe3e1b276205acc1dacef0daf21981ee486837214c0681e5a2d259bb475c3d"
+    },
+    {
+      "id": "separator",
+      "stage": "basics",
+      "archive": "learning-separator.zip",
+      "entry": "SeparatorLesson.tsx",
+      "files": 15,
+      "bytes": 81159,
+      "sha256": "680e1f60567680a730784e6ac1dff1765a51eb201c1277f7918cf897d0142e23"
+    },
+    {
+      "id": "skeleton",
+      "stage": "basics",
+      "archive": "learning-skeleton.zip",
+      "entry": "SkeletonLesson.tsx",
+      "files": 16,
+      "bytes": 82403,
+      "sha256": "9a79bd318f9154e1ccbb6759f78defdf7074479c5e2dc1054d6e08ef679146ee"
+    },
+    {
+      "id": "form-feedback",
+      "stage": "basics",
+      "archive": "learning-form-feedback.zip",
+      "entry": "FormFeedbackLesson.tsx",
+      "files": 17,
+      "bytes": 83854,
+      "sha256": "b1dfbf86cabbf12254db5ac73f10b32fa7c91ece1d15e9ff7ba074ed2db8a664"
+    },
+    {
+      "id": "content-state",
+      "stage": "basics",
+      "archive": "learning-content-state.zip",
+      "entry": "ContentStateLesson.tsx",
+      "files": 19,
+      "bytes": 85313,
+      "sha256": "655333edd0a489c9396365a5023ff3a0ac19237682ec091ded626b36db256f1a"
+    },
+    {
+      "id": "notification-toaster",
+      "stage": "basics",
+      "archive": "learning-notification-toaster.zip",
+      "entry": "NotificationLesson.tsx",
+      "files": 16,
+      "bytes": 82709,
+      "sha256": "677166bd2920d423913e0c38a13a19b04ef6ee2363990f7c2b99eb2454937c01"
+    },
+    {
+      "id": "accordion",
+      "stage": "basics",
+      "archive": "learning-accordion.zip",
+      "entry": "AccordionLesson.tsx",
+      "files": 15,
+      "bytes": 81799,
+      "sha256": "2c9cf1c89ac89e6e4dcbbefe2d614777c3cc394a8ce8e29f04f32299f792fa09"
+    },
+    {
+      "id": "collapsible",
+      "stage": "basics",
+      "archive": "learning-collapsible.zip",
+      "entry": "CollapsibleLesson.tsx",
+      "files": 16,
+      "bytes": 82368,
+      "sha256": "8b01be407eca36e5726cf4dcec092e38d3b1fab2e338182e38aeff09eb525fc9"
+    },
+    {
+      "id": "dialog",
+      "stage": "basics",
+      "archive": "learning-dialog.zip",
+      "entry": "DialogLesson.tsx",
+      "files": 16,
+      "bytes": 83360,
+      "sha256": "5e04f4e64f77e986218441f5b5cac77942a3e99d9fd85482852c0fdcdab1dd6a"
+    },
+    {
+      "id": "alert-dialog",
+      "stage": "basics",
+      "archive": "learning-alert-dialog.zip",
+      "entry": "AlertDialogLesson.tsx",
+      "files": 16,
+      "bytes": 83005,
+      "sha256": "0a9fb49a4970b631d64ac461894a9cb4de3b528bf339d53c0d2a55d02d514bad"
+    },
+    {
+      "id": "popover",
+      "stage": "basics",
+      "archive": "learning-popover.zip",
+      "entry": "PopoverLesson.tsx",
+      "files": 16,
+      "bytes": 82873,
+      "sha256": "a6d0d5c482a691771a1369784de014a93cfad27a45a48d3a513ca96ff5e279da"
+    },
+    {
+      "id": "tooltip",
+      "stage": "basics",
+      "archive": "learning-tooltip.zip",
+      "entry": "TooltipLesson.tsx",
+      "files": 16,
+      "bytes": 82908,
+      "sha256": "04adb51f01bb7f0da4d3eac10a11af6567e9f12a095c425ee72d1e2b560a5e5e"
+    },
+    {
+      "id": "sheet",
+      "stage": "basics",
+      "archive": "learning-sheet.zip",
+      "entry": "SheetLesson.tsx",
+      "files": 16,
+      "bytes": 83328,
+      "sha256": "3968aa144f2baada1a21bea0c77c3763831bd158b4af0d79ca154820985ad719"
+    },
+    {
+      "id": "drawer",
+      "stage": "basics",
+      "archive": "learning-drawer.zip",
+      "entry": "DrawerLesson.tsx",
+      "files": 16,
+      "bytes": 83103,
+      "sha256": "f3161733702e87e20cecdfa4a7760e324cd18d535e49e455d0d5531b17076494"
+    },
+    {
+      "id": "tabs",
+      "stage": "basics",
+      "archive": "learning-tabs.zip",
+      "entry": "TabsLesson.tsx",
+      "files": 15,
+      "bytes": 82002,
+      "sha256": "507b897a620e3a82e045e076cd7d7ff81b5980e0bd43ad37d6d9157432c21dce"
+    },
+    {
+      "id": "dropdown-menu",
+      "stage": "basics",
+      "archive": "learning-dropdown-menu.zip",
+      "entry": "DropdownMenuLesson.tsx",
+      "files": 16,
+      "bytes": 83747,
+      "sha256": "45adc47c71aaf7409ad1524d78d81f1fbd36da293df5b0f619660f867564cd0b"
+    },
+    {
+      "id": "command",
+      "stage": "basics",
+      "archive": "learning-command.zip",
+      "entry": "CommandLesson.tsx",
+      "files": 17,
+      "bytes": 85415,
+      "sha256": "8916c7398a9c5e07bb3c942bea4e857cd7efaae9a765448afb173a4b87d2608b"
+    },
+    {
+      "id": "table",
+      "stage": "basics",
+      "archive": "learning-table.zip",
+      "entry": "TableLesson.tsx",
+      "files": 16,
+      "bytes": 82927,
+      "sha256": "eb33ddf8b8bbe50164b40adc3a9ff6a5642fda23e5d0da435b71be137e047710"
+    },
+    {
+      "id": "sidebar",
+      "stage": "basics",
+      "archive": "learning-sidebar.zip",
+      "entry": "SidebarLesson.tsx",
+      "files": 22,
+      "bytes": 91248,
+      "sha256": "1ae8a5fbdfe58de306ba5b65d77dc15db435177a406e05bd6b8eb3335177f28b"
+    },
+    {
+      "id": "pagination",
+      "stage": "basics",
+      "archive": "learning-pagination.zip",
+      "entry": "PaginationLesson.tsx",
+      "files": 16,
+      "bytes": 83507,
+      "sha256": "af12b738b30de2460ee83a79dc983b57b881586ad52097e6d6e96feadab3d494"
+    },
+    {
+      "id": "breadcrumb",
+      "stage": "basics",
+      "archive": "learning-breadcrumb.zip",
+      "entry": "BreadcrumbLesson.tsx",
+      "files": 16,
+      "bytes": 83334,
+      "sha256": "b1b4e6e0a7dd848529bc0d36726f07205e5f86b29e4d78ae2b92e995392aa891"
+    },
+    {
+      "id": "spinner",
+      "stage": "basics",
+      "archive": "learning-spinner.zip",
+      "entry": "SpinnerLesson.tsx",
+      "files": 16,
+      "bytes": 82937,
+      "sha256": "9bdd071d84d0701cc384b8bfc928e96b8b38d93d079d720d8e84a513075910f3"
+    },
+    {
+      "id": "name-action",
+      "stage": "combinations",
+      "archive": "learning-name-action.zip",
+      "entry": "NameAction.tsx",
+      "files": 17,
+      "bytes": 83208,
+      "sha256": "fe1cf87f3010f3ae647b1c376c721ed2bee8baea2f195dea2e1609cc5485a436"
+    },
+    {
+      "id": "search-filter",
+      "stage": "combinations",
+      "archive": "learning-search-filter.zip",
+      "entry": "SearchFilter.tsx",
+      "files": 17,
+      "bytes": 84203,
+      "sha256": "2ba19e540d4bd74af76defa84bb954c514a14a3101824cd502fd820884adc515"
+    },
+    {
+      "id": "select-all",
+      "stage": "combinations",
+      "archive": "learning-select-all.zip",
+      "entry": "SelectAll.tsx",
+      "files": 16,
+      "bytes": 82375,
+      "sha256": "85642b8b43c345299d1e6ebb0e33ba3e8eabc690b15938fa0cca50ef53a790c4"
+    },
+    {
+      "id": "registration",
+      "stage": "forms",
+      "archive": "learning-registration.zip",
+      "entry": "FormLesson.tsx",
+      "files": 21,
+      "bytes": 88662,
+      "sha256": "6fd178fdc6867fcd1f7e9eedb0192fc89790a600ae2adcba0ffa7d09d71ebdd9"
+    },
+    {
+      "id": "team-screen",
+      "stage": "screens",
+      "archive": "learning-team-screen.zip",
+      "entry": "TeamScreen.tsx",
+      "files": 20,
+      "bytes": 88474,
+      "sha256": "51dcb0416137fcc2cf1af067b69758e9c97e8739409c71442af16a00f49dd022"
+    }
+  ]
+}

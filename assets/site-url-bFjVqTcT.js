@@ -1,0 +1,1 @@
+function e(e){return`/nfunction-saas-ui/`+e.replace(/^\/+/,``)}function t(){return new URL(e(``),window.location.origin).href.replace(/\/$/,``)}export{e as n,t};

@@ -1,46 +1,46 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>파일 업로드 · 여러 파일 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 파일 업로드 · 여러 파일
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFunction usage</title><pre style="white-space:pre-wrap;overflow-wrap:anywhere"># NFunction — 파일 업로드 · 여러 파일
 
-ID: example-uploads-1
+항목 ID: example-uploads-1
 
 File Upload 자료를 더하는 순간에도 명확한 피드백. upload attachment file image 파일 업로드 첨부 이미지 드래그 삭제 용량 형식
 
 ## 설치
 
-React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+React·TypeScript·Tailwind v4 프로젝트에서 NFunction 전용 도구로 설치하세요. 먼저 npx nfunction-saas-ui-mcp@0.1.0-beta.2 init 으로 nfunction-ui.json을 만들고 경로·별칭을 기존 프로젝트에 맞추세요. add 명령에 --dry-run을 붙이면 변경 파일만 확인합니다. 사용자 수정 파일은 보호하며 --overwrite를 명시할 때만 백업 후 교체합니다. update 명령은 선택한 패키지 버전을 재적용합니다. 유료 API 호출은 없습니다.
 
 ```
-npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-uploads-1.json
+npx nfunction-saas-ui-mcp@0.1.0-beta.2 add example-uploads-1
 ```
 
-Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-uploads-1.json
+원본 Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-uploads-1.json
 
-TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+전용 TSX·CSS 및 필요한 지원 파일을 함께 설치합니다. 경로의 @components·@ui·@lib·@hooks는 대상 nfunction-ui.json의 경로·별칭을 따릅니다. src/theme.css도 설치됩니다. 사용 중인 전역 CSS에서 이 파일을 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 변경점을 확인해 병합하세요.
 
 ## 사용 예제
 
-아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+아래 예제는 공개 기본 설정입니다. 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 실제 데이터·라우터·API는 호스트에서 연결합니다.
 
 ### MultipleFileUploadExample.tsx
 
 설치 위치: @components/nfunction/example-uploads-1/MultipleFileUploadExample.tsx
 
 ```
-&quot;use client&quot;
+"use client"
 
 /** 파일 업로드 · 여러 파일
  * MultipleFileUploadExample.tsx는 선택한 예제 하나의 진입 파일입니다.
  * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
  */
 
-import { UploadView, type UploadProps } from &quot;./upload-shared&quot;
-import sampleData from &quot;./multiple-file-upload.samples.json&quot;
-export { UploadActionError } from &quot;./upload-shared&quot;
-export type { UploadProps } from &quot;./upload-shared&quot;
+import { UploadView, type UploadProps } from "./upload-shared"
+import sampleData from "./multiple-file-upload.samples.json"
+export { UploadActionError } from "./upload-shared"
+export type { UploadProps } from "./upload-shared"
 export default function MultipleFileUploadExample(props: UploadProps = {}) {
   return (
     &lt;UploadView
       {...props}
-      title=&quot;여러 자료를 한곳에.&quot;
+      title="여러 자료를 한곳에."
       description={sampleData.description}
       multiple={true}
       imagesOnly={false}
@@ -56,33 +56,33 @@ export default function MultipleFileUploadExample(props: UploadProps = {}) {
 설치 위치: @components/nfunction/example-uploads-1/upload-shared.tsx
 
 ```
-&quot;use client&quot;
+"use client"
 
-import { FormFeedback } from &quot;@/components/ui/form-feedback&quot;
-import { useCallback, useEffect, useId, useRef, useState } from &quot;react&quot;
-import { UploadCloud, FileText, X } from &quot;lucide-react&quot;
-import { Button } from &quot;@/components/ui/button&quot;
-import { Input } from &quot;@/components/ui/input&quot;
-import { UploadExampleFrame } from &quot;./UploadExampleFrame&quot;
+import { FormFeedback } from "@/components/ui/form-feedback"
+import { useCallback, useEffect, useId, useRef, useState } from "react"
+import { UploadCloud, FileText, X } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { UploadExampleFrame } from "./UploadExampleFrame"
 
 export type UploadRequestContext = { signal: AbortSignal }
 /** 사용자에게 공개해도 되는 오류만 이 타입으로 전달하세요. */
 export class UploadActionError extends Error {}
 
 /** 중복 실행을 막고 취소·화면 해제 후 도착한 결과를 무시합니다. */
-export function useUploadRequest(disabled = false, resourceKey = &quot;&quot;) {
+export function useUploadRequest(disabled = false, resourceKey = "") {
   const active = useRef&lt;AbortController | null&gt;(null)
   const mounted = useRef(false)
   const [status, setStatus] = useState&lt;
-    &quot;idle&quot; | &quot;loading&quot; | &quot;error&quot; | &quot;success&quot;
-  &gt;(&quot;idle&quot;)
-  const [error, setError] = useState(&quot;&quot;)
+    "idle" | "loading" | "error" | "success"
+  &gt;("idle")
+  const [error, setError] = useState("")
   const cancel = useCallback(() =&gt; {
     active.current?.abort()
     active.current = null
     if (mounted.current) {
-      setStatus(&quot;idle&quot;)
-      setError(&quot;&quot;)
+      setStatus("idle")
+      setError("")
     }
   }, [])
   useEffect(() =&gt; {
@@ -103,8 +103,8 @@ export function useUploadRequest(disabled = false, resourceKey = &quot;&quot;) {
     if (disabled || active.current || !mounted.current) return
     const controller = new AbortController()
     active.current = controller
-    setStatus(&quot;loading&quot;)
-    setError(&quot;&quot;)
+    setStatus("loading")
+    setError("")
     try {
       await task({ signal: controller.signal })
       if (
@@ -114,7 +114,7 @@ export function useUploadRequest(disabled = false, resourceKey = &quot;&quot;) {
       )
         return
       active.current = null
-      setStatus(&quot;success&quot;)
+      setStatus("success")
       success?.()
     } catch (failure) {
       if (
@@ -127,12 +127,12 @@ export function useUploadRequest(disabled = false, resourceKey = &quot;&quot;) {
       setError(
         failure instanceof UploadActionError
           ? failure.message
-          : &quot;처리하지 못했습니다. 잠시 후 다시 시도해 주세요.&quot;,
+          : "처리하지 못했습니다. 잠시 후 다시 시도해 주세요.",
       )
-      setStatus(&quot;error&quot;)
+      setStatus("error")
     }
   }
-  return { status, error, busy: status === &quot;loading&quot;, run, cancel }
+  return { status, error, busy: status === "loading", run, cancel }
 }
 
 export type UploadProps = {
@@ -147,41 +147,41 @@ export type UploadProps = {
 }
 export const uploadMaxSize = 5 * 1024 * 1024
 const allowed: Record&lt;string, string&gt; = {
-  png: &quot;image/png&quot;,
-  jpg: &quot;image/jpeg&quot;,
-  jpeg: &quot;image/jpeg&quot;,
-  webp: &quot;image/webp&quot;,
-  pdf: &quot;application/pdf&quot;,
-  txt: &quot;text/plain&quot;,
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  webp: "image/webp",
+  pdf: "application/pdf",
+  txt: "text/plain",
 }
 export function validateUploadFile(
-  file: Pick&lt;File, &quot;name&quot; | &quot;size&quot; | &quot;type&quot;&gt;,
+  file: Pick&lt;File, "name" | "size" | "type"&gt;,
   imagesOnly = false,
 ): string | undefined {
-  if (!file.name.trim()) return &quot;이름이 없는 파일은 추가할 수 없습니다.&quot;
+  if (!file.name.trim()) return "이름이 없는 파일은 추가할 수 없습니다."
   if (!Number.isFinite(file.size) || file.size &lt;= 0)
-    return file.name + &quot;: 비어 있거나 잘못된 파일은 추가할 수 없습니다.&quot;
+    return file.name + ": 비어 있거나 잘못된 파일은 추가할 수 없습니다."
   if (file.size &gt; uploadMaxSize)
-    return file.name + &quot;: 파일당 5MB 이하로 선택해 주세요.&quot;
-  const extension = file.name.split(&quot;.&quot;).pop()?.toLowerCase() ?? &quot;&quot;,
+    return file.name + ": 파일당 5MB 이하로 선택해 주세요."
+  const extension = file.name.split(".").pop()?.toLowerCase() ?? "",
     mime = Object.hasOwn(allowed, extension) ? allowed[extension] : undefined
   if (
     !mime ||
-    (imagesOnly &amp;&amp; !mime.startsWith(&quot;image/&quot;)) ||
+    (imagesOnly &amp;&amp; !mime.startsWith("image/")) ||
     (file.type &amp;&amp; file.type !== mime)
   )
-    return file.name + &quot;: 지원하지 않는 파일 형식입니다.&quot;
+    return file.name + ": 지원하지 않는 파일 형식입니다."
 }
 export function uploadSizeText(size: number) {
   return size &gt;= 1024 * 1024
-    ? (size / (1024 * 1024)).toFixed(1) + &quot; MB&quot;
+    ? (size / (1024 * 1024)).toFixed(1) + " MB"
     : size === 0
-      ? &quot;0 KB&quot;
-      : Math.max(1, Math.round(size / 1024)) + &quot; KB&quot;
+      ? "0 KB"
+      : Math.max(1, Math.round(size / 1024)) + " KB"
 }
 export function sameUploadFile(
-  a: Pick&lt;File, &quot;name&quot; | &quot;size&quot; | &quot;lastModified&quot;&gt;,
-  b: Pick&lt;File, &quot;name&quot; | &quot;size&quot; | &quot;lastModified&quot;&gt;,
+  a: Pick&lt;File, "name" | "size" | "lastModified"&gt;,
+  b: Pick&lt;File, "name" | "size" | "lastModified"&gt;,
 ) {
   return (
     a.name === b.name &amp;&amp; a.size === b.size &amp;&amp; a.lastModified === b.lastModified
@@ -195,12 +195,12 @@ export async function readUploadPreview(file: File, signal: AbortSignal) {
       const cleanup = () =&gt; {
         image.onload = null
         image.onerror = null
-        signal.removeEventListener(&quot;abort&quot;, abort)
+        signal.removeEventListener("abort", abort)
       }
       const abort = () =&gt; {
         cleanup()
-        image.src = &quot;&quot;
-        reject(new Error(&quot;취소&quot;))
+        image.src = ""
+        reject(new Error("취소"))
       }
       image.onload = () =&gt; {
         cleanup()
@@ -208,16 +208,16 @@ export async function readUploadPreview(file: File, signal: AbortSignal) {
       }
       image.onerror = () =&gt; {
         cleanup()
-        reject(new Error(&quot;이미지를 읽지 못했습니다.&quot;))
+        reject(new Error("이미지를 읽지 못했습니다."))
       }
       if (signal.aborted) {
         abort()
         return
       }
-      signal.addEventListener(&quot;abort&quot;, abort, { once: true })
+      signal.addEventListener("abort", abort, { once: true })
       image.src = url
     })
-    if (signal.aborted) throw new Error(&quot;취소&quot;)
+    if (signal.aborted) throw new Error("취소")
     return url
   } catch (error) {
     URL.revokeObjectURL(url)
@@ -228,8 +228,8 @@ type UploadEntry = { id: number; file: File; preview?: string }
 export function UploadView({
   onUpload,
   onFilesChange,
-  accountKey = &quot;demo&quot;,
-  resetKey = &quot;&quot;,
+  accountKey = "demo",
+  resetKey = "",
   disabled = false,
   title,
   description,
@@ -317,14 +317,14 @@ export function UploadView({
           continue
         }
         if (accepted.some((entry) =&gt; sameUploadFile(entry.file, file))) {
-          rejected.push(file.name + &quot;: 이미 추가한 파일입니다.&quot;)
+          rejected.push(file.name + ": 이미 추가한 파일입니다.")
           continue
         }
         if (accepted.length &gt;= maximum) {
           rejected.push(
-            &quot;최대 &quot; +
+            "최대 " +
               maximum +
-              &quot;개까지 추가할 수 있습니다. 기존 파일을 삭제한 뒤 다시 선택하세요.&quot;,
+              "개까지 추가할 수 있습니다. 기존 파일을 삭제한 뒤 다시 선택하세요.",
           )
           break
         }
@@ -339,7 +339,7 @@ export function UploadView({
           if (!controller.signal.aborted)
             rejected.push(
               file.name +
-                &quot;: 이미지 미리보기를 읽지 못했습니다. 다른 이미지로 다시 선택해 주세요.&quot;,
+                ": 이미지 미리보기를 읽지 못했습니다. 다른 이미지로 다시 선택해 주세요.",
             )
         }
       }
@@ -380,15 +380,15 @@ export function UploadView({
     void request.run((context) =&gt; onUpload(files, context))
   }
   const accept = imagesOnly
-    ? &quot;.png,.jpg,.jpeg,.webp&quot;
-    : &quot;.png,.jpg,.jpeg,.webp,.pdf,.txt&quot;
+    ? ".png,.jpg,.jpeg,.webp"
+    : ".png,.jpg,.jpeg,.webp,.pdf,.txt"
   return (
     &lt;UploadExampleFrame
       title={title}
       description={description}
     &gt;
       &lt;div
-        className=&quot;sul-upload-dropzone&quot;
+        className="sul-upload-dropzone"
         data-dragging={dragging}
         aria-busy={reading}
         onDragOver={(event) =&gt; {
@@ -404,22 +404,22 @@ export function UploadView({
           void add(Array.from(event.dataTransfer.files))
         }}
       &gt;
-        &lt;UploadCloud aria-hidden=&quot;true&quot; /&gt;
+        &lt;UploadCloud aria-hidden="true" /&gt;
         &lt;strong&gt;
           {reading
-            ? &quot;파일을 읽고 있어요…&quot;
+            ? "파일을 읽고 있어요…"
             : dragging
-              ? &quot;여기에 놓아 주세요.&quot;
-              : &quot;파일을 끌어다 놓으세요.&quot;}
+              ? "여기에 놓아 주세요."
+              : "파일을 끌어다 놓으세요."}
         &lt;/strong&gt;
-        &lt;p id={id + &quot;-rules&quot;}&gt;
-          {imagesOnly ? &quot;PNG, JPG, WEBP&quot; : &quot;PNG, JPG, WEBP, PDF, TXT&quot;} · 파일당
+        &lt;p id={id + "-rules"}&gt;
+          {imagesOnly ? "PNG, JPG, WEBP" : "PNG, JPG, WEBP, PDF, TXT"} · 파일당
           최대 5MB · 최대 {maximum}개
         &lt;/p&gt;
         &lt;Button
           ref={select}
-          type=&quot;button&quot;
-          variant=&quot;outline&quot;
+          type="button"
+          variant="outline"
           disabled={locked}
           onClick={() =&gt; input.current?.click()}
         &gt;
@@ -428,31 +428,31 @@ export function UploadView({
         &lt;Input
           ref={input}
           hidden
-          type=&quot;file&quot;
+          type="file"
           tabIndex={-1}
-          aria-label=&quot;첨부 파일 선택&quot;
-          aria-describedby={id + &quot;-rules&quot;}
+          aria-label="첨부 파일 선택"
+          aria-describedby={id + "-rules"}
           accept={accept}
           multiple={multiple}
           disabled={locked}
           onChange={(event) =&gt; {
             void add(Array.from(event.target.files ?? []))
-            event.target.value = &quot;&quot;
+            event.target.value = ""
           }}
         /&gt;
       &lt;/div&gt;
       {showErrorExamples &amp;&amp; (
-        &lt;div className=&quot;sul-upload-tools&quot;&gt;
+        &lt;div className="sul-upload-tools"&gt;
           &lt;Button
-            type=&quot;button&quot;
-            variant=&quot;outline&quot;
+            type="button"
+            variant="outline"
             disabled={locked}
             onClick={() =&gt;
               setErrors([
                 validateUploadFile({
-                  name: &quot;large-report.pdf&quot;,
+                  name: "large-report.pdf",
                   size: uploadMaxSize + 1,
-                  type: &quot;application/pdf&quot;,
+                  type: "application/pdf",
                 })!,
               ])
             }
@@ -460,15 +460,15 @@ export function UploadView({
             용량 오류 보기
           &lt;/Button&gt;
           &lt;Button
-            type=&quot;button&quot;
-            variant=&quot;outline&quot;
+            type="button"
+            variant="outline"
             disabled={locked}
             onClick={() =&gt;
               setErrors([
                 validateUploadFile({
-                  name: &quot;unsupported.exe&quot;,
+                  name: "unsupported.exe",
                   size: 1024,
-                  type: &quot;application/octet-stream&quot;,
+                  type: "application/octet-stream",
                 })!,
               ])
             }
@@ -479,8 +479,8 @@ export function UploadView({
       )}
       {errors.length &gt; 0 &amp;&amp; (
         &lt;FormFeedback
-          tone=&quot;error&quot;
-          title=&quot;파일을 확인해 주세요.&quot;
+          tone="error"
+          title="파일을 확인해 주세요."
           onDismiss={() =&gt; setErrors([])}
         &gt;
           {errors.map((error, index) =&gt; (
@@ -489,50 +489,50 @@ export function UploadView({
         &lt;/FormFeedback&gt;
       )}
       {entries.length ? (
-        &lt;ul className=&quot;sul-upload-list&quot;&gt;
+        &lt;ul className="sul-upload-list"&gt;
           {entries.map((entry) =&gt; (
             &lt;li key={entry.id}&gt;
               {entry.preview ? (
                 &lt;img
                   src={entry.preview}
-                  alt={entry.file.name + &quot; 미리보기&quot;}
+                  alt={entry.file.name + " 미리보기"}
                 /&gt;
               ) : (
-                &lt;FileText aria-hidden=&quot;true&quot; /&gt;
+                &lt;FileText aria-hidden="true" /&gt;
               )}
               &lt;div&gt;
                 &lt;strong title={entry.file.name}&gt;{entry.file.name}&lt;/strong&gt;
                 &lt;small&gt;{uploadSizeText(entry.file.size)} · 로컬에 추가됨&lt;/small&gt;
               &lt;/div&gt;
               &lt;Button
-                type=&quot;button&quot;
-                variant=&quot;ghost&quot;
-                size=&quot;icon&quot;
+                type="button"
+                variant="ghost"
+                size="icon"
                 disabled={locked}
-                aria-label={entry.file.name + &quot; 삭제&quot;}
+                aria-label={entry.file.name + " 삭제"}
                 onClick={() =&gt; remove(entry.id)}
               &gt;
-                &lt;X aria-hidden=&quot;true&quot; /&gt;
+                &lt;X aria-hidden="true" /&gt;
               &lt;/Button&gt;
             &lt;/li&gt;
           ))}
         &lt;/ul&gt;
       ) : (
-        &lt;p className=&quot;sul-upload-quiet&quot;&gt;아직 추가한 파일이 없어요.&lt;/p&gt;
+        &lt;p className="sul-upload-quiet"&gt;아직 추가한 파일이 없어요.&lt;/p&gt;
       )}
-      &lt;div className=&quot;sul-upload-tools&quot;&gt;
+      &lt;div className="sul-upload-tools"&gt;
         &lt;p
-          role=&quot;status&quot;
-          className=&quot;sul-upload-quiet&quot;
+          role="status"
+          className="sul-upload-quiet"
         &gt;
-          {entries.length} / {maximum}개 ·{&quot; &quot;}
+          {entries.length} / {maximum}개 ·{" "}
           {uploadSizeText(
             entries.reduce((sum, entry) =&gt; sum + entry.file.size, 0),
           )}
         &lt;/p&gt;
         &lt;Button
-          type=&quot;button&quot;
-          variant=&quot;ghost&quot;
+          type="button"
+          variant="ghost"
           disabled={locked || !entries.length}
           onClick={clear}
         &gt;
@@ -541,16 +541,16 @@ export function UploadView({
       &lt;/div&gt;
       {reading &amp;&amp; (
         &lt;p
-          role=&quot;status&quot;
-          className=&quot;sul-upload-quiet&quot;
+          role="status"
+          className="sul-upload-quiet"
         &gt;
           이미지 미리보기를 준비하고 있습니다.
         &lt;/p&gt;
       )}
       {request.error &amp;&amp; (
         &lt;FormFeedback
-          tone=&quot;error&quot;
-          title=&quot;파일을 전송하지 못했습니다.&quot;
+          tone="error"
+          title="파일을 전송하지 못했습니다."
           onRetry={upload}
           busy={disabled}
         &gt;
@@ -558,18 +558,18 @@ export function UploadView({
         &lt;/FormFeedback&gt;
       )}
       {onUpload ? (
-        &lt;div className=&quot;sul-upload-tools&quot;&gt;
+        &lt;div className="sul-upload-tools"&gt;
           &lt;Button
-            type=&quot;button&quot;
-            disabled={locked || !entries.length || request.status === &quot;success&quot;}
+            type="button"
+            disabled={locked || !entries.length || request.status === "success"}
             onClick={upload}
           &gt;
-            {request.busy ? &quot;전송 중…&quot; : &quot;파일 전송&quot;}
+            {request.busy ? "전송 중…" : "파일 전송"}
           &lt;/Button&gt;
           {request.busy &amp;&amp; (
             &lt;Button
-              type=&quot;button&quot;
-              variant=&quot;outline&quot;
+              type="button"
+              variant="outline"
               onClick={request.cancel}
             &gt;
               전송 취소
@@ -577,10 +577,10 @@ export function UploadView({
           )}
         &lt;/div&gt;
       ) : (
-        &lt;p className=&quot;sul-upload-quiet&quot;&gt;서버 전송은 연결하지 않았습니다.&lt;/p&gt;
+        &lt;p className="sul-upload-quiet"&gt;서버 전송은 연결하지 않았습니다.&lt;/p&gt;
       )}
-      {request.status === &quot;success&quot; &amp;&amp; (
-        &lt;p role=&quot;status&quot;&gt;파일 전송을 완료했습니다.&lt;/p&gt;
+      {request.status === "success" &amp;&amp; (
+        &lt;p role="status"&gt;파일 전송을 완료했습니다.&lt;/p&gt;
       )}
     &lt;/UploadExampleFrame&gt;
   )
@@ -593,10 +593,10 @@ export function UploadView({
 설치 위치: @components/nfunction/example-uploads-1/UploadExampleFrame.tsx
 
 ```
-&quot;use client&quot;
-import { useId, type ReactNode } from &quot;react&quot;
-import { UploadCloud } from &quot;lucide-react&quot;
-import &quot;./upload-example.css&quot;
+"use client"
+import { useId, type ReactNode } from "react"
+import { UploadCloud } from "lucide-react"
+import "./upload-example.css"
 export function UploadExampleFrame({
   title,
   description,
@@ -609,16 +609,16 @@ export function UploadExampleFrame({
   const id = useId()
   return (
     &lt;section
-      className=&quot;sul-upload-example&quot;
+      className="sul-upload-example"
       aria-labelledby={id}
     &gt;
-      &lt;header className=&quot;sul-upload-heading&quot;&gt;
-        &lt;UploadCloud aria-hidden=&quot;true&quot; /&gt;
+      &lt;header className="sul-upload-heading"&gt;
+        &lt;UploadCloud aria-hidden="true" /&gt;
         &lt;h3 id={id}&gt;{title}&lt;/h3&gt;
         &lt;p&gt;{description}&lt;/p&gt;
       &lt;/header&gt;
-      &lt;div className=&quot;sul-upload-content&quot;&gt;{children}&lt;/div&gt;
-      &lt;p className=&quot;sul-upload-note&quot;&gt;
+      &lt;div className="sul-upload-content"&gt;{children}&lt;/div&gt;
+      &lt;p className="sul-upload-note"&gt;
         선택 파일은 브라우저 메모리에서 관리합니다. 전송은 서비스 처리 함수를
         연결한 경우에만 실행합니다.
       &lt;/p&gt;
@@ -685,7 +685,7 @@ export function UploadExampleFrame({
   text-align: center;
   min-width: 0;
 }
-.sul-upload-dropzone[data-dragging=&quot;true&quot;] {
+.sul-upload-dropzone[data-dragging="true"] {
   border-color: var(--primary);
   background: var(--accent);
 }
@@ -705,7 +705,7 @@ export function UploadExampleFrame({
   white-space: normal;
   padding-block: var(--space-10);
 }
-.sul-upload-example button[data-size=&quot;icon&quot;] {
+.sul-upload-example button[data-size="icon"] {
   min-width: var(--space-44);
 }
 .sul-upload-list {
@@ -778,7 +778,7 @@ export function UploadExampleFrame({
 
 ```
 {
-  &quot;description&quot;: &quot;여러 파일을 선택하거나 끌어다 놓으세요. 최대 5개까지 추가할 수 있어요.&quot;
+  "description": "여러 파일을 선택하거나 끌어다 놓으세요. 최대 5개까지 추가할 수 있어요."
 }
 
 ```
@@ -789,17 +789,17 @@ export function UploadExampleFrame({
 
 ```
 {
-  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
-  &quot;title&quot;: &quot;multiple-file-upload&quot;,
-  &quot;type&quot;: &quot;object&quot;,
-  &quot;additionalProperties&quot;: false,
-  &quot;required&quot;: [
-    &quot;description&quot;
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "multiple-file-upload",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "description"
   ],
-  &quot;properties&quot;: {
-    &quot;description&quot;: {
-      &quot;type&quot;: &quot;string&quot;,
-      &quot;minLength&quot;: 1
+  "properties": {
+    "description": {
+      "type": "string",
+      "minLength": 1
     }
   }
 }
@@ -823,7 +823,7 @@ export type UploadProps = {
 }
 ```
 
-## 설치 파일
+## 원본 파일
 
 - @components/nfunction/example-uploads-1/MultipleFileUploadExample.tsx
 - @components/nfunction/example-uploads-1/upload-shared.tsx
@@ -832,7 +832,5 @@ export type UploadProps = {
 - @components/nfunction/example-uploads-1/multiple-file-upload.samples.json
 - @components/nfunction/example-uploads-1/multiple-file-upload.schema.json
 
-MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
-
-원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).
-</pre></article></html>
+MCP는 선택 사항입니다. MCP가 없어도 위 설치 명령과 예제로 사용할 수 있습니다. 네트워크나 프로젝트 파일 접근이 없으면 적용했다고 주장하지 말고 필요한 작업을 안내하세요.
+</pre>

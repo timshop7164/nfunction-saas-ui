@@ -1,40 +1,40 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>날짜·기간 · 선택 제한 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 날짜·기간 · 선택 제한
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFunction usage</title><pre style="white-space:pre-wrap;overflow-wrap:anywhere"># NFunction — 날짜·기간 · 선택 제한
 
-ID: example-dates-2
+항목 ID: example-dates-2
 
 Calendar &amp; Date Picker 하루의 일정부터 긴 흐름까지 분명하게. calendar date picker range 달력 날짜 기간 일정 예약 마감일
 
 ## 설치
 
-React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+React·TypeScript·Tailwind v4 프로젝트에서 NFunction 전용 도구로 설치하세요. 먼저 npx nfunction-saas-ui-mcp@0.1.0-beta.2 init 으로 nfunction-ui.json을 만들고 경로·별칭을 기존 프로젝트에 맞추세요. add 명령에 --dry-run을 붙이면 변경 파일만 확인합니다. 사용자 수정 파일은 보호하며 --overwrite를 명시할 때만 백업 후 교체합니다. update 명령은 선택한 패키지 버전을 재적용합니다. 유료 API 호출은 없습니다.
 
 ```
-npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-dates-2.json
+npx nfunction-saas-ui-mcp@0.1.0-beta.2 add example-dates-2
 ```
 
-Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-dates-2.json
+원본 Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-dates-2.json
 
-TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+전용 TSX·CSS 및 필요한 지원 파일을 함께 설치합니다. 경로의 @components·@ui·@lib·@hooks는 대상 nfunction-ui.json의 경로·별칭을 따릅니다. src/theme.css도 설치됩니다. 사용 중인 전역 CSS에서 이 파일을 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 변경점을 확인해 병합하세요.
 
 ## 사용 예제
 
-아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+아래 예제는 공개 기본 설정입니다. 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 실제 데이터·라우터·API는 호스트에서 연결합니다.
 
 ### RestrictedDateExample.tsx
 
 설치 위치: @components/nfunction/example-dates-2/RestrictedDateExample.tsx
 
 ```
-&quot;use client&quot;
+"use client"
 
 /** 날짜·기간 · 선택 제한
  * RestrictedDateExample.tsx는 선택한 예제 하나의 진입 파일입니다.
  * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
  */
 
-import { useState } from &quot;react&quot;
-import { DateView, type DateSelection } from &quot;./date-shared&quot;
-import sampleData from &quot;./date-demo.samples.json&quot;
+import { useState } from "react"
+import { DateView, type DateSelection } from "./date-shared"
+import sampleData from "./date-demo.samples.json"
 
 export default function RestrictedDateExample({onNotice}:{onNotice?:(message:string)=&gt;void} = {}) {
   const [value,setValue] = useState&lt;DateSelection&gt;({from:null,to:null})
@@ -48,7 +48,7 @@ export default function RestrictedDateExample({onNotice}:{onNotice?:(message:str
     /&gt;
   )
 }
-export * from &quot;./date-shared&quot;
+export * from "./date-shared"
 
 ```
 
@@ -57,26 +57,26 @@ export * from &quot;./date-shared&quot;
 설치 위치: @components/nfunction/example-dates-2/date-shared.tsx
 
 ```
-&quot;use client&quot;
+"use client"
 
 /** 공통 구현 파일입니다. 선택한 화면의 첫 TSX와 같은 폴더에 두세요.
  * 화면에 표시되는 공통 틀·CSS·JSON도 함께 저장합니다.
  * 아래의 공개 View와 타입은 서비스 연결에 재사용할 수 있습니다.
  */
-import { useEffect, useId, useState } from &quot;react&quot;
-import { format, subDays, differenceInCalendarDays } from &quot;date-fns&quot;
-import { ko } from &quot;date-fns/locale&quot;
-import type { DateRange } from &quot;react-day-picker&quot;
-import { CalendarDays } from &quot;lucide-react&quot;
-import { Button } from &quot;@/components/ui/button&quot;
-import { Calendar } from &quot;@/components/ui/calendar&quot;
+import { useEffect, useId, useState } from "react"
+import { format, subDays, differenceInCalendarDays } from "date-fns"
+import { ko } from "date-fns/locale"
+import type { DateRange } from "react-day-picker"
+import { CalendarDays } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Calendar } from "@/components/ui/calendar"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from &quot;@/components/ui/popover&quot;
-import { FormFeedback } from &quot;@/components/ui/form-feedback&quot;
-import { InputExampleFrame, InputExampleNote } from &quot;./InputExampleFrame&quot;
+} from "@/components/ui/popover"
+import { FormFeedback } from "@/components/ui/form-feedback"
+import { InputExampleFrame, InputExampleNote } from "./InputExampleFrame"
 
 export type DateSelection = { from: string | null; to: string | null }
 export type DateViewProps = {
@@ -90,7 +90,7 @@ export type DateViewProps = {
 /** Strict date-only parsing in local time, including leap years and years 0001–0099. */
 export function parseLocalDate(value: string | null): Date | undefined {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined
-  const [year, month, day] = value.split(&quot;-&quot;).map(Number),
+  const [year, month, day] = value.split("-").map(Number),
     date = new Date(0)
   if (year &lt; 1) return undefined
   date.setHours(0, 0, 0, 0)
@@ -101,17 +101,17 @@ export function parseLocalDate(value: string | null): Date | undefined {
     ? date
     : undefined
 }
-const serialize = (date?: Date) =&gt; (date ? format(date, &quot;yyyy-MM-dd&quot;) : null)
+const serialize = (date?: Date) =&gt; (date ? format(date, "yyyy-MM-dd") : null)
 const dateText = (date?: Date) =&gt;
-  date ? format(date, &quot;yyyy.MM.dd&quot;, { locale: ko }) : &quot;선택 안 됨&quot;
+  date ? format(date, "yyyy.MM.dd", { locale: ko }) : "선택 안 됨"
 const labels = {
-  labelPrevious: () =&gt; &quot;이전 달&quot;,
-  labelNext: () =&gt; &quot;다음 달&quot;,
+  labelPrevious: () =&gt; "이전 달",
+  labelNext: () =&gt; "다음 달",
   labelDayButton: (
     date: Date,
     modifiers: { today?: boolean; selected?: boolean },
   ) =&gt;
-    `${format(date, &quot;yyyy년 M월 d일 EEEE&quot;, { locale: ko })}${modifiers.today ? &quot;, 기준일&quot; : &quot;&quot;}${modifiers.selected ? &quot;, 선택됨&quot; : &quot;&quot;}`,
+    `${format(date, "yyyy년 M월 d일 EEEE", { locale: ko })}${modifiers.today ? ", 기준일" : ""}${modifiers.selected ? ", 선택됨" : ""}`,
 }
 
 export function DateView({
@@ -151,11 +151,11 @@ export function DateView({
     : undefined
   const selection = rangeMode
     ? selectedFrom
-      ? `${dateText(selectedFrom)} → ${selectedTo ? dateText(selectedTo) : &quot;종료일 선택&quot;}`
-      : &quot;기간을 선택하세요&quot;
+      ? `${dateText(selectedFrom)} → ${selectedTo ? dateText(selectedTo) : "종료일 선택"}`
+      : "기간을 선택하세요"
     : selectedFrom
       ? dateText(selectedFrom)
-      : &quot;날짜를 선택하세요&quot;
+      : "날짜를 선택하세요"
   function change(next: DateSelection) {
     if (!disabled &amp;&amp; reference) onValueChange(next)
   }
@@ -166,14 +166,14 @@ export function DateView({
     labels,
     today: reference,
     numberOfMonths: 1,
-    className: &quot;input-example-calendar&quot;,
+    className: "input-example-calendar",
     autoFocus: open,
     disabled: disabled || !reference,
   }
   const calendar = rangeMode ? (
     &lt;Calendar
       {...common}
-      mode=&quot;range&quot;
+      mode="range"
       selected={range}
       onSelect={(next) =&gt;
         change({ from: serialize(next?.from), to: serialize(next?.to) })
@@ -182,7 +182,7 @@ export function DateView({
   ) : (
     &lt;Calendar
       {...common}
-      mode=&quot;single&quot;
+      mode="single"
       selected={selectedFrom}
       onSelect={(next) =&gt; change({ from: serialize(next), to: null })}
       disabled={
@@ -205,30 +205,30 @@ export function DateView({
     &lt;InputExampleFrame
       title={
         [
-          &quot;일정에 날짜를 더하세요.&quot;,
-          &quot;시작과 끝을 한눈에.&quot;,
-          &quot;선택 가능한 날짜만 분명하게.&quot;,
-          &quot;자주 보는 기간은 한 번에.&quot;,
-        ][variant] ?? &quot;날짜를 선택하세요.&quot;
+          "일정에 날짜를 더하세요.",
+          "시작과 끝을 한눈에.",
+          "선택 가능한 날짜만 분명하게.",
+          "자주 보는 기간은 한 번에.",
+        ][variant] ?? "날짜를 선택하세요."
       }
       description={
         [
-          &quot;날짜 선택과 초기화를 직접 확인해 보세요.&quot;,
-          &quot;시작일과 종료일을 차례로 선택하세요. 같은 날도 선택할 수 있습니다.&quot;,
-          &quot;기준일 이전과 주말은 선택할 수 없습니다.&quot;,
-          &quot;빠른 기간을 고른 뒤 달력에서 세부 날짜를 바꿀 수 있습니다.&quot;,
-        ][variant] ?? &quot;&quot;
+          "날짜 선택과 초기화를 직접 확인해 보세요.",
+          "시작일과 종료일을 차례로 선택하세요. 같은 날도 선택할 수 있습니다.",
+          "기준일 이전과 주말은 선택할 수 없습니다.",
+          "빠른 기간을 고른 뒤 달력에서 세부 날짜를 바꿀 수 있습니다.",
+        ][variant] ?? ""
       }
-      icon={&lt;CalendarDays aria-hidden=&quot;true&quot; /&gt;}
+      icon={&lt;CalendarDays aria-hidden="true" /&gt;}
     &gt;
-      &lt;p className=&quot;input-example-reference&quot;&gt;기준일 · {dateText(reference)}&lt;/p&gt;
+      &lt;p className="input-example-reference"&gt;기준일 · {dateText(reference)}&lt;/p&gt;
       {variant === 3 &amp;&amp; (
-        &lt;div className=&quot;input-example-presets&quot;&gt;
+        &lt;div className="input-example-presets"&gt;
           {[7, 30, 90].map((days) =&gt; (
             &lt;Button
-              type=&quot;button&quot;
+              type="button"
               key={days}
-              variant=&quot;outline&quot;
+              variant="outline"
               disabled={disabled || !reference}
               onClick={() =&gt; preset(days)}
             &gt;
@@ -238,7 +238,7 @@ export function DateView({
         &lt;/div&gt;
       )}
       {variant === 0 ? (
-        &lt;div className=&quot;input-example-inline-calendar&quot;&gt;{calendar}&lt;/div&gt;
+        &lt;div className="input-example-inline-calendar"&gt;{calendar}&lt;/div&gt;
       ) : (
         &lt;Popover
           open={open &amp;&amp; !disabled}
@@ -249,28 +249,28 @@ export function DateView({
         &gt;
           &lt;PopoverTrigger asChild&gt;
             &lt;Button
-              type=&quot;button&quot;
-              variant=&quot;outline&quot;
-              className=&quot;input-example-date-trigger&quot;
+              type="button"
+              variant="outline"
+              className="input-example-date-trigger"
               aria-label={
-                (rangeMode ? &quot;기간 선택: &quot; : &quot;날짜 선택: &quot;) + selection
+                (rangeMode ? "기간 선택: " : "날짜 선택: ") + selection
               }
-              aria-describedby={id + &quot;-result&quot;}
+              aria-describedby={id + "-result"}
               disabled={disabled || !reference}
             &gt;
-              &lt;CalendarDays aria-hidden=&quot;true&quot; /&gt;
+              &lt;CalendarDays aria-hidden="true" /&gt;
               &lt;span&gt;{selection}&lt;/span&gt;
             &lt;/Button&gt;
           &lt;/PopoverTrigger&gt;
           &lt;PopoverContent
-            align=&quot;center&quot;
-            className=&quot;sul-input-example-popup input-example-date-popup&quot;
-            aria-label=&quot;날짜 달력&quot;
+            align="center"
+            className="sul-input-example-popup input-example-date-popup"
+            aria-label="날짜 달력"
           &gt;
             {calendar}
-            &lt;div className=&quot;input-example-calendar-footer&quot;&gt;
+            &lt;div className="input-example-calendar-footer"&gt;
               &lt;Button
-                type=&quot;button&quot;
+                type="button"
                 onClick={() =&gt; setOpen(false)}
               &gt;
                 선택 완료
@@ -280,15 +280,15 @@ export function DateView({
         &lt;/Popover&gt;
       )}
       {variant === 2 &amp;&amp; (
-        &lt;p className=&quot;input-example-reference&quot;&gt;
+        &lt;p className="input-example-reference"&gt;
           평일만 선택 가능 · {dateText(reference)} 이후
         &lt;/p&gt;
       )}
       {invalid &amp;&amp; (
-        &lt;div className=&quot;input-example-validation&quot;&gt;
+        &lt;div className="input-example-validation"&gt;
           &lt;FormFeedback
-            tone=&quot;error&quot;
-            title=&quot;날짜 값을 확인해 주세요.&quot;
+            tone="error"
+            title="날짜 값을 확인해 주세요."
           &gt;
             기준일과 선택 값은 유효한 YYYY-MM-DD 형식이어야 하며, 종료일과 선택
             제한을 확인해야 합니다.
@@ -296,11 +296,11 @@ export function DateView({
         &lt;/div&gt;
       )}
       &lt;div
-        id={id + &quot;-result&quot;}
-        className=&quot;input-example-result&quot;
-        role=&quot;status&quot;
+        id={id + "-result"}
+        className="input-example-result"
+        role="status"
       &gt;
-        &lt;span&gt;{rangeMode ? &quot;선택한 기간&quot; : &quot;선택한 날짜&quot;}&lt;/span&gt;
+        &lt;span&gt;{rangeMode ? "선택한 기간" : "선택한 날짜"}&lt;/span&gt;
         &lt;strong&gt;{selection}&lt;/strong&gt;
         {range?.from &amp;&amp; range.to &amp;&amp; (
           &lt;small&gt;
@@ -309,8 +309,8 @@ export function DateView({
         )}
       &lt;/div&gt;
       &lt;Button
-        type=&quot;button&quot;
-        variant=&quot;outline&quot;
+        type="button"
+        variant="outline"
         disabled={
           disabled || !reference || (value.from === null &amp;&amp; value.to === null)
         }
@@ -337,14 +337,14 @@ export function DateView({
 설치 위치: @components/nfunction/example-dates-2/InputExampleFrame.tsx
 
 ```
-&quot;use client&quot;
+"use client"
 
 /** 공통 화면 틀 TSX와 전용 CSS를 함께 제공합니다.
  * 선택별 진입 TSX / 공통 구현, 이 파일, input-example.css, 샘플 JSON을 같은 폴더에 두세요.
  * 이 화면 틀이 CSS를 import합니다. 사이트 전체 CSS나 내부 데모는 필요하지 않습니다.
  */
-import type { ReactNode } from &quot;react&quot;
-import &quot;./input-example.css&quot;
+import type { ReactNode } from "react"
+import "./input-example.css"
 
 export function InputExampleFrame({
   title,
@@ -358,18 +358,18 @@ export function InputExampleFrame({
   children: ReactNode
 }) {
   return (
-    &lt;section className=&quot;sul-input-example&quot;&gt;
-      &lt;header className=&quot;input-example-heading&quot;&gt;
-        &lt;div className=&quot;input-example-icon&quot;&gt;{icon}&lt;/div&gt;
+    &lt;section className="sul-input-example"&gt;
+      &lt;header className="input-example-heading"&gt;
+        &lt;div className="input-example-icon"&gt;{icon}&lt;/div&gt;
         &lt;h3&gt;{title}&lt;/h3&gt;
         &lt;p&gt;{description}&lt;/p&gt;
       &lt;/header&gt;
-      &lt;div className=&quot;input-example-content&quot;&gt;{children}&lt;/div&gt;
+      &lt;div className="input-example-content"&gt;{children}&lt;/div&gt;
     &lt;/section&gt;
   )
 }
 export function InputExampleNote({ children }: { children: ReactNode }) {
-  return &lt;p className=&quot;input-example-note&quot;&gt;{children}&lt;/p&gt;
+  return &lt;p className="input-example-note"&gt;{children}&lt;/p&gt;
 }
 
 ```
@@ -445,8 +445,8 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
   padding: 0 var(--space-26) var(--space-12);
 }
 
-.sul-input-example [data-slot=&quot;button&quot;],
-.sul-input-example [data-slot=&quot;select-trigger&quot;] {
+.sul-input-example [data-slot="button"],
+.sul-input-example [data-slot="select-trigger"] {
   height: auto;
   min-height: calc(var(--theme-control-height) * 44 / 36);
   font-size: var(--font-14);
@@ -454,7 +454,7 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
   overflow-wrap: anywhere;
 }
 
-.sul-input-example [data-slot=&quot;select-trigger&quot;] {
+.sul-input-example [data-slot="select-trigger"] {
   width: 100%;
 }
 
@@ -566,7 +566,7 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
   font-size: var(--font-14);
 }
 
-.sul-input-example .input-example-calendar [data-slot=&quot;button&quot;] {
+.sul-input-example .input-example-calendar [data-slot="button"] {
   min-height: var(--cell-size);
   height: var(--cell-size);
 }
@@ -619,30 +619,30 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
   min-width: 0;
 }
 
-.sul-input-example .auth-form [data-slot=&quot;field&quot;] {
+.sul-input-example .auth-form [data-slot="field"] {
   min-width: 0;
   gap: var(--space-8);
 }
 
-.sul-input-example .auth-form [data-slot=&quot;input&quot;],
-.sul-input-example .auth-form [data-slot=&quot;input-group-control&quot;] {
+.sul-input-example .auth-form [data-slot="input"],
+.sul-input-example .auth-form [data-slot="input-group-control"] {
   min-height: calc(var(--theme-control-height) * 44 / 36);
   font-size: var(--font-16);
 }
 
-.sul-input-example .auth-form [data-slot=&quot;input-group&quot;] {
+.sul-input-example .auth-form [data-slot="input-group"] {
   flex-wrap: nowrap;
   min-height: calc(var(--theme-control-height) * 46 / 36);
 }
 
-.sul-input-example .auth-form [data-slot=&quot;input-group-button&quot;] {
+.sul-input-example .auth-form [data-slot="input-group-button"] {
   width: calc(var(--theme-control-height) * 44 / 36);
   height: calc(var(--theme-control-height) * 44 / 36);
   flex-shrink: 0;
 }
 
-.sul-input-example .auth-form [data-slot=&quot;field-error&quot;],
-.sul-input-example .auth-form [data-slot=&quot;field-description&quot;] {
+.sul-input-example .auth-form [data-slot="field-error"],
+.sul-input-example .auth-form [data-slot="field-description"] {
   font-size: var(--font-12);
   line-height: 1.8;
 }
@@ -657,12 +657,12 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
   gap: var(--space-10);
 }
 
-.sul-input-example .auth-consent [data-slot=&quot;checkbox&quot;] {
+.sul-input-example .auth-consent [data-slot="checkbox"] {
   flex-shrink: 0;
   margin-top: var(--space-5);
 }
 
-.sul-input-example .auth-consent [data-slot=&quot;field-label&quot;] {
+.sul-input-example .auth-consent [data-slot="field-label"] {
   min-height: calc(var(--theme-control-height) * 44 / 36);
   align-items: flex-start;
   padding-block: var(--space-2);
@@ -759,20 +759,20 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
   gap: var(--space-20);
 }
 
-.sul-input-example .business-form [data-slot=&quot;input&quot;],
-.sul-input-example .business-form [data-slot=&quot;input-group&quot;] {
+.sul-input-example .business-form [data-slot="input"],
+.sul-input-example .business-form [data-slot="input-group"] {
   min-height: calc(var(--theme-control-height) * 44 / 36);
   font-size: var(--font-14);
 }
 
 .sul-input-example
   .business-form
-  [data-slot=&quot;input-group&quot;]
-  [data-slot=&quot;input&quot;] {
+  [data-slot="input-group"]
+  [data-slot="input"] {
   min-height: calc(var(--theme-control-height) * 42 / 36);
 }
 
-.sul-input-example .business-form [data-slot=&quot;input-group-button&quot;] {
+.sul-input-example .business-form [data-slot="input-group-button"] {
   min-width: var(--space-44);
   min-height: calc(var(--theme-control-height) * 44 / 36);
 }
@@ -807,7 +807,7 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
 
 ```
 {
-  &quot;referenceDate&quot;: &quot;2026-10-23&quot;
+  "referenceDate": "2026-10-23"
 }
 
 ```
@@ -818,16 +818,16 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
 
 ```
 {
-  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
-  &quot;title&quot;: &quot;calendar sample data&quot;,
-  &quot;type&quot;: &quot;object&quot;,
-  &quot;additionalProperties&quot;: false,
-  &quot;required&quot;: [
-    &quot;referenceDate&quot;
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "calendar sample data",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "referenceDate"
   ],
-  &quot;properties&quot;: {
-    &quot;referenceDate&quot;: {
-      &quot;type&quot;: &quot;string&quot;
+  "properties": {
+    "referenceDate": {
+      "type": "string"
     }
   }
 }
@@ -849,7 +849,7 @@ export type DateViewProps = {
 }
 ```
 
-## 설치 파일
+## 원본 파일
 
 - @components/nfunction/example-dates-2/RestrictedDateExample.tsx
 - @components/nfunction/example-dates-2/date-shared.tsx
@@ -858,7 +858,5 @@ export type DateViewProps = {
 - @components/nfunction/example-dates-2/date-demo.samples.json
 - @components/nfunction/example-dates-2/date-demo.schema.json
 
-MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
-
-원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).
-</pre></article></html>
+MCP는 선택 사항입니다. MCP가 없어도 위 설치 명령과 예제로 사용할 수 있습니다. 네트워크나 프로젝트 파일 접근이 없으면 적용했다고 주장하지 말고 필요한 작업을 안내하세요.
+</pre>

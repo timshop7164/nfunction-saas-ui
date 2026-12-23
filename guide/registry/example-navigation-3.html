@@ -1,31 +1,31 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>메뉴·탐색 · 명령 검색 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 메뉴·탐색 · 명령 검색
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFunction usage</title><pre style="white-space:pre-wrap;overflow-wrap:anywhere"># NFunction — 메뉴·탐색 · 명령 검색
 
-ID: example-navigation-3
+항목 ID: example-navigation-3
 
 Navigation 다음 목적지를 편안하게 찾는 방법. navigation sidebar breadcrumb command menu 헤더 내비게이션 검색
 
 ## 설치
 
-React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+React·TypeScript·Tailwind v4 프로젝트에서 NFunction 전용 도구로 설치하세요. 먼저 npx nfunction-saas-ui-mcp@0.1.0-beta.2 init 으로 nfunction-ui.json을 만들고 경로·별칭을 기존 프로젝트에 맞추세요. add 명령에 --dry-run을 붙이면 변경 파일만 확인합니다. 사용자 수정 파일은 보호하며 --overwrite를 명시할 때만 백업 후 교체합니다. update 명령은 선택한 패키지 버전을 재적용합니다. 유료 API 호출은 없습니다.
 
 ```
-npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-navigation-3.json
+npx nfunction-saas-ui-mcp@0.1.0-beta.2 add example-navigation-3
 ```
 
-Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-navigation-3.json
+원본 Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-navigation-3.json
 
-TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+전용 TSX·CSS 및 필요한 지원 파일을 함께 설치합니다. 경로의 @components·@ui·@lib·@hooks는 대상 nfunction-ui.json의 경로·별칭을 따릅니다. src/theme.css도 설치됩니다. 사용 중인 전역 CSS에서 이 파일을 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 변경점을 확인해 병합하세요.
 
 ## 사용 예제
 
-아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+아래 예제는 공개 기본 설정입니다. 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 실제 데이터·라우터·API는 호스트에서 연결합니다.
 
 ### CommandSearchExample.tsx
 
 설치 위치: @components/nfunction/example-navigation-3/CommandSearchExample.tsx
 
 ```
-&quot;use client&quot;
+"use client"
 
 /** 메뉴·탐색 · 명령 검색
  * CommandSearchExample.tsx는 선택한 예제 하나의 진입 파일입니다.
@@ -36,10 +36,10 @@ TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hook
  * navigation-example.css, command-search.samples.json을 함께 사용하세요.
  * 명령 선택 이벤트만 전달합니다. 실제 실행/권한/확인은 호스트가 처리합니다.
  */
-import { useEffect, useState } from &quot;react&quot;
-import { useCommandState } from &quot;cmdk&quot;
-import { ArrowRight, Check, Search } from &quot;lucide-react&quot;
-import { Button } from &quot;@/components/ui/button&quot;
+import { useEffect, useState } from "react"
+import { useCommandState } from "cmdk"
+import { ArrowRight, Check, Search } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import {
   Command,
   CommandInput,
@@ -47,7 +47,7 @@ import {
   CommandEmpty,
   CommandGroup,
   CommandItem,
-} from &quot;@/components/ui/command&quot;
+} from "@/components/ui/command"
 import {
   Dialog,
   DialogTrigger,
@@ -55,22 +55,22 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-} from &quot;@/components/ui/dialog&quot;
-import { NavigationExampleFrame } from &quot;./NavigationExampleFrame&quot;
+} from "@/components/ui/dialog"
+import { NavigationExampleFrame } from "./NavigationExampleFrame"
 import {
   uniqueNavigationItems,
   useNavigationSelection,
   type NavigationStateProps,
-} from &quot;./navigation-shared&quot;
-import sampleData from &quot;./command-search.samples.json&quot;
+} from "./navigation-shared"
+import sampleData from "./command-search.samples.json"
 
 function NavigationCommandEmpty() {
   const empty = useCommandState((state) =&gt; state.filtered.count === 0)
   return empty ? (
     &lt;div
-      role=&quot;option&quot;
+      role="option"
       aria-selected={false}
-      aria-disabled=&quot;true&quot;
+      aria-disabled="true"
     &gt;
       &lt;CommandEmpty&gt;일치하는 명령이 없습니다.&lt;/CommandEmpty&gt;
     &lt;/div&gt;
@@ -101,7 +101,7 @@ export function CommandSearchView({
       false,
     ),
     [open, setOpen] = useState(false),
-    [query, setQuery] = useState(&quot;&quot;)
+    [query, setQuery] = useState("")
   const unavailable = state.disabled || state.loading || !!state.error
   useEffect(() =&gt; {
     if (unavailable) setOpen(false)
@@ -112,51 +112,51 @@ export function CommandSearchView({
     choose(id)
     setOpen(false)
     onSelectCommand?.(item)
-    state.onNotice?.(item.label + &quot; 명령을 선택했습니다.&quot;)
+    state.onNotice?.(item.label + " 명령을 선택했습니다.")
   }
   return (
     &lt;NavigationExampleFrame
       {...state}
-      title=&quot;필요한 행동으로 바로.&quot;
-      description=&quot;명령을 검색하고 방향키와 Enter로 선택해 보세요.&quot;
+      title="필요한 행동으로 바로."
+      description="명령을 검색하고 방향키와 Enter로 선택해 보세요."
     &gt;
       &lt;Dialog
         open={open}
         onOpenChange={(value) =&gt; {
           if (value &amp;&amp; unavailable) return
-          if (value) setQuery(&quot;&quot;)
+          if (value) setQuery("")
           setOpen(value)
         }}
       &gt;
         &lt;DialogTrigger asChild&gt;
           &lt;Button
-            type=&quot;button&quot;
-            variant=&quot;outline&quot;
-            className=&quot;navigation-command-trigger&quot;
+            type="button"
+            variant="outline"
+            className="navigation-command-trigger"
             disabled={unavailable}
           &gt;
-            &lt;Search aria-hidden=&quot;true&quot; /&gt;
+            &lt;Search aria-hidden="true" /&gt;
             명령 검색 열기
           &lt;/Button&gt;
         &lt;/DialogTrigger&gt;
-        &lt;DialogContent className=&quot;sul-navigation-command-dialog&quot;&gt;
-          &lt;DialogHeader className=&quot;sr-only&quot;&gt;
+        &lt;DialogContent className="sul-navigation-command-dialog"&gt;
+          &lt;DialogHeader className="sr-only"&gt;
             &lt;DialogTitle&gt;무엇을 할까요?&lt;/DialogTitle&gt;
             &lt;DialogDescription&gt;
               명령을 입력하거나 목록에서 선택하세요. 실제 작업은 연결한 서비스가
               처리합니다.
             &lt;/DialogDescription&gt;
           &lt;/DialogHeader&gt;
-          &lt;Command label=&quot;명령 검색어&quot;&gt;
+          &lt;Command label="명령 검색어"&gt;
             &lt;CommandInput
-              aria-label=&quot;명령 검색어&quot;
-              placeholder=&quot;프로젝트, 초대, 설정…&quot;
+              aria-label="명령 검색어"
+              placeholder="프로젝트, 초대, 설정…"
               value={query}
               onValueChange={setQuery}
             /&gt;
             &lt;CommandList&gt;
               &lt;NavigationCommandEmpty /&gt;
-              &lt;CommandGroup heading=&quot;작업&quot;&gt;
+              &lt;CommandGroup heading="작업"&gt;
                 {list.map((item) =&gt; (
                   &lt;CommandItem
                     key={item.id}
@@ -165,9 +165,9 @@ export function CommandSearchView({
                     disabled={item.disabled}
                     onSelect={select}
                   &gt;
-                    &lt;Search aria-hidden=&quot;true&quot; /&gt;
+                    &lt;Search aria-hidden="true" /&gt;
                     &lt;span&gt;{item.label}&lt;/span&gt;
-                    &lt;ArrowRight aria-hidden=&quot;true&quot; /&gt;
+                    &lt;ArrowRight aria-hidden="true" /&gt;
                   &lt;/CommandItem&gt;
                 ))}
               &lt;/CommandGroup&gt;
@@ -177,10 +177,10 @@ export function CommandSearchView({
       &lt;/Dialog&gt;
       {picked &amp;&amp; (
         &lt;div
-          className=&quot;navigation-command-result&quot;
-          role=&quot;status&quot;
+          className="navigation-command-result"
+          role="status"
         &gt;
-          &lt;Check aria-hidden=&quot;true&quot; /&gt;
+          &lt;Check aria-hidden="true" /&gt;
           &lt;span&gt;
             선택한 명령
             &lt;strong&gt;{list.find((item) =&gt; item.id === picked)?.label}&lt;/strong&gt;
@@ -193,7 +193,7 @@ export function CommandSearchView({
 export default function CommandSearchExample({
   commands = sampleData.commands,
   ...props
-}: Omit&lt;CommandSearchViewProps, &quot;commands&quot;&gt; &amp; {
+}: Omit&lt;CommandSearchViewProps, "commands"&gt; &amp; {
   commands?: readonly NavigationCommand[]
 } = {}) {
   return (
@@ -211,11 +211,11 @@ export default function CommandSearchExample({
 설치 위치: @components/nfunction/example-navigation-3/navigation-shared.tsx
 
 ```
-&quot;use client&quot;
+"use client"
 
-import { useEffect, useState, type MouseEvent, type ReactNode } from &quot;react&quot;
-import { Folder, LayoutDashboard, Settings2, Users } from &quot;lucide-react&quot;
-import { Button } from &quot;@/components/ui/button&quot;
+import { useEffect, useState, type MouseEvent, type ReactNode } from "react"
+import { Folder, LayoutDashboard, Settings2, Users } from "lucide-react"
+import { Button } from "@/components/ui/button"
 
 export type NavigationItem = {
   id: string
@@ -257,7 +257,7 @@ export function useNavigationSelection&lt;T extends { id: string }&gt;(
   onChange?: (id: string) =&gt; void,
   selectFirst = true,
 ) {
-  const fallback = selectFirst ? (items[0]?.id ?? &quot;&quot;) : &quot;&quot;
+  const fallback = selectFirst ? (items[0]?.id ?? "") : ""
   const [local, setLocal] = useState(fallback)
   const signature = JSON.stringify(items.map((item) =&gt; item.id)),
     candidate = value ?? local
@@ -286,8 +286,8 @@ export function NavigationIcon({ name }: { name?: string }) {
         team: Users,
         settings: Settings2,
       } as Record&lt;string, typeof Folder&gt;
-    )[name ?? &quot;&quot;] ?? Folder
-  return &lt;Icon aria-hidden=&quot;true&quot; /&gt;
+    )[name ?? ""] ?? Folder
+  return &lt;Icon aria-hidden="true" /&gt;
 }
 export function NavigationItemButton({
   item,
@@ -302,7 +302,7 @@ export function NavigationItemButton({
   disabled?: boolean
   collapsed?: boolean
   onChoose: (id: string) =&gt; void
-  onNavigate?: NavigationSelectionProps[&quot;onNavigate&quot;]
+  onNavigate?: NavigationSelectionProps["onNavigate"]
 }) {
   function click(event: MouseEvent&lt;HTMLElement&gt;) {
     if (
@@ -327,12 +327,12 @@ export function NavigationItemButton({
   return item.href &amp;&amp; !disabled ? (
     &lt;Button
       asChild
-      variant={selected ? &quot;secondary&quot; : &quot;ghost&quot;}
+      variant={selected ? "secondary" : "ghost"}
     &gt;
       &lt;a
         href={item.href}
         aria-label={item.label}
-        aria-current={selected ? &quot;page&quot; : undefined}
+        aria-current={selected ? "page" : undefined}
         onClick={click}
       &gt;
         {content}
@@ -340,10 +340,10 @@ export function NavigationItemButton({
     &lt;/Button&gt;
   ) : (
     &lt;Button
-      type=&quot;button&quot;
-      variant={selected ? &quot;secondary&quot; : &quot;ghost&quot;}
+      type="button"
+      variant={selected ? "secondary" : "ghost"}
       aria-label={item.label}
-      aria-current={selected ? &quot;page&quot; : undefined}
+      aria-current={selected ? "page" : undefined}
       disabled={disabled}
       onClick={click}
     &gt;
@@ -356,19 +356,19 @@ export function NavigationContent({
   renderContent,
 }: {
   item?: NavigationItem
-  renderContent?: NavigationSelectionProps[&quot;renderContent&quot;]
+  renderContent?: NavigationSelectionProps["renderContent"]
 }) {
   if (!item)
     return (
       &lt;p
-        role=&quot;status&quot;
-        className=&quot;navigation-empty&quot;
+        role="status"
+        className="navigation-empty"
       &gt;
         표시할 메뉴가 없습니다.
       &lt;/p&gt;
     )
   return (
-    &lt;div className=&quot;navigation-page&quot;&gt;
+    &lt;div className="navigation-page"&gt;
       {renderContent ? (
         renderContent(item)
       ) : (
@@ -377,7 +377,7 @@ export function NavigationContent({
           &lt;h4&gt;{item.label}&lt;/h4&gt;
           {item.description &amp;&amp; &lt;p&gt;{item.description}&lt;/p&gt;}
           {item.value !== undefined &amp;&amp; (
-            &lt;div className=&quot;navigation-metric&quot;&gt;
+            &lt;div className="navigation-metric"&gt;
               &lt;strong&gt;{item.value}&lt;/strong&gt;
               &lt;span&gt;{item.metricLabel}&lt;/span&gt;
             &lt;/div&gt;
@@ -395,13 +395,13 @@ export function NavigationContent({
 설치 위치: @components/nfunction/example-navigation-3/NavigationExampleFrame.tsx
 
 ```
-&quot;use client&quot;
+"use client"
 
 /** 공통 화면 틀과 navigation-example.css는 선택 예제에 필요한 파일입니다. */
-import { useId, type ReactNode } from &quot;react&quot;
-import { FormFeedback } from &quot;@/components/ui/form-feedback&quot;
-import type { NavigationStateProps } from &quot;./navigation-shared&quot;
-import &quot;./navigation-example.css&quot;
+import { useId, type ReactNode } from "react"
+import { FormFeedback } from "@/components/ui/form-feedback"
+import type { NavigationStateProps } from "./navigation-shared"
+import "./navigation-example.css"
 
 export function NavigationExampleFrame({
   title,
@@ -419,25 +419,25 @@ export function NavigationExampleFrame({
   const id = useId()
   return (
     &lt;section
-      className=&quot;sul-navigation-example&quot;
+      className="sul-navigation-example"
       aria-labelledby={id}
       aria-busy={loading || undefined}
     &gt;
-      &lt;header className=&quot;navigation-heading&quot;&gt;
+      &lt;header className="navigation-heading"&gt;
         &lt;h3 id={id}&gt;{title}&lt;/h3&gt;
         &lt;p&gt;{description}&lt;/p&gt;
       &lt;/header&gt;
       {(loading || error) &amp;&amp; (
-        &lt;div className=&quot;navigation-feedback&quot;&gt;
+        &lt;div className="navigation-feedback"&gt;
           &lt;FormFeedback
-            tone={loading ? &quot;info&quot; : &quot;error&quot;}
-            title={loading ? &quot;내비게이션 데이터를 불러오고 있습니다.&quot; : error}
+            tone={loading ? "info" : "error"}
+            title={loading ? "내비게이션 데이터를 불러오고 있습니다." : error}
             onRetry={!loading &amp;&amp; !disabled ? onRetry : undefined}
           /&gt;
         &lt;/div&gt;
       )}
       {children}
-      &lt;p className=&quot;navigation-note&quot;&gt;
+      &lt;p className="navigation-note"&gt;
         기본 예제의 선택은 화면 메모리에만 유지됩니다. 실제 경로와 데이터는
         사용하는 서비스에서 연결하세요.
       &lt;/p&gt;
@@ -492,7 +492,7 @@ export function NavigationExampleFrame({
   margin-bottom: var(--space-20);
 }
 
-.sul-navigation-example [data-slot=&quot;button&quot;] {
+.sul-navigation-example [data-slot="button"] {
   max-width: 100%;
   min-width: var(--space-44);
   min-height: calc(var(--theme-control-height) * 44 / 36);
@@ -515,7 +515,7 @@ export function NavigationExampleFrame({
   background: var(--card);
 }
 
-.sul-navigation-example .navigation-sidebar[data-collapsed=&quot;true&quot;] {
+.sul-navigation-example .navigation-sidebar[data-collapsed="true"] {
   grid-template-columns: var(--space-44) minmax(0, 1fr);
 }
 
@@ -529,7 +529,7 @@ export function NavigationExampleFrame({
   margin-top: var(--space-12);
 }
 
-.sul-navigation-example .navigation-sidebar nav [data-slot=&quot;button&quot;] {
+.sul-navigation-example .navigation-sidebar nav [data-slot="button"] {
   justify-content: flex-start;
   width: 100%;
   padding: var(--space-10);
@@ -597,12 +597,12 @@ export function NavigationExampleFrame({
   overflow-x: auto;
 }
 
-.sul-navigation-example [role=&quot;tablist&quot;] {
+.sul-navigation-example [role="tablist"] {
   height: auto;
   min-height: var(--space-48);
 }
 
-.sul-navigation-example [role=&quot;tab&quot;] {
+.sul-navigation-example [role="tab"] {
   min-height: var(--space-44);
   padding: var(--space-10) var(--space-16);
 }
@@ -731,7 +731,7 @@ export function NavigationExampleFrame({
   max-width: calc(100vw - var(--space-32));
 }
 
-.sul-navigation-popup [role=&quot;menuitemradio&quot;] {
+.sul-navigation-popup [role="menuitemradio"] {
   min-height: var(--space-44);
   white-space: normal;
   overflow-wrap: anywhere;
@@ -743,7 +743,7 @@ export function NavigationExampleFrame({
   overflow: hidden;
 }
 
-.sul-navigation-command-dialog [data-slot=&quot;command-input-wrapper&quot;] {
+.sul-navigation-command-dialog [data-slot="command-input-wrapper"] {
   padding-right: var(--space-56);
 }
 
@@ -760,11 +760,11 @@ export function NavigationExampleFrame({
 }
 
 @media (max-width: 420px) {
-  .sul-navigation-example .navigation-sidebar[data-collapsed=&quot;false&quot;] {
+  .sul-navigation-example .navigation-sidebar[data-collapsed="false"] {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .sul-navigation-example .navigation-sidebar[data-collapsed=&quot;false&quot;] nav {
+  .sul-navigation-example .navigation-sidebar[data-collapsed="false"] nav {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -777,44 +777,44 @@ export function NavigationExampleFrame({
 
 ```
 {
-  &quot;commands&quot;: [
+  "commands": [
     {
-      &quot;id&quot;: &quot;command-0&quot;,
-      &quot;label&quot;: &quot;새 프로젝트 만들기&quot;,
-      &quot;keywords&quot;: [
-        &quot;new&quot;,
-        &quot;create&quot;
+      "id": "command-0",
+      "label": "새 프로젝트 만들기",
+      "keywords": [
+        "new",
+        "create"
       ]
     },
     {
-      &quot;id&quot;: &quot;command-1&quot;,
-      &quot;label&quot;: &quot;팀원 초대하기&quot;,
-      &quot;keywords&quot;: [
-        &quot;invite&quot;
+      "id": "command-1",
+      "label": "팀원 초대하기",
+      "keywords": [
+        "invite"
       ]
     },
     {
-      &quot;id&quot;: &quot;command-2&quot;,
-      &quot;label&quot;: &quot;결제 내역 보기&quot;,
-      &quot;keywords&quot;: [
-        &quot;billing&quot;,
-        &quot;payments&quot;
+      "id": "command-2",
+      "label": "결제 내역 보기",
+      "keywords": [
+        "billing",
+        "payments"
       ]
     },
     {
-      &quot;id&quot;: &quot;command-3&quot;,
-      &quot;label&quot;: &quot;프로필 설정&quot;,
-      &quot;keywords&quot;: [
-        &quot;profile&quot;,
-        &quot;settings&quot;
+      "id": "command-3",
+      "label": "프로필 설정",
+      "keywords": [
+        "profile",
+        "settings"
       ]
     },
     {
-      &quot;id&quot;: &quot;command-4&quot;,
-      &quot;label&quot;: &quot;도움말 열기&quot;,
-      &quot;keywords&quot;: [
-        &quot;help&quot;,
-        &quot;support&quot;
+      "id": "command-4",
+      "label": "도움말 열기",
+      "keywords": [
+        "help",
+        "support"
       ]
     }
   ]
@@ -828,38 +828,38 @@ export function NavigationExampleFrame({
 
 ```
 {
-  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
-  &quot;type&quot;: &quot;object&quot;,
-  &quot;additionalProperties&quot;: false,
-  &quot;required&quot;: [
-    &quot;commands&quot;
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "commands"
   ],
-  &quot;properties&quot;: {
-    &quot;commands&quot;: {
-      &quot;type&quot;: &quot;array&quot;,
-      &quot;items&quot;: {
-        &quot;type&quot;: &quot;object&quot;,
-        &quot;additionalProperties&quot;: false,
-        &quot;required&quot;: [
-          &quot;id&quot;,
-          &quot;label&quot;
+  "properties": {
+    "commands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label"
         ],
-        &quot;properties&quot;: {
-          &quot;id&quot;: {
-            &quot;type&quot;: &quot;string&quot;,
-            &quot;minLength&quot;: 1
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
           },
-          &quot;label&quot;: {
-            &quot;type&quot;: &quot;string&quot;
+          "label": {
+            "type": "string"
           },
-          &quot;keywords&quot;: {
-            &quot;type&quot;: &quot;array&quot;,
-            &quot;items&quot;: {
-              &quot;type&quot;: &quot;string&quot;
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "string"
             }
           },
-          &quot;disabled&quot;: {
-            &quot;type&quot;: &quot;boolean&quot;
+          "disabled": {
+            "type": "boolean"
           }
         }
       }
@@ -911,7 +911,7 @@ export type NavigationSelectionProps = {
 }
 ```
 
-## 설치 파일
+## 원본 파일
 
 - @components/nfunction/example-navigation-3/CommandSearchExample.tsx
 - @components/nfunction/example-navigation-3/navigation-shared.tsx
@@ -920,7 +920,5 @@ export type NavigationSelectionProps = {
 - @components/nfunction/example-navigation-3/command-search.samples.json
 - @components/nfunction/example-navigation-3/command-search.schema.json
 
-MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
-
-원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).
-</pre></article></html>
+MCP는 선택 사항입니다. MCP가 없어도 위 설치 명령과 예제로 사용할 수 있습니다. 네트워크나 프로젝트 파일 접근이 없으면 적용했다고 주장하지 말고 필요한 작업을 안내하세요.
+</pre>

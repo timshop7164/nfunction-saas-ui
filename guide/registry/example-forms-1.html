@@ -1,59 +1,59 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>폼 · 팀 초대 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 폼 · 팀 초대
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFunction usage</title><pre style="white-space:pre-wrap;overflow-wrap:anywhere"># NFunction — 폼 · 팀 초대
 
-ID: example-forms-1
+항목 ID: example-forms-1
 
 Forms 자연스러운 입력, 명확한 피드백. form input 입력 검증
 
 ## 설치
 
-React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+React·TypeScript·Tailwind v4 프로젝트에서 NFunction 전용 도구로 설치하세요. 먼저 npx nfunction-saas-ui-mcp@0.1.0-beta.2 init 으로 nfunction-ui.json을 만들고 경로·별칭을 기존 프로젝트에 맞추세요. add 명령에 --dry-run을 붙이면 변경 파일만 확인합니다. 사용자 수정 파일은 보호하며 --overwrite를 명시할 때만 백업 후 교체합니다. update 명령은 선택한 패키지 버전을 재적용합니다. 유료 API 호출은 없습니다.
 
 ```
-npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-forms-1.json
+npx nfunction-saas-ui-mcp@0.1.0-beta.2 add example-forms-1
 ```
 
-Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-forms-1.json
+원본 Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-forms-1.json
 
-TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+전용 TSX·CSS 및 필요한 지원 파일을 함께 설치합니다. 경로의 @components·@ui·@lib·@hooks는 대상 nfunction-ui.json의 경로·별칭을 따릅니다. src/theme.css도 설치됩니다. 사용 중인 전역 CSS에서 이 파일을 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 변경점을 확인해 병합하세요.
 
 ## 사용 예제
 
-아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+아래 예제는 공개 기본 설정입니다. 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 실제 데이터·라우터·API는 호스트에서 연결합니다.
 
 ### InviteTeamMemberExample.tsx
 
 설치 위치: @components/nfunction/example-forms-1/InviteTeamMemberExample.tsx
 
 ```
-&quot;use client&quot;
+"use client"
 
 /** 폼 · 팀 초대
  * InviteTeamMemberExample.tsx는 선택한 예제 하나의 진입 파일입니다.
  * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
  */
 
-import { FormView, type FormAction, type FormRequestContext, type FormViewProps } from &quot;./form-shared&quot;
-import sampleData from &quot;./forms-demo.samples.json&quot;
+import { FormView, type FormAction, type FormRequestContext, type FormViewProps } from "./form-shared"
+import sampleData from "./forms-demo.samples.json"
 
-type Action = Extract&lt;FormAction, { kind: &quot;invite&quot; }&gt;
-type Props = Pick&lt;FormViewProps, &quot;onNotice&quot; | &quot;disabled&quot;&gt; &amp; {
+type Action = Extract&lt;FormAction, { kind: "invite" }&gt;
+type Props = Pick&lt;FormViewProps, "onNotice" | "disabled"&gt; &amp; {
   onInviteMember?: (action: Action, context: FormRequestContext) =&gt; Promise&lt;void&gt; | void
 }
 
 export default function InviteTeamMemberExample({ onInviteMember, ...props }: Props = {}) {
   async function submit(action: FormAction, context: FormRequestContext) {
-    if (action.kind === &quot;invite&quot;) await onInviteMember?.(action, context)
+    if (action.kind === "invite") await onInviteMember?.(action, context)
   }
   return (
     &lt;FormView
       {...props}
-      mode=&quot;invite&quot;
+      mode="invite"
       initialData={sampleData}
       onAction={onInviteMember ? submit : undefined}
     /&gt;
   )
 }
-export * from &quot;./form-shared&quot;
+export * from "./form-shared"
 
 ```
 
@@ -62,40 +62,40 @@ export * from &quot;./form-shared&quot;
 설치 위치: @components/nfunction/example-forms-1/form-shared.tsx
 
 ```
-&quot;use client&quot;
+"use client"
 
 /** 공통 구현 파일입니다. 선택한 화면의 첫 TSX와 같은 폴더에 두세요.
  * 화면에 표시되는 공통 틀·CSS·JSON도 함께 저장합니다.
  * 아래의 공개 View와 타입은 서비스 연결에 재사용할 수 있습니다.
  */
-import { useEffect, useId, useRef, useState, type FormEvent } from &quot;react&quot;
-import { ArrowRight, Eye, EyeOff, Layers2, Loader2, Users } from &quot;lucide-react&quot;
-import { Button } from &quot;@/components/ui/button&quot;
-import { Input } from &quot;@/components/ui/input&quot;
-import { Switch } from &quot;@/components/ui/switch&quot;
+import { useEffect, useId, useRef, useState, type FormEvent } from "react"
+import { ArrowRight, Eye, EyeOff, Layers2, Loader2, Users } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Switch } from "@/components/ui/switch"
 import {
   Select,
   SelectTrigger,
   SelectValue,
   SelectContent,
   SelectItem,
-} from &quot;@/components/ui/select&quot;
+} from "@/components/ui/select"
 import {
   Field,
   FieldLabel,
   FieldDescription,
   FieldError,
-} from &quot;@/components/ui/field&quot;
+} from "@/components/ui/field"
 import {
   InputGroup,
   InputGroupInput,
   InputGroupAddon,
   InputGroupButton,
-} from &quot;@/components/ui/input-group&quot;
-import { FormFeedback } from &quot;@/components/ui/form-feedback&quot;
-import { InputExampleFrame, InputExampleNote } from &quot;./InputExampleFrame&quot;
+} from "@/components/ui/input-group"
+import { FormFeedback } from "@/components/ui/form-feedback"
+import { InputExampleFrame, InputExampleNote } from "./InputExampleFrame"
 
-export type FormMode = &quot;workspace&quot; | &quot;invite&quot; | &quot;login&quot;
+export type FormMode = "workspace" | "invite" | "login"
 export type FormDraft = {
   name: string
   email: string
@@ -107,12 +107,12 @@ export type FormSample = {
   roles: readonly { value: string; label: string; description: string }[]
 }
 export type FormFieldErrors = Partial&lt;
-  Record&lt;&quot;name&quot; | &quot;email&quot; | &quot;role&quot; | &quot;password&quot;, string&gt;
+  Record&lt;"name" | "email" | "role" | "password", string&gt;
 &gt;
 export type FormAction =
-  | { kind: &quot;workspace&quot;; name: string; email: string; updates: boolean }
-  | { kind: &quot;invite&quot;; email: string; role: string }
-  | { kind: &quot;login&quot;; email: string; password: string }
+  | { kind: "workspace"; name: string; email: string; updates: boolean }
+  | { kind: "invite"; email: string; role: string }
+  | { kind: "login"; email: string; password: string }
 export type FormRequestContext = { signal: AbortSignal }
 export type FormViewProps = {
   mode: FormMode
@@ -131,7 +131,7 @@ export class FormActionError extends Error {
   readonly fieldErrors: FormFieldErrors
   constructor(message: string, fieldErrors: FormFieldErrors = {}) {
     super(message)
-    this.name = &quot;FormActionError&quot;
+    this.name = "FormActionError"
     this.fieldErrors = fieldErrors
   }
 }
@@ -141,57 +141,57 @@ export function validateFormFields(
   mode: FormMode,
   draft: FormDraft,
   password: string,
-  roles: FormSample[&quot;roles&quot;],
+  roles: FormSample["roles"],
   minPasswordLength = 8,
 ): FormFieldErrors {
   const errors: FormFieldErrors = {}
   if (
-    mode === &quot;workspace&quot; &amp;&amp;
+    mode === "workspace" &amp;&amp;
     (!draft.name.trim() || draft.name.trim().length &gt; 80)
   )
-    errors.name = &quot;워크스페이스 이름을 1~80자로 입력해 주세요.&quot;
+    errors.name = "워크스페이스 이름을 1~80자로 입력해 주세요."
   if (
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email.trim()) ||
     draft.email.trim().length &gt; 254
   )
-    errors.email = &quot;올바른 이메일 주소를 입력해 주세요.&quot;
-  if (mode === &quot;invite&quot; &amp;&amp; !roles.some((role) =&gt; role.value === draft.role))
-    errors.role = &quot;초대할 팀원의 권한을 선택해 주세요.&quot;
+    errors.email = "올바른 이메일 주소를 입력해 주세요."
+  if (mode === "invite" &amp;&amp; !roles.some((role) =&gt; role.value === draft.role))
+    errors.role = "초대할 팀원의 권한을 선택해 주세요."
   if (
-    mode === &quot;login&quot; &amp;&amp;
+    mode === "login" &amp;&amp;
     (password.length &lt; passwordMinimum(minPasswordLength) ||
       password.length &gt; 128)
   )
     errors.password =
-      &quot;비밀번호를 &quot; +
+      "비밀번호를 " +
       passwordMinimum(minPasswordLength) +
-      &quot;~128자로 입력해 주세요.&quot;
+      "~128자로 입력해 주세요."
   return errors
 }
 const titles: Record&lt;FormMode, string&gt; = {
-  workspace: &quot;함께 만드는 공간.&quot;,
-  invite: &quot;좋은 일은, 함께.&quot;,
-  login: &quot;다시 만나 반가워요.&quot;,
+  workspace: "함께 만드는 공간.",
+  invite: "좋은 일은, 함께.",
+  login: "다시 만나 반가워요.",
 }
 const descriptions: Record&lt;FormMode, string&gt; = {
-  workspace: &quot;새로운 아이디어가 자랄 워크스페이스를 만드세요.&quot;,
-  invite: &quot;같은 프로젝트를 함께할 팀원을 초대하세요.&quot;,
-  login: &quot;이메일로 워크스페이스에 로그인하세요.&quot;,
+  workspace: "새로운 아이디어가 자랄 워크스페이스를 만드세요.",
+  invite: "같은 프로젝트를 함께할 팀원을 초대하세요.",
+  login: "이메일로 워크스페이스에 로그인하세요.",
 }
 const buttons: Record&lt;FormMode, string&gt; = {
-  workspace: &quot;워크스페이스 만들기&quot;,
-  invite: &quot;초대 보내기&quot;,
-  login: &quot;로그인&quot;,
+  workspace: "워크스페이스 만들기",
+  invite: "초대 보내기",
+  login: "로그인",
 }
 const demoCompleted: Record&lt;FormMode, string&gt; = {
-  workspace: &quot;워크스페이스 생성 미리보기 완료&quot;,
-  invite: &quot;초대 미리보기 완료&quot;,
-  login: &quot;로그인 미리보기 완료&quot;,
+  workspace: "워크스페이스 생성 미리보기 완료",
+  invite: "초대 미리보기 완료",
+  login: "로그인 미리보기 완료",
 }
 const completed: Record&lt;FormMode, string&gt; = {
-  workspace: &quot;워크스페이스 생성 요청 완료&quot;,
-  invite: &quot;초대 요청 완료&quot;,
-  login: &quot;로그인 요청 완료&quot;,
+  workspace: "워크스페이스 생성 요청 완료",
+  invite: "초대 요청 완료",
+  login: "로그인 요청 완료",
 }
 
 export function FormView(props: FormViewProps) {
@@ -225,15 +225,15 @@ function FormScreen({
   const id = useId(),
     form = useRef&lt;HTMLFormElement&gt;(null),
     feedback = useRef&lt;HTMLDivElement&gt;(null)
-  const [password, setPassword] = useState(&quot;&quot;),
+  const [password, setPassword] = useState(""),
     [visible, setVisible] = useState(false)
   const [errors, setErrors] = useState&lt;FormFieldErrors&gt;({}),
     [busy, setBusy] = useState(false)
   const [result, setResult] = useState&lt;{
-    tone: &quot;error&quot; | &quot;success&quot;
+    tone: "error" | "success"
     title: string
   } | null&gt;(null)
-  const [focusTarget, setFocusTarget] = useState&lt;&quot;field&quot; | &quot;feedback&quot; | null&gt;(
+  const [focusTarget, setFocusTarget] = useState&lt;"field" | "feedback" | null&gt;(
     null,
   )
   const mounted = useRef(false),
@@ -258,8 +258,8 @@ function FormScreen({
   useEffect(() =&gt; {
     if (!focusTarget || busy) return
     const target =
-      focusTarget === &quot;field&quot;
-        ? form.current?.querySelector&lt;HTMLElement&gt;('[aria-invalid=&quot;true&quot;]')
+      focusTarget === "field"
+        ? form.current?.querySelector&lt;HTMLElement&gt;('[aria-invalid="true"]')
         : feedback.current
     target?.focus()
     setFocusTarget(null)
@@ -270,7 +270,7 @@ function FormScreen({
   }
   function update&lt;K extends keyof FormDraft&gt;(key: K, value: FormDraft[K]) {
     onDraftChange({ ...draft, [key]: value })
-    clearFeedback(key === &quot;updates&quot; ? undefined : key)
+    clearFeedback(key === "updates" ? undefined : key)
   }
   async function submit(event?: FormEvent) {
     event?.preventDefault()
@@ -278,7 +278,7 @@ function FormScreen({
       locked.current ||
       disabled ||
       !mounted.current ||
-      (mode === &quot;invite&quot; &amp;&amp; !roles.length)
+      (mode === "invite" &amp;&amp; !roles.length)
     )
       return
     const next = validateFormFields(
@@ -291,20 +291,20 @@ function FormScreen({
     setErrors(next)
     setResult(null)
     if (Object.keys(next).length) {
-      setFocusTarget(&quot;field&quot;)
+      setFocusTarget("field")
       return
     }
     const action: FormAction =
-      mode === &quot;workspace&quot;
+      mode === "workspace"
         ? {
-            kind: &quot;workspace&quot;,
+            kind: "workspace",
             name: draft.name.trim(),
             email: draft.email.trim(),
             updates: draft.updates,
           }
-        : mode === &quot;invite&quot;
-          ? { kind: &quot;invite&quot;, email: draft.email.trim(), role: draft.role }
-          : { kind: &quot;login&quot;, email: draft.email.trim(), password }
+        : mode === "invite"
+          ? { kind: "invite", email: draft.email.trim(), role: draft.role }
+          : { kind: "login", email: draft.email.trim(), password }
     const abort = new AbortController()
     controller.current = abort
     locked.current = true
@@ -313,11 +313,11 @@ function FormScreen({
     try {
       await onAction?.(action, { signal: abort.signal })
       if (!mounted.current || abort.signal.aborted) return
-      setPassword(&quot;&quot;)
+      setPassword("")
       setErrors({})
       const title = demo ? demoCompleted[mode] : completed[mode]
-      setResult({ tone: &quot;success&quot;, title })
-      setFocusTarget(&quot;feedback&quot;)
+      setResult({ tone: "success", title })
+      setFocusTarget("feedback")
       try {
         onNotice?.(title)
       } catch {
@@ -328,26 +328,26 @@ function FormScreen({
       const safe = cause instanceof FormActionError,
         nextErrors: FormFieldErrors = {}
       const active: (keyof FormFieldErrors)[] =
-        mode === &quot;workspace&quot;
-          ? [&quot;name&quot;, &quot;email&quot;]
-          : mode === &quot;invite&quot;
-            ? [&quot;email&quot;, &quot;role&quot;]
-            : [&quot;email&quot;, &quot;password&quot;]
+        mode === "workspace"
+          ? ["name", "email"]
+          : mode === "invite"
+            ? ["email", "role"]
+            : ["email", "password"]
       if (safe)
         for (const field of active)
           if (
-            typeof cause.fieldErrors[field] === &quot;string&quot; &amp;&amp;
+            typeof cause.fieldErrors[field] === "string" &amp;&amp;
             cause.fieldErrors[field]
           )
             nextErrors[field] = cause.fieldErrors[field]
       setErrors(nextErrors)
       setResult({
-        tone: &quot;error&quot;,
+        tone: "error",
         title: safe
-          ? cause.message || &quot;요청을 처리하지 못했습니다.&quot;
-          : &quot;요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.&quot;,
+          ? cause.message || "요청을 처리하지 못했습니다."
+          : "요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.",
       })
-      setFocusTarget(Object.keys(nextErrors).length ? &quot;field&quot; : &quot;feedback&quot;)
+      setFocusTarget(Object.keys(nextErrors).length ? "field" : "feedback")
     } finally {
       if (mounted.current &amp;&amp; !abort.signal.aborted) {
         locked.current = false
@@ -360,87 +360,87 @@ function FormScreen({
       title={titles[mode]}
       description={descriptions[mode]}
       icon={
-        mode === &quot;invite&quot; ? (
-          &lt;Users aria-hidden=&quot;true&quot; /&gt;
+        mode === "invite" ? (
+          &lt;Users aria-hidden="true" /&gt;
         ) : (
-          &lt;Layers2 aria-hidden=&quot;true&quot; /&gt;
+          &lt;Layers2 aria-hidden="true" /&gt;
         )
       }
     &gt;
       &lt;form
         ref={form}
-        className=&quot;business-form&quot;
+        className="business-form"
         onSubmit={(event) =&gt; void submit(event)}
         noValidate
         aria-busy={busy}
       &gt;
-        {mode === &quot;workspace&quot; &amp;&amp; (
+        {mode === "workspace" &amp;&amp; (
           &lt;Field data-invalid={!!errors.name}&gt;
-            &lt;FieldLabel htmlFor={id + &quot;-name&quot;}&gt;워크스페이스 이름&lt;/FieldLabel&gt;
+            &lt;FieldLabel htmlFor={id + "-name"}&gt;워크스페이스 이름&lt;/FieldLabel&gt;
             &lt;Input
-              id={id + &quot;-name&quot;}
-              name=&quot;name&quot;
+              id={id + "-name"}
+              name="name"
               value={draft.name}
               disabled={unavailable}
               required
               maxLength={80}
-              autoComplete=&quot;organization&quot;
-              placeholder=&quot;예: Acme Studio&quot;
+              autoComplete="organization"
+              placeholder="예: Acme Studio"
               aria-invalid={!!errors.name}
-              aria-describedby={errors.name ? id + &quot;-name-error&quot; : undefined}
-              onChange={(event) =&gt; update(&quot;name&quot;, event.target.value)}
+              aria-describedby={errors.name ? id + "-name-error" : undefined}
+              onChange={(event) =&gt; update("name", event.target.value)}
             /&gt;
-            &lt;FieldError id={id + &quot;-name-error&quot;}&gt;{errors.name}&lt;/FieldError&gt;
+            &lt;FieldError id={id + "-name-error"}&gt;{errors.name}&lt;/FieldError&gt;
           &lt;/Field&gt;
         )}
         &lt;Field data-invalid={!!errors.email}&gt;
-          &lt;FieldLabel htmlFor={id + &quot;-email&quot;}&gt;
-            {mode === &quot;invite&quot; ? &quot;초대할 이메일&quot; : &quot;이메일&quot;}
+          &lt;FieldLabel htmlFor={id + "-email"}&gt;
+            {mode === "invite" ? "초대할 이메일" : "이메일"}
           &lt;/FieldLabel&gt;
           &lt;Input
-            id={id + &quot;-email&quot;}
-            name=&quot;email&quot;
-            type=&quot;email&quot;
+            id={id + "-email"}
+            name="email"
+            type="email"
             value={draft.email}
             disabled={unavailable}
             required
             maxLength={254}
             autoComplete={
-              demo ? &quot;off&quot; : mode === &quot;login&quot; ? &quot;username&quot; : &quot;email&quot;
+              demo ? "off" : mode === "login" ? "username" : "email"
             }
-            placeholder=&quot;you@company.com&quot;
+            placeholder="you@company.com"
             aria-invalid={!!errors.email}
-            aria-describedby={errors.email ? id + &quot;-email-error&quot; : undefined}
-            onChange={(event) =&gt; update(&quot;email&quot;, event.target.value)}
+            aria-describedby={errors.email ? id + "-email-error" : undefined}
+            onChange={(event) =&gt; update("email", event.target.value)}
           /&gt;
-          &lt;FieldError id={id + &quot;-email-error&quot;}&gt;{errors.email}&lt;/FieldError&gt;
+          &lt;FieldError id={id + "-email-error"}&gt;{errors.email}&lt;/FieldError&gt;
         &lt;/Field&gt;
-        {mode === &quot;invite&quot; &amp;&amp; (
+        {mode === "invite" &amp;&amp; (
           &lt;Field data-invalid={!!errors.role}&gt;
-            &lt;FieldLabel htmlFor={id + &quot;-role&quot;}&gt;권한&lt;/FieldLabel&gt;
+            &lt;FieldLabel htmlFor={id + "-role"}&gt;권한&lt;/FieldLabel&gt;
             &lt;Select
               value={
                 roles.some((role) =&gt; role.value === draft.role)
                   ? draft.role
-                  : &quot;&quot;
+                  : ""
               }
-              onValueChange={(value) =&gt; update(&quot;role&quot;, value)}
+              onValueChange={(value) =&gt; update("role", value)}
               disabled={unavailable || !roles.length}
             &gt;
               &lt;SelectTrigger
-                id={id + &quot;-role&quot;}
+                id={id + "-role"}
                 aria-invalid={!!errors.role}
                 aria-describedby={
                   id +
-                  &quot;-role-hint&quot; +
-                  (errors.role ? &quot; &quot; + id + &quot;-role-error&quot; : &quot;&quot;)
+                  "-role-hint" +
+                  (errors.role ? " " + id + "-role-error" : "")
                 }
               &gt;
-                &lt;SelectValue placeholder=&quot;권한 선택&quot; /&gt;
+                &lt;SelectValue placeholder="권한 선택" /&gt;
               &lt;/SelectTrigger&gt;
               &lt;SelectContent
-                className=&quot;sul-input-example-popup&quot;
-                position=&quot;popper&quot;
+                className="sul-input-example-popup"
+                position="popper"
                 collisionPadding={16}
               &gt;
                 {roles.map((role) =&gt; (
@@ -453,16 +453,16 @@ function FormScreen({
                 ))}
               &lt;/SelectContent&gt;
             &lt;/Select&gt;
-            &lt;FieldDescription id={id + &quot;-role-hint&quot;}&gt;
+            &lt;FieldDescription id={id + "-role-hint"}&gt;
               {roles.find((role) =&gt; role.value === draft.role)?.description ??
-                &quot;사용 가능한 권한이 없습니다. 호스트에서 초대 권한을 제공해 주세요.&quot;}
+                "사용 가능한 권한이 없습니다. 호스트에서 초대 권한을 제공해 주세요."}
             &lt;/FieldDescription&gt;
-            &lt;FieldError id={id + &quot;-role-error&quot;}&gt;{errors.role}&lt;/FieldError&gt;
+            &lt;FieldError id={id + "-role-error"}&gt;{errors.role}&lt;/FieldError&gt;
           &lt;/Field&gt;
         )}
-        {mode === &quot;login&quot; &amp;&amp; (
+        {mode === "login" &amp;&amp; (
           &lt;Field data-invalid={!!errors.password}&gt;
-            &lt;FieldLabel htmlFor={id + &quot;-password&quot;}&gt;비밀번호&lt;/FieldLabel&gt;
+            &lt;FieldLabel htmlFor={id + "-password"}&gt;비밀번호&lt;/FieldLabel&gt;
             &lt;InputGroup
               onBlur={(event) =&gt; {
                 if (!event.currentTarget.contains(event.relatedTarget))
@@ -470,111 +470,111 @@ function FormScreen({
               }}
             &gt;
               &lt;InputGroupInput
-                id={id + &quot;-password&quot;}
-                name=&quot;password&quot;
-                type={visible ? &quot;text&quot; : &quot;password&quot;}
+                id={id + "-password"}
+                name="password"
+                type={visible ? "text" : "password"}
                 value={password}
                 disabled={unavailable}
                 required
                 maxLength={128}
-                autoComplete={demo ? &quot;off&quot; : &quot;current-password&quot;}
+                autoComplete={demo ? "off" : "current-password"}
                 placeholder={
-                  passwordMinimum(minPasswordLength) + &quot;자 이상 입력&quot;
+                  passwordMinimum(minPasswordLength) + "자 이상 입력"
                 }
                 aria-invalid={!!errors.password}
                 aria-describedby={
-                  errors.password ? id + &quot;-password-error&quot; : undefined
+                  errors.password ? id + "-password-error" : undefined
                 }
                 onChange={(event) =&gt; {
                   setPassword(event.target.value)
-                  clearFeedback(&quot;password&quot;)
+                  clearFeedback("password")
                 }}
               /&gt;
-              &lt;InputGroupAddon align=&quot;inline-end&quot;&gt;
+              &lt;InputGroupAddon align="inline-end"&gt;
                 &lt;InputGroupButton
                   disabled={unavailable}
-                  aria-label={visible ? &quot;비밀번호 숨기기&quot; : &quot;비밀번호 보기&quot;}
+                  aria-label={visible ? "비밀번호 숨기기" : "비밀번호 보기"}
                   aria-pressed={visible}
-                  aria-controls={id + &quot;-password&quot;}
+                  aria-controls={id + "-password"}
                   onClick={() =&gt; setVisible((value) =&gt; !value)}
                 &gt;
                   {visible ? (
-                    &lt;EyeOff aria-hidden=&quot;true&quot; /&gt;
+                    &lt;EyeOff aria-hidden="true" /&gt;
                   ) : (
-                    &lt;Eye aria-hidden=&quot;true&quot; /&gt;
+                    &lt;Eye aria-hidden="true" /&gt;
                   )}
                 &lt;/InputGroupButton&gt;
               &lt;/InputGroupAddon&gt;
             &lt;/InputGroup&gt;
-            &lt;FieldError id={id + &quot;-password-error&quot;}&gt;
+            &lt;FieldError id={id + "-password-error"}&gt;
               {errors.password}
             &lt;/FieldError&gt;
           &lt;/Field&gt;
         )}
-        {mode === &quot;workspace&quot; &amp;&amp; (
-          &lt;Field orientation=&quot;horizontal&quot;&gt;
+        {mode === "workspace" &amp;&amp; (
+          &lt;Field orientation="horizontal"&gt;
             &lt;FieldLabel
-              htmlFor={id + &quot;-updates&quot;}
-              className=&quot;business-form-switch&quot;
+              htmlFor={id + "-updates"}
+              className="business-form-switch"
             &gt;
               제품 업데이트 받기
               &lt;Switch
-                id={id + &quot;-updates&quot;}
+                id={id + "-updates"}
                 checked={draft.updates}
                 disabled={unavailable}
-                onCheckedChange={(value) =&gt; update(&quot;updates&quot;, value)}
+                onCheckedChange={(value) =&gt; update("updates", value)}
               /&gt;
             &lt;/FieldLabel&gt;
           &lt;/Field&gt;
         )}
         &lt;Button
-          type=&quot;submit&quot;
-          className=&quot;business-form-submit&quot;
-          disabled={unavailable || (mode === &quot;invite&quot; &amp;&amp; !roles.length)}
+          type="submit"
+          className="business-form-submit"
+          disabled={unavailable || (mode === "invite" &amp;&amp; !roles.length)}
         &gt;
           {busy ? (
             &lt;&gt;
               &lt;Loader2
-                className=&quot;animate-spin&quot;
-                aria-hidden=&quot;true&quot;
+                className="animate-spin"
+                aria-hidden="true"
               /&gt;
               처리 중…
             &lt;/&gt;
           ) : (
             &lt;&gt;
               {buttons[mode]}
-              &lt;ArrowRight aria-hidden=&quot;true&quot; /&gt;
+              &lt;ArrowRight aria-hidden="true" /&gt;
             &lt;/&gt;
           )}
         &lt;/Button&gt;
       &lt;/form&gt;
       {busy &amp;&amp; (
         &lt;FormFeedback
-          className=&quot;business-form-feedback&quot;
-          title=&quot;요청을 처리하고 있습니다.&quot;
+          className="business-form-feedback"
+          title="요청을 처리하고 있습니다."
         /&gt;
       )}
       {result &amp;&amp; (
         &lt;FormFeedback
           ref={feedback}
           tabIndex={-1}
-          className=&quot;business-form-feedback&quot;
+          className="business-form-feedback"
           tone={result.tone}
           title={result.title}
-          onRetry={result.tone === &quot;error&quot; ? () =&gt; void submit() : undefined}
+          onRetry={result.tone === "error" ? () =&gt; void submit() : undefined}
           busy={unavailable}
         &gt;
-          {result.tone === &quot;error&quot;
-            ? &quot;입력은 유지됩니다. 내용을 확인하고 다시 요청해 주세요.&quot;
+          {result.tone === "error"
+            ? "입력은 유지됩니다. 내용을 확인하고 다시 요청해 주세요."
             : demo
-              ? &quot;실제 계정 생성·초대 메일 발송·로그인은 실행하지 않았습니다.&quot;
-              : &quot;다음 화면과 실제 데이터 반영은 호스트에서 연결하세요.&quot;}
+              ? "실제 계정 생성·초대 메일 발송·로그인은 실행하지 않았습니다."
+              : "다음 화면과 실제 데이터 반영은 호스트에서 연결하세요."}
         &lt;/FormFeedback&gt;
       )}
       &lt;InputExampleNote&gt;
         {demo
-          ? &quot;샘플 화면 흐름만 확인합니다. 입력 내용은 서버로 전송하거나 저장하지 않습니다.&quot;
-          : &quot;저장·초대·인증은 호스트 콜백에서 처리합니다. 권한 검사는 서버에서도 수행하세요.&quot;}
+          ? "샘플 화면 흐름만 확인합니다. 입력 내용은 서버로 전송하거나 저장하지 않습니다."
+          : "저장·초대·인증은 호스트 콜백에서 처리합니다. 권한 검사는 서버에서도 수행하세요."}
       &lt;/InputExampleNote&gt;
     &lt;/InputExampleFrame&gt;
   )
@@ -588,14 +588,14 @@ function FormScreen({
 설치 위치: @components/nfunction/example-forms-1/InputExampleFrame.tsx
 
 ```
-&quot;use client&quot;
+"use client"
 
 /** 공통 화면 틀 TSX와 전용 CSS를 함께 제공합니다.
  * 선택별 진입 TSX / 공통 구현, 이 파일, input-example.css, 샘플 JSON을 같은 폴더에 두세요.
  * 이 화면 틀이 CSS를 import합니다. 사이트 전체 CSS나 내부 데모는 필요하지 않습니다.
  */
-import type { ReactNode } from &quot;react&quot;
-import &quot;./input-example.css&quot;
+import type { ReactNode } from "react"
+import "./input-example.css"
 
 export function InputExampleFrame({
   title,
@@ -609,18 +609,18 @@ export function InputExampleFrame({
   children: ReactNode
 }) {
   return (
-    &lt;section className=&quot;sul-input-example&quot;&gt;
-      &lt;header className=&quot;input-example-heading&quot;&gt;
-        &lt;div className=&quot;input-example-icon&quot;&gt;{icon}&lt;/div&gt;
+    &lt;section className="sul-input-example"&gt;
+      &lt;header className="input-example-heading"&gt;
+        &lt;div className="input-example-icon"&gt;{icon}&lt;/div&gt;
         &lt;h3&gt;{title}&lt;/h3&gt;
         &lt;p&gt;{description}&lt;/p&gt;
       &lt;/header&gt;
-      &lt;div className=&quot;input-example-content&quot;&gt;{children}&lt;/div&gt;
+      &lt;div className="input-example-content"&gt;{children}&lt;/div&gt;
     &lt;/section&gt;
   )
 }
 export function InputExampleNote({ children }: { children: ReactNode }) {
-  return &lt;p className=&quot;input-example-note&quot;&gt;{children}&lt;/p&gt;
+  return &lt;p className="input-example-note"&gt;{children}&lt;/p&gt;
 }
 
 ```
@@ -696,8 +696,8 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
   padding: 0 var(--space-26) var(--space-12);
 }
 
-.sul-input-example [data-slot=&quot;button&quot;],
-.sul-input-example [data-slot=&quot;select-trigger&quot;] {
+.sul-input-example [data-slot="button"],
+.sul-input-example [data-slot="select-trigger"] {
   height: auto;
   min-height: calc(var(--theme-control-height) * 44 / 36);
   font-size: var(--font-14);
@@ -705,7 +705,7 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
   overflow-wrap: anywhere;
 }
 
-.sul-input-example [data-slot=&quot;select-trigger&quot;] {
+.sul-input-example [data-slot="select-trigger"] {
   width: 100%;
 }
 
@@ -817,7 +817,7 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
   font-size: var(--font-14);
 }
 
-.sul-input-example .input-example-calendar [data-slot=&quot;button&quot;] {
+.sul-input-example .input-example-calendar [data-slot="button"] {
   min-height: var(--cell-size);
   height: var(--cell-size);
 }
@@ -870,30 +870,30 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
   min-width: 0;
 }
 
-.sul-input-example .auth-form [data-slot=&quot;field&quot;] {
+.sul-input-example .auth-form [data-slot="field"] {
   min-width: 0;
   gap: var(--space-8);
 }
 
-.sul-input-example .auth-form [data-slot=&quot;input&quot;],
-.sul-input-example .auth-form [data-slot=&quot;input-group-control&quot;] {
+.sul-input-example .auth-form [data-slot="input"],
+.sul-input-example .auth-form [data-slot="input-group-control"] {
   min-height: calc(var(--theme-control-height) * 44 / 36);
   font-size: var(--font-16);
 }
 
-.sul-input-example .auth-form [data-slot=&quot;input-group&quot;] {
+.sul-input-example .auth-form [data-slot="input-group"] {
   flex-wrap: nowrap;
   min-height: calc(var(--theme-control-height) * 46 / 36);
 }
 
-.sul-input-example .auth-form [data-slot=&quot;input-group-button&quot;] {
+.sul-input-example .auth-form [data-slot="input-group-button"] {
   width: calc(var(--theme-control-height) * 44 / 36);
   height: calc(var(--theme-control-height) * 44 / 36);
   flex-shrink: 0;
 }
 
-.sul-input-example .auth-form [data-slot=&quot;field-error&quot;],
-.sul-input-example .auth-form [data-slot=&quot;field-description&quot;] {
+.sul-input-example .auth-form [data-slot="field-error"],
+.sul-input-example .auth-form [data-slot="field-description"] {
   font-size: var(--font-12);
   line-height: 1.8;
 }
@@ -908,12 +908,12 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
   gap: var(--space-10);
 }
 
-.sul-input-example .auth-consent [data-slot=&quot;checkbox&quot;] {
+.sul-input-example .auth-consent [data-slot="checkbox"] {
   flex-shrink: 0;
   margin-top: var(--space-5);
 }
 
-.sul-input-example .auth-consent [data-slot=&quot;field-label&quot;] {
+.sul-input-example .auth-consent [data-slot="field-label"] {
   min-height: calc(var(--theme-control-height) * 44 / 36);
   align-items: flex-start;
   padding-block: var(--space-2);
@@ -1010,20 +1010,20 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
   gap: var(--space-20);
 }
 
-.sul-input-example .business-form [data-slot=&quot;input&quot;],
-.sul-input-example .business-form [data-slot=&quot;input-group&quot;] {
+.sul-input-example .business-form [data-slot="input"],
+.sul-input-example .business-form [data-slot="input-group"] {
   min-height: calc(var(--theme-control-height) * 44 / 36);
   font-size: var(--font-14);
 }
 
 .sul-input-example
   .business-form
-  [data-slot=&quot;input-group&quot;]
-  [data-slot=&quot;input&quot;] {
+  [data-slot="input-group"]
+  [data-slot="input"] {
   min-height: calc(var(--theme-control-height) * 42 / 36);
 }
 
-.sul-input-example .business-form [data-slot=&quot;input-group-button&quot;] {
+.sul-input-example .business-form [data-slot="input-group-button"] {
   min-width: var(--space-44);
   min-height: calc(var(--theme-control-height) * 44 / 36);
 }
@@ -1058,11 +1058,11 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
 
 ```
 {
-  &quot;draft&quot;: { &quot;name&quot;: &quot;&quot;, &quot;email&quot;: &quot;&quot;, &quot;role&quot;: &quot;member&quot;, &quot;updates&quot;: true },
-  &quot;roles&quot;: [
-    { &quot;value&quot;: &quot;member&quot;, &quot;label&quot;: &quot;멤버&quot;, &quot;description&quot;: &quot;프로젝트를 만들고 편집할 수 있습니다.&quot; },
-    { &quot;value&quot;: &quot;admin&quot;, &quot;label&quot;: &quot;관리자&quot;, &quot;description&quot;: &quot;팀원과 워크스페이스 설정을 관리할 수 있습니다.&quot; },
-    { &quot;value&quot;: &quot;viewer&quot;, &quot;label&quot;: &quot;뷰어&quot;, &quot;description&quot;: &quot;허용된 프로젝트를 조회할 수 있습니다.&quot; }
+  "draft": { "name": "", "email": "", "role": "member", "updates": true },
+  "roles": [
+    { "value": "member", "label": "멤버", "description": "프로젝트를 만들고 편집할 수 있습니다." },
+    { "value": "admin", "label": "관리자", "description": "팀원과 워크스페이스 설정을 관리할 수 있습니다." },
+    { "value": "viewer", "label": "뷰어", "description": "허용된 프로젝트를 조회할 수 있습니다." }
   ]
 }
 
@@ -1074,65 +1074,65 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
 
 ```
 {
-  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
-  &quot;title&quot;: &quot;Forms demo sample data&quot;,
-  &quot;type&quot;: &quot;object&quot;,
-  &quot;additionalProperties&quot;: false,
-  &quot;required&quot;: [
-    &quot;draft&quot;,
-    &quot;roles&quot;
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Forms demo sample data",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "draft",
+    "roles"
   ],
-  &quot;properties&quot;: {
-    &quot;draft&quot;: {
-      &quot;type&quot;: &quot;object&quot;,
-      &quot;additionalProperties&quot;: false,
-      &quot;required&quot;: [
-        &quot;name&quot;,
-        &quot;email&quot;,
-        &quot;role&quot;,
-        &quot;updates&quot;
+  "properties": {
+    "draft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "email",
+        "role",
+        "updates"
       ],
-      &quot;properties&quot;: {
-        &quot;name&quot;: {
-          &quot;type&quot;: &quot;string&quot;,
-          &quot;maxLength&quot;: 80
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 80
         },
-        &quot;email&quot;: {
-          &quot;type&quot;: &quot;string&quot;,
-          &quot;maxLength&quot;: 254
+        "email": {
+          "type": "string",
+          "maxLength": 254
         },
-        &quot;role&quot;: {
-          &quot;type&quot;: &quot;string&quot;,
-          &quot;minLength&quot;: 1
+        "role": {
+          "type": "string",
+          "minLength": 1
         },
-        &quot;updates&quot;: {
-          &quot;type&quot;: &quot;boolean&quot;
+        "updates": {
+          "type": "boolean"
         }
       }
     },
-    &quot;roles&quot;: {
-      &quot;type&quot;: &quot;array&quot;,
-      &quot;maxItems&quot;: 20,
-      &quot;uniqueItems&quot;: true,
-      &quot;items&quot;: {
-        &quot;type&quot;: &quot;object&quot;,
-        &quot;additionalProperties&quot;: false,
-        &quot;required&quot;: [
-          &quot;value&quot;,
-          &quot;label&quot;,
-          &quot;description&quot;
+    "roles": {
+      "type": "array",
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value",
+          "label",
+          "description"
         ],
-        &quot;properties&quot;: {
-          &quot;value&quot;: {
-            &quot;type&quot;: &quot;string&quot;,
-            &quot;minLength&quot;: 1
+        "properties": {
+          "value": {
+            "type": "string",
+            "minLength": 1
           },
-          &quot;label&quot;: {
-            &quot;type&quot;: &quot;string&quot;,
-            &quot;minLength&quot;: 1
+          "label": {
+            "type": "string",
+            "minLength": 1
           },
-          &quot;description&quot;: {
-            &quot;type&quot;: &quot;string&quot;
+          "description": {
+            "type": "string"
           }
         }
       }
@@ -1145,7 +1145,7 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
 ## Props 및 사용 계약
 
 ```
-export type FormMode = &quot;workspace&quot; | &quot;invite&quot; | &quot;login&quot;
+export type FormMode = "workspace" | "invite" | "login"
 
 export type FormDraft = {
   name: string
@@ -1160,13 +1160,13 @@ export type FormSample = {
 }
 
 export type FormFieldErrors = Partial&lt;
-  Record&lt;&quot;name&quot; | &quot;email&quot; | &quot;role&quot; | &quot;password&quot;, string&gt;
+  Record&lt;"name" | "email" | "role" | "password", string&gt;
 &gt;
 
 export type FormAction =
-  | { kind: &quot;workspace&quot;; name: string; email: string; updates: boolean }
-  | { kind: &quot;invite&quot;; email: string; role: string }
-  | { kind: &quot;login&quot;; email: string; password: string }
+  | { kind: "workspace"; name: string; email: string; updates: boolean }
+  | { kind: "invite"; email: string; role: string }
+  | { kind: "login"; email: string; password: string }
 
 export type FormRequestContext = { signal: AbortSignal }
 
@@ -1183,7 +1183,7 @@ export type FormViewProps = {
 }
 ```
 
-## 설치 파일
+## 원본 파일
 
 - @components/nfunction/example-forms-1/InviteTeamMemberExample.tsx
 - @components/nfunction/example-forms-1/form-shared.tsx
@@ -1192,7 +1192,5 @@ export type FormViewProps = {
 - @components/nfunction/example-forms-1/forms-demo.samples.json
 - @components/nfunction/example-forms-1/forms-demo.schema.json
 
-MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
-
-원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).
-</pre></article></html>
+MCP는 선택 사항입니다. MCP가 없어도 위 설치 명령과 예제로 사용할 수 있습니다. 네트워크나 프로젝트 파일 접근이 없으면 적용했다고 주장하지 말고 필요한 작업을 안내하세요.
+</pre>

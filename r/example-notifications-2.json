@@ -3,7 +3,6 @@
   "name": "example-notifications-2",
   "title": "공통 알림 · 되돌리기",
   "description": "Notifications 공통 알림의 대기열·닫기·재시도·되돌리기를 연결합니다. notifications 공통 알림",
-  "type": "registry:block",
   "dependencies": [
     "react"
   ],
@@ -15,21 +14,22 @@
   "files": [
     {
       "path": "examples/example-notifications-2/UndoNotificationExample.tsx",
-      "target": "@components/nfunction/example-notifications-2/UndoNotificationExample.tsx",
+      "content": "\"use client\"\n\n/** 공통 알림 · 되돌리기\n * UndoNotificationExample.tsx는 선택한 예제 하나의 진입 파일입니다.\n * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.\n */\n\nimport { useEffect, useId, useState, useRef } from \"react\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  NotificationToaster,\n  toast,\n} from \"@/components/ui/notification-toaster\"\nimport sampleData from \"./notification-example.samples.json\"\nexport default function UndoNotificationExample() {\n  const alive = useRef(true)\n  const id = useId(),\n    [message, setMessage] = useState(\"\")\n  useEffect(() => {\n    alive.current = true\n    return () => {\n      alive.current = false\n      toast.dismiss(id + \"-success\")\n      toast.dismiss(id + \"-error\")\n      toast.dismiss(id + \"-save\")\n    }\n  }, [id])\n  return (\n    <div className=\"grid min-w-0 gap-4 p-4\">\n      <p className=\"text-sm leading-6\">\n        공통 알림의 대기열·닫기·동작을 확인합니다. 실제 저장은 호스트 콜백으로\n        연결하세요.\n      </p>\n      {\n        <Button\n          className=\"justify-self-start\"\n          onClick={() =>\n            toast(sampleData.deleted, {\n              id: id + \"-success\",\n              toasterId: id,\n              action: {\n                label: \"되돌리기\",\n                onClick: () => setMessage(sampleData.restored),\n              },\n            })\n          }\n        >\n          되돌리기 알림\n        </Button>\n      }\n      <p\n        role=\"status\"\n        className=\"text-sm\"\n      >\n        {message}\n      </p>\n      <NotificationToaster\n        id={id}\n        theme=\"system\"\n        duration={4000}\n        containerAriaLabel=\"업무 알림\"\n      />\n    </div>\n  )\n}\n",
       "type": "registry:component",
-      "content": "\"use client\"\n\n/** 공통 알림 · 되돌리기\n * UndoNotificationExample.tsx는 선택한 예제 하나의 진입 파일입니다.\n * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.\n */\n\nimport { useEffect, useId, useState, useRef } from \"react\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  NotificationToaster,\n  toast,\n} from \"@/components/ui/notification-toaster\"\nimport sampleData from \"./notification-example.samples.json\"\nexport default function UndoNotificationExample() {\n  const alive = useRef(true)\n  const id = useId(),\n    [message, setMessage] = useState(\"\")\n  useEffect(() => {\n    alive.current = true\n    return () => {\n      alive.current = false\n      toast.dismiss(id + \"-success\")\n      toast.dismiss(id + \"-error\")\n      toast.dismiss(id + \"-save\")\n    }\n  }, [id])\n  return (\n    <div className=\"grid min-w-0 gap-4 p-4\">\n      <p className=\"text-sm leading-6\">\n        공통 알림의 대기열·닫기·동작을 확인합니다. 실제 저장은 호스트 콜백으로\n        연결하세요.\n      </p>\n      {\n        <Button\n          className=\"justify-self-start\"\n          onClick={() =>\n            toast(sampleData.deleted, {\n              id: id + \"-success\",\n              toasterId: id,\n              action: {\n                label: \"되돌리기\",\n                onClick: () => setMessage(sampleData.restored),\n              },\n            })\n          }\n        >\n          되돌리기 알림\n        </Button>\n      }\n      <p\n        role=\"status\"\n        className=\"text-sm\"\n      >\n        {message}\n      </p>\n      <NotificationToaster\n        id={id}\n        theme=\"system\"\n        duration={4000}\n        containerAriaLabel=\"업무 알림\"\n      />\n    </div>\n  )\n}\n"
+      "target": "@components/nfunction/example-notifications-2/UndoNotificationExample.tsx"
     },
     {
       "path": "examples/example-notifications-2/notification-example.samples.json",
-      "target": "@components/nfunction/example-notifications-2/notification-example.samples.json",
+      "content": "{\n  \"saved\": \"저장했습니다.\",\n  \"failed\": \"저장하지 못했습니다. 다시 시도해 주세요.\",\n  \"saving\": \"저장 중입니다.\",\n  \"deleted\": \"샘플 항목을 삭제했습니다.\",\n  \"restored\": \"샘플 항목을 되돌렸습니다.\"\n}\n",
       "type": "registry:file",
-      "content": "{\n  \"saved\": \"저장했습니다.\",\n  \"failed\": \"저장하지 못했습니다. 다시 시도해 주세요.\",\n  \"saving\": \"저장 중입니다.\",\n  \"deleted\": \"샘플 항목을 삭제했습니다.\",\n  \"restored\": \"샘플 항목을 되돌렸습니다.\"\n}\n"
+      "target": "@components/nfunction/example-notifications-2/notification-example.samples.json"
     },
     {
       "path": "examples/example-notifications-2/notification-example.schema.json",
-      "target": "@components/nfunction/example-notifications-2/notification-example.schema.json",
+      "content": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"notification-example samples\",\n  \"type\": \"object\",\n  \"additionalProperties\": false,\n  \"required\": [\n    \"saved\",\n    \"failed\",\n    \"saving\",\n    \"deleted\",\n    \"restored\"\n  ],\n  \"properties\": {\n    \"saved\": {\n      \"type\": \"string\"\n    },\n    \"failed\": {\n      \"type\": \"string\"\n    },\n    \"saving\": {\n      \"type\": \"string\"\n    },\n    \"deleted\": {\n      \"type\": \"string\"\n    },\n    \"restored\": {\n      \"type\": \"string\"\n    }\n  }\n}\n",
       "type": "registry:file",
-      "content": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"notification-example samples\",\n  \"type\": \"object\",\n  \"additionalProperties\": false,\n  \"required\": [\n    \"saved\",\n    \"failed\",\n    \"saving\",\n    \"deleted\",\n    \"restored\"\n  ],\n  \"properties\": {\n    \"saved\": {\n      \"type\": \"string\"\n    },\n    \"failed\": {\n      \"type\": \"string\"\n    },\n    \"saving\": {\n      \"type\": \"string\"\n    },\n    \"deleted\": {\n      \"type\": \"string\"\n    },\n    \"restored\": {\n      \"type\": \"string\"\n    }\n  }\n}\n"
+      "target": "@components/nfunction/example-notifications-2/notification-example.schema.json"
     }
-  ]
+  ],
+  "type": "registry:block"
 }

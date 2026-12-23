@@ -1,0 +1,20 @@
+.component-documentation {
+  min-width: 0;
+  padding: var(--space-24);
+  line-height: 1.85;
+}
+
+.component-code > .component-code-intro {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.component-code > :last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+  .component-documentation {
+    padding: var(--space-16);
+  }
+}

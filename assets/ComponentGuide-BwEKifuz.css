@@ -1,0 +1,101 @@
+.component-guide > h2 {
+  font-size: var(--font-22);
+  font-weight: 600;
+}
+
+.component-guide > h3 {
+  margin: var(--space-28) 0 var(--space-12);
+  font-size: var(--font-17);
+  font-weight: 600;
+}
+
+.component-guide > p {
+  margin: var(--space-12) 0;
+  overflow-wrap: anywhere;
+}
+
+.component-guide > pre,
+.component-guide > .component-guide-code-actions > pre {
+  max-height: var(--space-520);
+  max-width: 100%;
+  overflow: auto;
+  padding: var(--space-16);
+  background: var(--muted);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  font-size: var(--font-12);
+}
+
+.component-guide > details > summary {
+  min-height: var(--space-44);
+  padding: var(--space-12) 0;
+  cursor: pointer;
+}
+
+.component-guide-table {
+  max-width: 100%;
+  overflow: auto;
+}
+
+.component-guide table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-13);
+}
+
+.component-guide th,
+.component-guide td {
+  min-width: var(--space-130);
+  padding: var(--space-12);
+  border-bottom: var(--theme-border-width) solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.component-guide td:last-child {
+  min-width: var(--space-240);
+}
+
+.component-guide caption {
+  text-align: left;
+  margin: var(--space-12) 0;
+}
+
+.component-guide li {
+  margin: var(--space-14) 0;
+}
+
+.component-guide-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+}
+
+.component-guide a {
+  text-decoration: underline;
+  text-underline-offset: var(--space-4);
+}
+
+.component-guide .component-guide-code-actions {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-16);
+  min-width: 0;
+  margin: var(--space-16) 0;
+}
+
+.component-guide .component-guide-code-actions > pre {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.component-guide .component-guide-code-actions > button {
+  min-height: calc(var(--theme-control-height) * 44 / 36);
+  height: auto;
+  white-space: normal;
+}
+
+.component-guide-table:focus-visible {
+  outline: var(--space-2) solid var(--ring);
+  outline-offset: var(--space-2);
+}

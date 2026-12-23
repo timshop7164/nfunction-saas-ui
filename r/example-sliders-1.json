@@ -3,7 +3,6 @@
   "name": "example-sliders-1",
   "title": "슬라이더 · 범위 선택",
   "description": "Slider 값과 범위를 키보드와 포인터로 조절합니다. Slider 조합 입력 버튼 범위 선택 검증 알림",
-  "type": "registry:block",
   "dependencies": [
     "react"
   ],
@@ -15,9 +14,10 @@
   "files": [
     {
       "path": "examples/example-sliders-1/BudgetRangeSliderExample.tsx",
-      "target": "@components/nfunction/example-sliders-1/BudgetRangeSliderExample.tsx",
+      "content": "\"use client\"\n\n/** 슬라이더 · 범위 선택\n * BudgetRangeSliderExample.tsx는 선택한 예제 하나의 진입 파일입니다.\n * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.\n */\n\nimport { useId, useState } from \"react\"\nimport { Slider } from \"@/components/ui/slider\"\nimport { Button } from \"@/components/ui/button\"\nexport default function BudgetRangeSliderExample() {\n  const id = useId()\n  const [value, setValue] = useState([20, 80])\n  const [disabled, setDisabled] = useState(false),\n    [committed, setCommitted] = useState(\"\")\n  const title = \"예산 범위\"\n  return (\n    <section className=\"mx-auto grid w-full max-w-lg gap-5 p-4\">\n      <h2\n        id={id}\n        className=\"text-lg font-semibold\"\n      >\n        {title}\n      </h2>\n      <Slider\n        value={value}\n        min={0}\n        max={100}\n        step={5}\n        minStepsBetweenThumbs={1}\n        orientation={\"horizontal\"}\n        disabled={disabled}\n        aria-labelledby={id}\n        thumbLabels={[\"최소 예산\", \"최대 예산\"]}\n        onValueChange={setValue}\n        onValueCommit={(next) => setCommitted(next.join(\" ~ \"))}\n      />\n      <output aria-live=\"polite\">\n        {value.join(\" ~ \")}\n        {\"만원\"}\n      </output>\n      <Button\n        type=\"button\"\n        variant=\"outline\"\n        aria-pressed={disabled}\n        onClick={() => setDisabled(!disabled)}\n      >\n        {disabled ? \"조작 허용\" : \"조작 잠금\"}\n      </Button>\n      <p className=\"text-sm text-muted-foreground\">\n        방향키로 조절하고 Home/End로 최솟값·최댓값으로 이동합니다. 범위 손잡이는\n        서로 교차하지 않습니다.\n      </p>\n      <p role=\"status\">\n        {committed ? \"확정한 값: \" + committed : \"값을 조절해 보세요.\"}\n      </p>\n    </section>\n  )\n}\n",
       "type": "registry:component",
-      "content": "\"use client\"\n\n/** 슬라이더 · 범위 선택\n * BudgetRangeSliderExample.tsx는 선택한 예제 하나의 진입 파일입니다.\n * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.\n */\n\nimport { useId, useState } from \"react\"\nimport { Slider } from \"@/components/ui/slider\"\nimport { Button } from \"@/components/ui/button\"\nexport default function BudgetRangeSliderExample() {\n  const id = useId()\n  const [value, setValue] = useState([20, 80])\n  const [disabled, setDisabled] = useState(false),\n    [committed, setCommitted] = useState(\"\")\n  const title = \"예산 범위\"\n  return (\n    <section className=\"mx-auto grid w-full max-w-lg gap-5 p-4\">\n      <h2\n        id={id}\n        className=\"text-lg font-semibold\"\n      >\n        {title}\n      </h2>\n      <Slider\n        value={value}\n        min={0}\n        max={100}\n        step={5}\n        minStepsBetweenThumbs={1}\n        orientation={\"horizontal\"}\n        disabled={disabled}\n        aria-labelledby={id}\n        thumbLabels={[\"최소 예산\", \"최대 예산\"]}\n        onValueChange={setValue}\n        onValueCommit={(next) => setCommitted(next.join(\" ~ \"))}\n      />\n      <output aria-live=\"polite\">\n        {value.join(\" ~ \")}\n        {\"만원\"}\n      </output>\n      <Button\n        type=\"button\"\n        variant=\"outline\"\n        aria-pressed={disabled}\n        onClick={() => setDisabled(!disabled)}\n      >\n        {disabled ? \"조작 허용\" : \"조작 잠금\"}\n      </Button>\n      <p className=\"text-sm text-muted-foreground\">\n        방향키로 조절하고 Home/End로 최솟값·최댓값으로 이동합니다. 범위 손잡이는\n        서로 교차하지 않습니다.\n      </p>\n      <p role=\"status\">\n        {committed ? \"확정한 값: \" + committed : \"값을 조절해 보세요.\"}\n      </p>\n    </section>\n  )\n}\n"
+      "target": "@components/nfunction/example-sliders-1/BudgetRangeSliderExample.tsx"
     }
-  ]
+  ],
+  "type": "registry:block"
 }

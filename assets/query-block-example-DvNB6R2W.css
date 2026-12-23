@@ -1,0 +1,372 @@
+.example-code-files {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: var(--space-16);
+  margin: var(--space-20) 0;
+  padding: var(--space-20);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  background: var(--card);
+}
+
+.example-code-files > h3 {
+  margin: 0;
+  font-size: var(--font-16);
+}
+
+.example-code-files p {
+  margin: 0;
+  font-size: var(--font-13);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.example-code-files [data-slot="tabs-list"] {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, var(--space-100)), 1fr)
+  );
+  width: 100%;
+  height: auto;
+}
+
+.example-code-files [data-slot="tabs-trigger"] {
+  min-width: 0;
+  min-height: var(--space-44);
+  height: auto;
+  width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: var(--font-12);
+}
+
+.example-file-heading,
+.example-file-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+  margin: var(--space-16) 0;
+}
+
+.example-file-heading strong {
+  min-width: 0;
+  font-size: var(--font-13);
+  overflow-wrap: anywhere;
+}
+
+.example-file-heading span {
+  font-size: var(--font-12);
+  color: var(--muted-foreground);
+}
+
+.example-file-actions button {
+  min-height: calc(var(--theme-control-height) * 44 / 36);
+}
+
+.example-code-files pre {
+  width: 100%;
+  min-width: 0;
+  max-height: var(--space-420);
+  margin: 0;
+  padding: var(--space-16);
+  overflow: auto;
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  background: var(--muted);
+  font-size: var(--font-12);
+  line-height: 1.7;
+}
+
+.example-code-files pre:focus-visible {
+  outline: var(--space-2) solid var(--ring);
+  outline-offset: calc(var(--space-2) * -1);
+}
+
+.example-code-files > details > summary {
+  min-height: var(--space-44);
+  padding: var(--space-12) 0;
+  font-size: var(--font-13);
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .example-code-files {
+    padding: var(--space-16);
+  }
+
+  .example-file-actions > button {
+    flex: 1 1 100%;
+  }
+}
+
+.example-code-files [data-slot="tabs"],
+.example-code-files [data-slot="tabs-content"] {
+  min-width: 0;
+}
+
+.example-code-files > details > p {
+  margin: var(--space-16) 0;
+}
+
+.example-setup-guide {
+  min-width: 0;
+  padding: var(--space-16);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--background);
+}
+.example-setup-guide > summary {
+  font-weight: 600;
+  min-height: var(--space-44);
+  cursor: pointer;
+  padding: var(--space-10) 0;
+}
+.example-setup-guide > ol {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-16) 0 0;
+  display: grid;
+  gap: var(--space-28);
+}
+.example-setup-guide h4 {
+  font-size: var(--font-14);
+  font-weight: 600;
+  margin: 0 0 var(--space-12);
+  line-height: 1.7;
+}
+.example-setup-guide p {
+  margin: var(--space-12) 0;
+}
+.example-setup-guide pre {
+  margin: var(--space-14) 0;
+}
+.example-setup-guide button {
+  margin: 0 0 var(--space-12);
+  white-space: normal;
+  height: auto;
+  padding-block: var(--space-10);
+}
+.example-setup-guide dl {
+  display: grid;
+  gap: var(--space-12);
+  margin-top: var(--space-12);
+  min-width: 0;
+}
+.example-setup-guide dl > div {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+.example-setup-guide dt,
+.example-setup-guide dd {
+  font-size: var(--font-12);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.example-setup-guide dd {
+  color: var(--muted-foreground);
+}
+
+.example-beginner {
+  min-width: 0;
+}
+.example-beginner-intro {
+  padding: var(--space-20);
+  background: var(--muted);
+  border-radius: var(--radius);
+  margin: var(--space-18) 0;
+}
+.example-beginner-intro > strong {
+  font-size: var(--font-15);
+  line-height: 1.8;
+}
+.example-beginner-intro small {
+  display: block;
+  font-size: var(--font-12);
+  color: var(--muted-foreground);
+  line-height: 1.8;
+  margin-top: var(--space-12);
+}
+.example-beginner-platform {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-10);
+  margin: var(--space-20) 0;
+}
+.example-beginner > ol,
+.example-setup-guide [role="tabpanel"] > ol {
+  display: grid;
+  gap: var(--space-28);
+  list-style: none;
+  padding: 0;
+  margin: var(--space-20) 0;
+}
+.example-beginner-command {
+  margin: var(--space-14) 0;
+}
+.example-beginner-success {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border-left: calc(var(--theme-border-width) * 3) solid var(--border);
+}
+.example-beginner-success > svg {
+  width: var(--space-17);
+  height: var(--space-17);
+  flex-shrink: 0;
+  margin-top: var(--space-3);
+}
+.example-beginner-help {
+  border-top: var(--theme-border-width) solid var(--border);
+  margin-top: var(--space-20);
+  padding-top: var(--space-12);
+}
+.example-beginner-help > summary {
+  cursor: pointer;
+  min-height: var(--space-44);
+  padding: var(--space-10) 0;
+  font-size: var(--font-14);
+}
+.example-beginner a {
+  text-decoration: underline;
+  text-underline-offset: var(--space-3);
+}
+.example-beginner-intro a {
+  text-decoration: none;
+  min-height: var(--space-44);
+  height: auto;
+  white-space: normal;
+  padding-block: var(--space-10);
+}
+
+.example-beginner-intro a[data-slot="button"] {
+  color: var(--primary-foreground);
+  background: var(--primary);
+  line-height: 1.7;
+  max-width: 100%;
+}
+.example-beginner-success {
+  display: block;
+}
+.example-beginner-success > svg {
+  display: inline-block;
+  vertical-align: text-bottom;
+  margin: 0 var(--space-8) 0 0;
+}
+.example-beginner p,
+.example-beginner h4,
+.example-beginner-intro > strong {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .example-setup-guide {
+    padding: var(--space-12);
+  }
+  .example-beginner-intro {
+    padding: var(--space-16);
+  }
+}
+.sul-ai-handoff {
+  display: grid;
+  gap: var(--space-18);
+  min-width: 0;
+  margin: var(--space-24) 0;
+  padding: var(--space-24);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  background: var(--card);
+  color: var(--foreground);
+  text-align: left;
+}
+
+.sul-ai-handoff > header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+}
+
+.sul-ai-handoff > header > svg {
+  flex-shrink: 0;
+  margin-top: var(--space-3);
+  color: var(--muted-foreground);
+}
+
+.sul-ai-handoff > header h3 {
+  margin: 0;
+  font-size: var(--font-16);
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.sul-ai-handoff > header p,
+.sul-ai-handoff-note {
+  margin: var(--space-4) 0 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-13);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.sul-ai-handoff-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-10);
+}
+
+.sul-ai-handoff-actions > button {
+  min-height: calc(var(--theme-control-height) * 44 / 36);
+  height: auto;
+  white-space: normal;
+  text-align: left;
+}
+
+.sul-ai-handoff .sul-ai-handoff-packet {
+  max-height: var(--space-360);
+  overflow: auto;
+  font-family: var(--theme-font-mono);
+  font-size: var(--font-12);
+  line-height: 1.7;
+}
+
+.sul-mcp-guide {
+  min-width: 0;
+  border-top: var(--theme-border-width) solid var(--border);
+  padding-top: var(--space-16);
+}
+.sul-mcp-guide summary {
+  cursor: pointer;
+  padding-block: var(--space-10);
+  font-weight: 600;
+}
+.sul-mcp-guide-content {
+  display: grid;
+  gap: var(--space-16);
+  min-width: 0;
+  font-size: var(--font-14);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.sul-mcp-guide-content p,
+.sul-mcp-guide-content blockquote {
+  margin: 0;
+}
+.sul-mcp-guide-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-16);
+}
+.sul-mcp-guide-content button {
+  min-height: var(--space-44);
+  height: auto;
+  white-space: normal;
+}
+@media (max-width: 600px) {
+  .sul-ai-handoff {
+    padding: var(--space-16);
+  }
+}

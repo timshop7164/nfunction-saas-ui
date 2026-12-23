@@ -1,41 +1,41 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>계정·팀 설정 · 알림 설정 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 계정·팀 설정 · 알림 설정
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFunction usage</title><pre style="white-space:pre-wrap;overflow-wrap:anywhere"># NFunction — 계정·팀 설정 · 알림 설정
 
-ID: example-settings-1
+항목 ID: example-settings-1
 
 Settings 나와 팀에게 맞는 작업 환경 만들기. settings account team profile role permission 프로필 환경 설정 팀원 권한
 
 ## 설치
 
-React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+React·TypeScript·Tailwind v4 프로젝트에서 NFunction 전용 도구로 설치하세요. 먼저 npx nfunction-saas-ui-mcp@0.1.0-beta.2 init 으로 nfunction-ui.json을 만들고 경로·별칭을 기존 프로젝트에 맞추세요. add 명령에 --dry-run을 붙이면 변경 파일만 확인합니다. 사용자 수정 파일은 보호하며 --overwrite를 명시할 때만 백업 후 교체합니다. update 명령은 선택한 패키지 버전을 재적용합니다. 유료 API 호출은 없습니다.
 
 ```
-npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-settings-1.json
+npx nfunction-saas-ui-mcp@0.1.0-beta.2 add example-settings-1
 ```
 
-Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-settings-1.json
+원본 Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-settings-1.json
 
-TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+전용 TSX·CSS 및 필요한 지원 파일을 함께 설치합니다. 경로의 @components·@ui·@lib·@hooks는 대상 nfunction-ui.json의 경로·별칭을 따릅니다. src/theme.css도 설치됩니다. 사용 중인 전역 CSS에서 이 파일을 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 변경점을 확인해 병합하세요.
 
 ## 사용 예제
 
-아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+아래 예제는 공개 기본 설정입니다. 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 실제 데이터·라우터·API는 호스트에서 연결합니다.
 
 ### NotificationSettingsExample.tsx
 
 설치 위치: @components/nfunction/example-settings-1/NotificationSettingsExample.tsx
 
 ```
-&quot;use client&quot;
+"use client"
 
 /** 계정·팀 설정 · 알림 설정
  * NotificationSettingsExample.tsx는 선택한 예제 하나의 진입 파일입니다.
  * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
  */
 
-import { SettingsView, type SettingsViewProps } from &quot;./settings-shared&quot;
-import sampleData from &quot;./settings-demo.samples.json&quot;
+import { SettingsView, type SettingsViewProps } from "./settings-shared"
+import sampleData from "./settings-demo.samples.json"
 
-type Props = Omit&lt;SettingsViewProps, &quot;variant&quot; | &quot;initialData&quot;&gt;
+type Props = Omit&lt;SettingsViewProps, "variant" | "initialData"&gt;
 
 export default function NotificationSettingsExample(props: Props = {}) {
   // 알림 설정 화면에만 연결합니다.
@@ -47,7 +47,7 @@ export default function NotificationSettingsExample(props: Props = {}) {
     /&gt;
   )
 }
-export * from &quot;./settings-shared&quot;
+export * from "./settings-shared"
 
 ```
 
@@ -56,13 +56,13 @@ export * from &quot;./settings-shared&quot;
 설치 위치: @components/nfunction/example-settings-1/settings-shared.tsx
 
 ```
-&quot;use client&quot;
+"use client"
 
 /** 공통 구현 파일입니다. 선택한 화면의 첫 TSX와 같은 폴더에 두세요.
  * 화면에 표시되는 공통 틀·CSS·JSON도 함께 저장합니다.
  * 아래의 공개 View와 타입은 서비스 연결에 재사용할 수 있습니다.
  */
-import { useId, useRef, useState, type FormEvent } from &quot;react&quot;
+import { useId, useRef, useState, type FormEvent } from "react"
 import {
   Bell,
   Check,
@@ -72,15 +72,15 @@ import {
   UserRound,
   Users,
   X,
-} from &quot;lucide-react&quot;
-import { Button } from &quot;@/components/ui/button&quot;
-import { Input } from &quot;@/components/ui/input&quot;
-import { Textarea } from &quot;@/components/ui/textarea&quot;
-import { Switch } from &quot;@/components/ui/switch&quot;
-import { Avatar, AvatarFallback } from &quot;@/components/ui/avatar&quot;
-import { Field, FieldLabel, FieldError } from &quot;@/components/ui/field&quot;
-import { ToggleGroup, ToggleGroupItem } from &quot;@/components/ui/toggle-group&quot;
-import { ContentState } from &quot;@/components/ui/content-state&quot;
+} from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import { Switch } from "@/components/ui/switch"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Field, FieldLabel, FieldError } from "@/components/ui/field"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { ContentState } from "@/components/ui/content-state"
 import {
   Dialog,
   DialogContent,
@@ -88,7 +88,7 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from &quot;@/components/ui/dialog&quot;
+} from "@/components/ui/dialog"
 import {
   WorkflowExampleFrame,
   WorkflowNote,
@@ -96,23 +96,23 @@ import {
   WorkflowFeedback,
   useWorkflowAction,
   focusWorkflowError,
-} from &quot;./WorkflowExampleFrame&quot;
-import sampleData from &quot;./settings-demo.samples.json&quot;
+} from "./WorkflowExampleFrame"
+import sampleData from "./settings-demo.samples.json"
 
 export type SettingsData = typeof sampleData
-export type SettingsProfile = SettingsData[&quot;initialProfile&quot;]
-export type SettingsMember = SettingsData[&quot;team&quot;][number]
+export type SettingsProfile = SettingsData["initialProfile"]
+export type SettingsMember = SettingsData["team"][number]
 export type SettingsChange =
-  | { kind: &quot;profile&quot;; value: SettingsProfile; original: SettingsProfile }
-  | { kind: &quot;notifications&quot;; value: boolean[]; original: boolean[] }
+  | { kind: "profile"; value: SettingsProfile; original: SettingsProfile }
+  | { kind: "notifications"; value: boolean[]; original: boolean[] }
   | {
-      kind: &quot;appearance&quot;
+      kind: "appearance"
       value: { mode: string; density: string }
       original: { mode: string; density: string }
     }
-  | { kind: &quot;invite&quot;; value: SettingsMember }
-  | { kind: &quot;role&quot;; email: string; role: string; original: SettingsMember }
-  | { kind: &quot;remove&quot;; member: SettingsMember }
+  | { kind: "invite"; value: SettingsMember }
+  | { kind: "role"; email: string; role: string; original: SettingsMember }
+  | { kind: "remove"; member: SettingsMember }
 export type SettingsViewProps = {
   variant: number
   initialData: SettingsData
@@ -150,8 +150,8 @@ export function SettingsView({
     ),
   )
   const [team, setTeam] = useState(() =&gt; structuredClone(initialData.team))
-  const [invite, setInvite] = useState(&quot;&quot;),
-    [inviteError, setInviteError] = useState(&quot;&quot;)
+  const [invite, setInvite] = useState(""),
+    [inviteError, setInviteError] = useState("")
   const [roleDrafts, setRoleDrafts] = useState&lt;Record&lt;string, string&gt;&gt;({})
   const [role, setRole] = useState(initialData.initialPermissionRole)
   const [appearance, setAppearance] = useState(() =&gt;
@@ -189,17 +189,17 @@ export function SettingsView({
         email: profile.email.trim(),
       },
       next: Record&lt;string, string&gt; = {}
-    if (!value.name) next.name = &quot;이름을 입력해 주세요.&quot;
+    if (!value.name) next.name = "이름을 입력해 주세요."
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email))
-      next.email = &quot;올바른 이메일을 입력해 주세요.&quot;
+      next.email = "올바른 이메일을 입력해 주세요."
     setErrors(next)
     if (Object.keys(next).length) {
       focusWorkflowError(form.current)
       return
     }
     await commit(
-      { kind: &quot;profile&quot;, value, original: baseline },
-      &quot;프로필 변경사항을 반영했습니다.&quot;,
+      { kind: "profile", value, original: baseline },
+      "프로필 변경사항을 반영했습니다.",
       () =&gt; {
         setProfile(value)
         setBaseline(value)
@@ -209,7 +209,7 @@ export function SettingsView({
   async function saveNotifications() {
     await commit(
       {
-        kind: &quot;notifications&quot;,
+        kind: "notifications",
         value: notifications,
         original: notificationBaseline,
       },
@@ -219,7 +219,7 @@ export function SettingsView({
   }
   async function saveAppearance() {
     await commit(
-      { kind: &quot;appearance&quot;, value: appearance, original: appearanceBaseline },
+      { kind: "appearance", value: appearance, original: appearanceBaseline },
       `${initialData.modes.find((item) =&gt; item.value === appearance.mode)?.label} · ${initialData.densities.find((item) =&gt; item.value === appearance.density)?.label} 설정 완료`,
       () =&gt; setAppearanceBaseline({ ...appearance }),
     )
@@ -229,23 +229,23 @@ export function SettingsView({
     lastTeamChange.current = change
     const messages = {
       invite:
-        &quot;초대 대상을 예제 목록에 추가했습니다. 이메일은 발송하지 않습니다.&quot;,
-      role: &quot;팀원의 역할 변경을 반영했습니다.&quot;,
-      remove: &quot;팀원을 목록에서 제거했습니다.&quot;,
+        "초대 대상을 예제 목록에 추가했습니다. 이메일은 발송하지 않습니다.",
+      role: "팀원의 역할 변경을 반영했습니다.",
+      remove: "팀원을 목록에서 제거했습니다.",
     }
     if (
-      change.kind !== &quot;invite&quot; &amp;&amp;
-      change.kind !== &quot;role&quot; &amp;&amp;
-      change.kind !== &quot;remove&quot;
+      change.kind !== "invite" &amp;&amp;
+      change.kind !== "role" &amp;&amp;
+      change.kind !== "remove"
     )
       return
     await commit(change, messages[change.kind], () =&gt; {
-      if (change.kind === &quot;invite&quot;) {
+      if (change.kind === "invite") {
         setTeam((previous) =&gt; [...previous, change.value])
-        setInvite(&quot;&quot;)
-        setInviteError(&quot;&quot;)
+        setInvite("")
+        setInviteError("")
       }
-      if (change.kind === &quot;role&quot;) {
+      if (change.kind === "role") {
         setTeam((previous) =&gt;
           previous.map((member) =&gt;
             member.email === change.email
@@ -259,7 +259,7 @@ export function SettingsView({
           return next
         })
       }
-      if (change.kind === &quot;remove&quot;) {
+      if (change.kind === "remove") {
         setTeam((previous) =&gt;
           previous.filter((member) =&gt; member.email !== change.member.email),
         )
@@ -282,17 +282,17 @@ export function SettingsView({
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || duplicate) {
       setInviteError(
         duplicate
-          ? &quot;이미 목록에 있는 이메일입니다.&quot;
-          : &quot;초대할 이메일을 확인해 주세요.&quot;,
+          ? "이미 목록에 있는 이메일입니다."
+          : "초대할 이메일을 확인해 주세요.",
       )
       focusWorkflowError(form.current)
       return
     }
-    setInviteError(&quot;&quot;)
+    setInviteError("")
     await changeTeam({
-      kind: &quot;invite&quot;,
+      kind: "invite",
       value: {
-        name: email.split(&quot;@&quot;)[0],
+        name: email.split("@")[0],
         email,
         role: initialData.defaultInviteRole,
       },
@@ -300,7 +300,7 @@ export function SettingsView({
   }
   function retryTeam() {
     const previous = lastTeamChange.current
-    if (previous?.kind === &quot;invite&quot;) void inviteMember()
+    if (previous?.kind === "invite") void inviteMember()
     else if (previous) void changeTeam(previous)
   }
   const feedback = (retry: () =&gt; void) =&gt; (
@@ -312,14 +312,14 @@ export function SettingsView({
   if (variant === 0)
     return (
       &lt;WorkflowExampleFrame
-        title=&quot;나를 소개하는 작은 공간.&quot;
-        description=&quot;프로필을 수정하고 저장·취소를 확인하세요.&quot;
-        icon={&lt;UserRound aria-hidden=&quot;true&quot; /&gt;}
+        title="나를 소개하는 작은 공간."
+        description="프로필을 수정하고 저장·취소를 확인하세요."
+        icon={&lt;UserRound aria-hidden="true" /&gt;}
       &gt;
-        &lt;div className=&quot;profile-avatar&quot;&gt;
+        &lt;div className="profile-avatar"&gt;
           &lt;Avatar&gt;
             &lt;AvatarFallback&gt;
-              {Array.from(profile.name).slice(0, 2).join(&quot;&quot;) || &quot;ME&quot;}
+              {Array.from(profile.name).slice(0, 2).join("") || "ME"}
             &lt;/AvatarFallback&gt;
           &lt;/Avatar&gt;
           &lt;span&gt;
@@ -335,15 +335,15 @@ export function SettingsView({
             void saveProfile()
           }}
         &gt;
-          &lt;Field className=&quot;flow-field&quot;&gt;
-            &lt;FieldLabel htmlFor={id + &quot;-name&quot;}&gt;이름&lt;/FieldLabel&gt;
+          &lt;Field className="flow-field"&gt;
+            &lt;FieldLabel htmlFor={id + "-name"}&gt;이름&lt;/FieldLabel&gt;
             &lt;Input
-              id={id + &quot;-name&quot;}
+              id={id + "-name"}
               value={profile.name}
               maxLength={30}
               disabled={locked}
               aria-invalid={!!errors.name}
-              aria-describedby={errors.name ? id + &quot;-name-error&quot; : undefined}
+              aria-describedby={errors.name ? id + "-name-error" : undefined}
               onChange={(event) =&gt; {
                 setProfile((previous) =&gt; ({
                   ...previous,
@@ -353,19 +353,19 @@ export function SettingsView({
               }}
             /&gt;
             {errors.name &amp;&amp; (
-              &lt;FieldError id={id + &quot;-name-error&quot;}&gt;{errors.name}&lt;/FieldError&gt;
+              &lt;FieldError id={id + "-name-error"}&gt;{errors.name}&lt;/FieldError&gt;
             )}
           &lt;/Field&gt;
-          &lt;Field className=&quot;flow-field&quot;&gt;
-            &lt;FieldLabel htmlFor={id + &quot;-email&quot;}&gt;예제 이메일&lt;/FieldLabel&gt;
+          &lt;Field className="flow-field"&gt;
+            &lt;FieldLabel htmlFor={id + "-email"}&gt;예제 이메일&lt;/FieldLabel&gt;
             &lt;Input
-              id={id + &quot;-email&quot;}
-              type=&quot;email&quot;
+              id={id + "-email"}
+              type="email"
               value={profile.email}
               maxLength={254}
               disabled={locked}
               aria-invalid={!!errors.email}
-              aria-describedby={errors.email ? id + &quot;-email-error&quot; : undefined}
+              aria-describedby={errors.email ? id + "-email-error" : undefined}
               onChange={(event) =&gt; {
                 setProfile((previous) =&gt; ({
                   ...previous,
@@ -375,18 +375,18 @@ export function SettingsView({
               }}
             /&gt;
             {errors.email &amp;&amp; (
-              &lt;FieldError id={id + &quot;-email-error&quot;}&gt;{errors.email}&lt;/FieldError&gt;
+              &lt;FieldError id={id + "-email-error"}&gt;{errors.email}&lt;/FieldError&gt;
             )}
           &lt;/Field&gt;
-          &lt;Field className=&quot;flow-field&quot;&gt;
-            &lt;FieldLabel htmlFor={id + &quot;-bio&quot;}&gt;한 줄 소개&lt;/FieldLabel&gt;
+          &lt;Field className="flow-field"&gt;
+            &lt;FieldLabel htmlFor={id + "-bio"}&gt;한 줄 소개&lt;/FieldLabel&gt;
             &lt;Textarea
-              id={id + &quot;-bio&quot;}
+              id={id + "-bio"}
               value={profile.bio}
               maxLength={140}
               disabled={locked}
               rows={3}
-              aria-describedby={id + &quot;-bio-count&quot;}
+              aria-describedby={id + "-bio-count"}
               onChange={(event) =&gt; {
                 setProfile((previous) =&gt; ({
                   ...previous,
@@ -396,22 +396,22 @@ export function SettingsView({
               }}
             /&gt;
             &lt;span
-              id={id + &quot;-bio-count&quot;}
-              className=&quot;char-count&quot;
+              id={id + "-bio-count"}
+              className="char-count"
             &gt;
               {profile.bio.length}/140
             &lt;/span&gt;
           &lt;/Field&gt;
-          &lt;div className=&quot;flow-actions&quot;&gt;
+          &lt;div className="flow-actions"&gt;
             &lt;Button
-              type=&quot;submit&quot;
+              type="submit"
               disabled={!dirty || locked}
             &gt;
-              {action.busy ? &quot;저장 중…&quot; : &quot;변경사항 저장&quot;}
+              {action.busy ? "저장 중…" : "변경사항 저장"}
             &lt;/Button&gt;
             &lt;Button
-              type=&quot;button&quot;
-              variant=&quot;outline&quot;
+              type="button"
+              variant="outline"
               disabled={!dirty || locked}
               onClick={() =&gt; {
                 setProfile({ ...baseline })
@@ -430,22 +430,22 @@ export function SettingsView({
   if (variant === 1)
     return (
       &lt;WorkflowExampleFrame
-        title=&quot;필요한 소식만, 원하는 방식으로.&quot;
-        description=&quot;알림 채널을 켜고 끄며 설정해 보세요.&quot;
-        icon={&lt;Bell aria-hidden=&quot;true&quot; /&gt;}
+        title="필요한 소식만, 원하는 방식으로."
+        description="알림 채널을 켜고 끄며 설정해 보세요."
+        icon={&lt;Bell aria-hidden="true" /&gt;}
       &gt;
-        &lt;div className=&quot;preferences-list&quot;&gt;
+        &lt;div className="preferences-list"&gt;
           {initialData.notificationChannels.map((channel, index) =&gt; (
             &lt;label
               key={channel.id}
-              htmlFor={id + &quot;-notify-&quot; + channel.id}
+              htmlFor={id + "-notify-" + channel.id}
             &gt;
               &lt;span&gt;
                 &lt;strong&gt;{channel.title}&lt;/strong&gt;
                 &lt;small&gt;{channel.text}&lt;/small&gt;
               &lt;/span&gt;
               &lt;Switch
-                id={id + &quot;-notify-&quot; + channel.id}
+                id={id + "-notify-" + channel.id}
                 checked={!!notifications[index]}
                 disabled={locked}
                 onCheckedChange={(value) =&gt; {
@@ -459,12 +459,12 @@ export function SettingsView({
           ))}
         &lt;/div&gt;
         &lt;Button
-          type=&quot;button&quot;
-          className=&quot;flow-primary&quot;
+          type="button"
+          className="flow-primary"
           disabled={locked}
           onClick={() =&gt; void saveNotifications()}
         &gt;
-          {action.busy ? &quot;저장 중…&quot; : &quot;알림 설정 저장&quot;}
+          {action.busy ? "저장 중…" : "알림 설정 저장"}
         &lt;/Button&gt;
         {feedback(() =&gt; void saveNotifications())}
         &lt;WorkflowNote&gt;
@@ -475,51 +475,51 @@ export function SettingsView({
   if (variant === 2)
     return (
       &lt;WorkflowExampleFrame
-        title=&quot;함께하는 사람을 관리해요.&quot;
-        description=&quot;예제 팀원을 추가하거나 역할을 변경할 수 있어요.&quot;
-        icon={&lt;Users aria-hidden=&quot;true&quot; /&gt;}
+        title="함께하는 사람을 관리해요."
+        description="예제 팀원을 추가하거나 역할을 변경할 수 있어요."
+        icon={&lt;Users aria-hidden="true" /&gt;}
         wide
       &gt;
         &lt;form
           ref={form}
-          className=&quot;invite-form&quot;
+          className="invite-form"
           noValidate
           onSubmit={(event) =&gt; void inviteMember(event)}
         &gt;
           &lt;Input
-            aria-label=&quot;팀원 초대 이메일&quot;
-            placeholder=&quot;teammate@example.com&quot;
-            type=&quot;email&quot;
+            aria-label="팀원 초대 이메일"
+            placeholder="teammate@example.com"
+            type="email"
             value={invite}
             maxLength={254}
             disabled={locked}
             aria-invalid={!!inviteError}
-            aria-describedby={inviteError ? id + &quot;-invite-error&quot; : undefined}
+            aria-describedby={inviteError ? id + "-invite-error" : undefined}
             onChange={(event) =&gt; {
               setInvite(event.target.value)
-              setInviteError(&quot;&quot;)
+              setInviteError("")
               action.reset()
             }}
           /&gt;
           &lt;Button
-            type=&quot;submit&quot;
+            type="submit"
             disabled={locked}
           &gt;
-            &lt;Plus aria-hidden=&quot;true&quot; /&gt;
+            &lt;Plus aria-hidden="true" /&gt;
             초대 추가
           &lt;/Button&gt;
         &lt;/form&gt;
         {inviteError &amp;&amp; (
-          &lt;FieldError id={id + &quot;-invite-error&quot;}&gt;{inviteError}&lt;/FieldError&gt;
+          &lt;FieldError id={id + "-invite-error"}&gt;{inviteError}&lt;/FieldError&gt;
         )}
         {!team.length &amp;&amp; (
           &lt;ContentState
-            state=&quot;empty&quot;
-            title=&quot;등록한 팀원이 없습니다.&quot;
-            description=&quot;이메일을 입력해 첫 팀원을 추가하세요.&quot;
+            state="empty"
+            title="등록한 팀원이 없습니다."
+            description="이메일을 입력해 첫 팀원을 추가하세요."
           /&gt;
         )}
-        &lt;div className=&quot;team-list&quot;&gt;
+        &lt;div className="team-list"&gt;
           {team.map((member) =&gt; {
             const self =
                 member.email.trim().toLocaleLowerCase() ===
@@ -528,18 +528,18 @@ export function SettingsView({
             return (
               &lt;div
                 key={member.email}
-                className=&quot;team-row&quot;
+                className="team-row"
               &gt;
                 &lt;Avatar&gt;
                   &lt;AvatarFallback&gt;
-                    {Array.from(member.name).slice(0, 2).join(&quot;&quot;)}
+                    {Array.from(member.name).slice(0, 2).join("")}
                   &lt;/AvatarFallback&gt;
                 &lt;/Avatar&gt;
-                &lt;span className=&quot;team-identity&quot;&gt;
+                &lt;span className="team-identity"&gt;
                   &lt;strong&gt;{member.name}&lt;/strong&gt;
                   &lt;small&gt;{member.email}&lt;/small&gt;
                 &lt;/span&gt;
-                &lt;div className=&quot;team-role&quot;&gt;
+                &lt;div className="team-role"&gt;
                   &lt;WorkflowSelect
                     label={`${member.name} 역할`}
                     value={pending ?? member.role}
@@ -551,7 +551,7 @@ export function SettingsView({
                         [member.email]: value,
                       }))
                       void changeTeam({
-                        kind: &quot;role&quot;,
+                        kind: "role",
                         email: member.email,
                         role: value,
                         original: member,
@@ -562,14 +562,14 @@ export function SettingsView({
                     pending !== member.role &amp;&amp;
                     !action.busy &amp;&amp; (
                       &lt;Button
-                        type=&quot;button&quot;
-                        variant=&quot;outline&quot;
-                        size=&quot;sm&quot;
+                        type="button"
+                        variant="outline"
+                        size="sm"
                         disabled={locked}
                         aria-label={`${member.name} 역할 다시 저장`}
                         onClick={() =&gt;
                           void changeTeam({
-                            kind: &quot;role&quot;,
+                            kind: "role",
                             email: member.email,
                             role: pending,
                             original: member,
@@ -581,9 +581,9 @@ export function SettingsView({
                     )}
                 &lt;/div&gt;
                 &lt;Button
-                  type=&quot;button&quot;
-                  variant=&quot;ghost&quot;
-                  size=&quot;icon&quot;
+                  type="button"
+                  variant="ghost"
+                  size="icon"
                   disabled={locked || self}
                   aria-label={`${member.name} 예제 팀원 제거`}
                   onClick={() =&gt; {
@@ -591,7 +591,7 @@ export function SettingsView({
                     setPendingRemoval(member)
                   }}
                 &gt;
-                  &lt;X aria-hidden=&quot;true&quot; /&gt;
+                  &lt;X aria-hidden="true" /&gt;
                 &lt;/Button&gt;
               &lt;/div&gt;
             )
@@ -610,7 +610,7 @@ export function SettingsView({
         &gt;
           &lt;DialogContent
             showCloseButton={!action.busy}
-            className=&quot;sul-workflow-example workflow-remove-dialog&quot;
+            className="sul-workflow-example workflow-remove-dialog"
             onEscapeKeyDown={(event) =&gt; {
               if (action.busy) event.preventDefault()
             }}
@@ -624,12 +624,12 @@ export function SettingsView({
             &lt;/DialogHeader&gt;
             {feedback(() =&gt; {
               if (pendingRemoval)
-                void changeTeam({ kind: &quot;remove&quot;, member: pendingRemoval })
+                void changeTeam({ kind: "remove", member: pendingRemoval })
             })}
             &lt;DialogFooter&gt;
               &lt;Button
-                type=&quot;button&quot;
-                variant=&quot;outline&quot;
+                type="button"
+                variant="outline"
                 disabled={action.busy}
                 onClick={() =&gt; {
                   setPendingRemoval(null)
@@ -640,15 +640,15 @@ export function SettingsView({
                 취소
               &lt;/Button&gt;
               &lt;Button
-                type=&quot;button&quot;
-                variant=&quot;destructive&quot;
+                type="button"
+                variant="destructive"
                 disabled={locked}
                 onClick={() =&gt; {
                   if (pendingRemoval)
-                    void changeTeam({ kind: &quot;remove&quot;, member: pendingRemoval })
+                    void changeTeam({ kind: "remove", member: pendingRemoval })
                 }}
               &gt;
-                {action.busy ? &quot;처리 중…&quot; : &quot;제거&quot;}
+                {action.busy ? "처리 중…" : "제거"}
               &lt;/Button&gt;
             &lt;/DialogFooter&gt;
           &lt;/DialogContent&gt;
@@ -663,51 +663,51 @@ export function SettingsView({
       initialData.roles.find((item) =&gt; item.value === role)?.permissions ?? []
     return (
       &lt;WorkflowExampleFrame
-        title=&quot;역할마다 알맞은 접근 범위.&quot;
-        description=&quot;역할을 선택하면 가능한 작업이 달라집니다.&quot;
-        icon={&lt;ShieldCheck aria-hidden=&quot;true&quot; /&gt;}
+        title="역할마다 알맞은 접근 범위."
+        description="역할을 선택하면 가능한 작업이 달라집니다."
+        icon={&lt;ShieldCheck aria-hidden="true" /&gt;}
       &gt;
-        &lt;Field className=&quot;flow-field&quot;&gt;
-          &lt;FieldLabel htmlFor={id + &quot;-role&quot;}&gt;미리 볼 역할&lt;/FieldLabel&gt;
+        &lt;Field className="flow-field"&gt;
+          &lt;FieldLabel htmlFor={id + "-role"}&gt;미리 볼 역할&lt;/FieldLabel&gt;
           &lt;WorkflowSelect
-            id={id + &quot;-role&quot;}
-            label=&quot;미리 볼 역할&quot;
+            id={id + "-role"}
+            label="미리 볼 역할"
             value={role}
             options={initialData.roles}
             disabled={readOnly}
             onValueChange={setRole}
           /&gt;
         &lt;/Field&gt;
-        &lt;div className=&quot;permission-matrix&quot;&gt;
+        &lt;div className="permission-matrix"&gt;
           {initialData.permissions.map((permission) =&gt; (
             &lt;div key={permission.id}&gt;
               &lt;span&gt;{permission.label}&lt;/span&gt;
               &lt;span
                 className={
-                  allowed.includes(permission.id) ? &quot;allowed&quot; : &quot;denied&quot;
+                  allowed.includes(permission.id) ? "allowed" : "denied"
                 }
               &gt;
                 {allowed.includes(permission.id) ? (
                   &lt;Check
                     size={15}
-                    aria-hidden=&quot;true&quot;
+                    aria-hidden="true"
                   /&gt;
                 ) : (
                   &lt;X
                     size={15}
-                    aria-hidden=&quot;true&quot;
+                    aria-hidden="true"
                   /&gt;
                 )}
-                {allowed.includes(permission.id) ? &quot;허용&quot; : &quot;제한&quot;}
+                {allowed.includes(permission.id) ? "허용" : "제한"}
               &lt;/span&gt;
             &lt;/div&gt;
           ))}
         &lt;/div&gt;
         &lt;div
-          className=&quot;permission-summary&quot;
-          role=&quot;status&quot;
+          className="permission-summary"
+          role="status"
         &gt;
-          {initialData.roles.find((item) =&gt; item.value === role)?.label} ·{&quot; &quot;}
+          {initialData.roles.find((item) =&gt; item.value === role)?.label} ·{" "}
           {
             initialData.permissions.filter((permission) =&gt;
               allowed.includes(permission.id),
@@ -723,15 +723,15 @@ export function SettingsView({
   }
   return (
     &lt;WorkflowExampleFrame
-      title=&quot;익숙한 리듬으로 일하세요.&quot;
-      description=&quot;미리보기의 화면 모드와 목록 밀도를 바꿔 보세요.&quot;
-      icon={&lt;Monitor aria-hidden=&quot;true&quot; /&gt;}
+      title="익숙한 리듬으로 일하세요."
+      description="미리보기의 화면 모드와 목록 밀도를 바꿔 보세요."
+      icon={&lt;Monitor aria-hidden="true" /&gt;}
     &gt;
-      &lt;Field className=&quot;flow-field&quot;&gt;
-        &lt;FieldLabel htmlFor={id + &quot;-mode&quot;}&gt;미리보기 화면 모드&lt;/FieldLabel&gt;
+      &lt;Field className="flow-field"&gt;
+        &lt;FieldLabel htmlFor={id + "-mode"}&gt;미리보기 화면 모드&lt;/FieldLabel&gt;
         &lt;WorkflowSelect
-          id={id + &quot;-mode&quot;}
-          label=&quot;미리보기 화면 모드&quot;
+          id={id + "-mode"}
+          label="미리보기 화면 모드"
           value={appearance.mode}
           options={initialData.modes}
           disabled={locked}
@@ -741,13 +741,13 @@ export function SettingsView({
           }}
         /&gt;
       &lt;/Field&gt;
-      &lt;Field className=&quot;flow-field&quot;&gt;
-        &lt;FieldLabel id={id + &quot;-density-label&quot;}&gt;목록 밀도&lt;/FieldLabel&gt;
+      &lt;Field className="flow-field"&gt;
+        &lt;FieldLabel id={id + "-density-label"}&gt;목록 밀도&lt;/FieldLabel&gt;
         &lt;ToggleGroup
-          type=&quot;single&quot;
+          type="single"
           value={appearance.density}
           disabled={locked}
-          aria-labelledby={id + &quot;-density-label&quot;}
+          aria-labelledby={id + "-density-label"}
           onValueChange={(value) =&gt; {
             if (value) {
               setAppearance((previous) =&gt; ({ ...previous, density: value }))
@@ -766,7 +766,7 @@ export function SettingsView({
         &lt;/ToggleGroup&gt;
       &lt;/Field&gt;
       &lt;div
-        className={`appearance-sample${appearance.mode === &quot;dark&quot; ? &quot; sample-dark&quot; : &quot;&quot;}${appearance.density === &quot;compact&quot; ? &quot; sample-compact&quot; : &quot;&quot;}`}
+        className={`appearance-sample${appearance.mode === "dark" ? " sample-dark" : ""}${appearance.density === "compact" ? " sample-compact" : ""}`}
       &gt;
         &lt;strong&gt;내 프로젝트&lt;/strong&gt;
         {initialData.projects.map((project) =&gt; (
@@ -777,12 +777,12 @@ export function SettingsView({
         ))}
       &lt;/div&gt;
       &lt;Button
-        type=&quot;button&quot;
-        className=&quot;flow-primary&quot;
+        type="button"
+        className="flow-primary"
         disabled={locked}
         onClick={() =&gt; void saveAppearance()}
       &gt;
-        {action.busy ? &quot;저장 중…&quot; : &quot;화면 설정 저장&quot;}
+        {action.busy ? "저장 중…" : "화면 설정 저장"}
       &lt;/Button&gt;
       {feedback(() =&gt; void saveAppearance())}
       &lt;WorkflowNote /&gt;
@@ -799,24 +799,24 @@ export function SettingsView({
 설치 위치: @components/nfunction/example-settings-1/WorkflowExampleFrame.tsx
 
 ```
-&quot;use client&quot;
+"use client"
 
 /** 공통 화면 틀입니다. SettingsExample/OnboardingExample과 같은 폴더에 두세요.
  * 아래 workflow-example.css import가 화면의 간격·반응형·상태 표시를 담당합니다.
  * 이 TSX와 CSS를 함께 제공하며, 사이트 전체 CSS나 내부 데모 도우미는 필요하지 않습니다.
  */
 
-import { useEffect, useRef, useState, type ReactNode } from &quot;react&quot;
-import { Layers2 } from &quot;lucide-react&quot;
-import { FormFeedback } from &quot;@/components/ui/form-feedback&quot;
+import { useEffect, useRef, useState, type ReactNode } from "react"
+import { Layers2 } from "lucide-react"
+import { FormFeedback } from "@/components/ui/form-feedback"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from &quot;@/components/ui/select&quot;
-import &quot;./workflow-example.css&quot;
+} from "@/components/ui/select"
+import "./workflow-example.css"
 
 export function WorkflowExampleFrame({
   title,
@@ -833,24 +833,24 @@ export function WorkflowExampleFrame({
 }) {
   return (
     &lt;section
-      className={`sul-workflow-example flow-panel${wide ? &quot; flow-wide&quot; : &quot;&quot;}`}
+      className={`sul-workflow-example flow-panel${wide ? " flow-wide" : ""}`}
     &gt;
-      &lt;header className=&quot;flow-heading&quot;&gt;
-        &lt;div className=&quot;flow-icon&quot;&gt;
-          {icon ?? &lt;Layers2 aria-hidden=&quot;true&quot; /&gt;}
+      &lt;header className="flow-heading"&gt;
+        &lt;div className="flow-icon"&gt;
+          {icon ?? &lt;Layers2 aria-hidden="true" /&gt;}
         &lt;/div&gt;
         &lt;h3&gt;{title}&lt;/h3&gt;
         &lt;p&gt;{description}&lt;/p&gt;
       &lt;/header&gt;
-      &lt;div className=&quot;flow-content&quot;&gt;{children}&lt;/div&gt;
+      &lt;div className="flow-content"&gt;{children}&lt;/div&gt;
     &lt;/section&gt;
   )
 }
 export function WorkflowNote({ children }: { children?: ReactNode }) {
   return (
-    &lt;p className=&quot;demo-note&quot;&gt;
+    &lt;p className="demo-note"&gt;
       {children ??
-        &quot;샘플 데이터 · 변경 내용은 이 예제에서만 유지됩니다. 실제 저장은 호스트 콜백으로 연결하세요.&quot;}
+        "샘플 데이터 · 변경 내용은 이 예제에서만 유지됩니다. 실제 저장은 호스트 콜백으로 연결하세요."}
     &lt;/p&gt;
   )
 }
@@ -899,8 +899,8 @@ export function WorkflowSelect({
 }
 export function useWorkflowAction() {
   const [busy, setBusy] = useState(false),
-    [error, setError] = useState(&quot;&quot;),
-    [message, setMessage] = useState(&quot;&quot;)
+    [error, setError] = useState(""),
+    [message, setMessage] = useState("")
   const locked = useRef(false),
     alive = useRef(false)
   useEffect(() =&gt; {
@@ -913,8 +913,8 @@ export function useWorkflowAction() {
     if (locked.current || !alive.current) return false
     locked.current = true
     setBusy(true)
-    setError(&quot;&quot;)
-    setMessage(&quot;&quot;)
+    setError("")
+    setMessage("")
     try {
       await work()
       if (!alive.current) return false
@@ -925,7 +925,7 @@ export function useWorkflowAction() {
         setError(
           cause instanceof Error &amp;&amp; cause.message.trim()
             ? cause.message
-            : &quot;요청을 완료하지 못했습니다. 다시 시도해 주세요.&quot;,
+            : "요청을 완료하지 못했습니다. 다시 시도해 주세요.",
         )
       return false
     } finally {
@@ -935,8 +935,8 @@ export function useWorkflowAction() {
   }
   function reset() {
     if (!locked.current) {
-      setError(&quot;&quot;)
-      setMessage(&quot;&quot;)
+      setError("")
+      setMessage("")
     }
   }
   return { busy, error, message, run, reset }
@@ -949,16 +949,16 @@ export function WorkflowFeedback({
   onRetry?: () =&gt; void
 }) {
   return (
-    &lt;div className=&quot;workflow-feedback&quot;&gt;
+    &lt;div className="workflow-feedback"&gt;
       {action.busy &amp;&amp; (
         &lt;FormFeedback
-          tone=&quot;info&quot;
-          title=&quot;처리 중입니다. 잠시 기다려 주세요.&quot;
+          tone="info"
+          title="처리 중입니다. 잠시 기다려 주세요."
         /&gt;
       )}
       {action.error &amp;&amp; (
         &lt;FormFeedback
-          tone=&quot;error&quot;
+          tone="error"
           title={action.error}
           onRetry={onRetry}
           busy={action.busy}
@@ -966,7 +966,7 @@ export function WorkflowFeedback({
       )}
       {action.message &amp;&amp; (
         &lt;FormFeedback
-          tone=&quot;success&quot;
+          tone="success"
           title={action.message}
         /&gt;
       )}
@@ -975,7 +975,7 @@ export function WorkflowFeedback({
 }
 export function focusWorkflowError(root: HTMLElement | null) {
   requestAnimationFrame(() =&gt;
-    root?.querySelector&lt;HTMLElement&gt;('[aria-invalid=&quot;true&quot;]')?.focus(),
+    root?.querySelector&lt;HTMLElement&gt;('[aria-invalid="true"]')?.focus(),
   )
 }
 
@@ -1062,11 +1062,11 @@ export function focusWorkflowError(root: HTMLElement | null) {
   margin-top: var(--space-7);
 }
 
-.sul-workflow-example .flow-content [data-slot=&quot;button&quot;] {
+.sul-workflow-example .flow-content [data-slot="button"] {
   font-size: var(--font-12);
 }
 
-.sul-workflow-example .flow-content [data-slot=&quot;input&quot;] {
+.sul-workflow-example .flow-content [data-slot="input"] {
   font-size: var(--font-12);
   min-height: calc(var(--theme-control-height) * 38 / 36);
   background: var(--card);
@@ -1138,7 +1138,7 @@ export function focusWorkflowError(root: HTMLElement | null) {
   flex-wrap: wrap;
 }
 
-.sul-workflow-example .flow-content [data-slot=&quot;progress&quot;] {
+.sul-workflow-example .flow-content [data-slot="progress"] {
   height: var(--space-7);
   border-radius: calc(var(--radius) * 10 / 8);
 }
@@ -1305,7 +1305,7 @@ export function focusWorkflowError(root: HTMLElement | null) {
   color: var(--primary);
 }
 
-.sul-workflow-example .option-cards button[aria-pressed=&quot;true&quot;] {
+.sul-workflow-example .option-cards button[aria-pressed="true"] {
   border-color: var(--primary);
   background: color-mix(in srgb, var(--primary), transparent 97%);
 }
@@ -1360,7 +1360,7 @@ export function focusWorkflowError(root: HTMLElement | null) {
   text-align: left;
 }
 
-.sul-workflow-example .workspace-options &gt; button[aria-pressed=&quot;true&quot;] {
+.sul-workflow-example .workspace-options &gt; button[aria-pressed="true"] {
   border-color: var(--primary);
   background: color-mix(in srgb, var(--primary), transparent 97%);
 }
@@ -1423,7 +1423,7 @@ export function focusWorkflowError(root: HTMLElement | null) {
   text-align: left;
 }
 
-.sul-workflow-example .interest-grid button[aria-pressed=&quot;true&quot;] {
+.sul-workflow-example .interest-grid button[aria-pressed="true"] {
   border-color: var(--primary);
   color: var(--primary);
   background: color-mix(in srgb, var(--primary), transparent 93%);
@@ -1448,7 +1448,7 @@ export function focusWorkflowError(root: HTMLElement | null) {
   margin: var(--space-5) auto var(--space-22);
 }
 
-.sul-workflow-example .first-project &gt; [data-slot=&quot;button&quot;]:last-child {
+.sul-workflow-example .first-project &gt; [data-slot="button"]:last-child {
   display: flex;
   margin: var(--space-13) auto 0;
   font-size: var(--font-12);
@@ -1461,12 +1461,12 @@ export function focusWorkflowError(root: HTMLElement | null) {
   padding: 0 0 var(--space-22);
 }
 
-.sul-workflow-example .profile-avatar [data-slot=&quot;avatar&quot;] {
+.sul-workflow-example .profile-avatar [data-slot="avatar"] {
   height: var(--space-43);
   width: var(--space-43);
 }
 
-.sul-workflow-example .profile-avatar [data-slot=&quot;avatar-fallback&quot;] {
+.sul-workflow-example .profile-avatar [data-slot="avatar-fallback"] {
   font-size: var(--font-14);
   background: color-mix(in srgb, var(--primary), transparent 93%);
   color: var(--primary);
@@ -1541,18 +1541,18 @@ export function focusWorkflowError(root: HTMLElement | null) {
   border-bottom: var(--theme-border-width) solid var(--border);
 }
 
-.sul-workflow-example .team-row [data-slot=&quot;avatar&quot;] {
+.sul-workflow-example .team-row [data-slot="avatar"] {
   height: var(--space-30);
   width: var(--space-30);
   flex-shrink: 0;
 }
 
-.sul-workflow-example .team-row [data-slot=&quot;avatar-fallback&quot;] {
+.sul-workflow-example .team-row [data-slot="avatar-fallback"] {
   font-size: var(--font-12);
   background: var(--secondary);
 }
 
-.sul-workflow-example .team-row &gt; span:not([data-slot=&quot;avatar&quot;]) {
+.sul-workflow-example .team-row &gt; span:not([data-slot="avatar"]) {
   min-width: 0;
   flex: 1;
 }
@@ -1588,13 +1588,13 @@ export function focusWorkflowError(root: HTMLElement | null) {
   opacity: 0.45;
 }
 
-.sul-workflow-example .team-row &gt; [data-slot=&quot;button&quot;] {
+.sul-workflow-example .team-row &gt; [data-slot="button"] {
   height: calc(var(--theme-control-height) * 27 / 36);
   width: calc(var(--theme-control-height) * 27 / 36);
   flex-shrink: 0;
 }
 
-.sul-workflow-example .team-row &gt; [data-slot=&quot;button&quot;] svg {
+.sul-workflow-example .team-row &gt; [data-slot="button"] svg {
   width: var(--space-13);
   height: var(--space-13);
 }
@@ -1702,7 +1702,7 @@ export function focusWorkflowError(root: HTMLElement | null) {
     gap: var(--space-8);
   }
 
-  .sul-workflow-example .team-row [data-slot=&quot;avatar&quot;] {
+  .sul-workflow-example .team-row [data-slot="avatar"] {
     height: var(--space-26);
     width: var(--space-26);
   }
@@ -1749,7 +1749,7 @@ export function focusWorkflowError(root: HTMLElement | null) {
     gap: var(--space-8);
   }
 
-  .sul-workflow-example .team-row &gt; span:not([data-slot=&quot;avatar&quot;]) {
+  .sul-workflow-example .team-row &gt; span:not([data-slot="avatar"]) {
     flex: 1;
     min-width: var(--space-125);
   }
@@ -1759,7 +1759,7 @@ export function focusWorkflowError(root: HTMLElement | null) {
     width: calc(100% - var(--space-74));
   }
 
-  .sul-workflow-example .team-row &gt; [data-slot=&quot;button&quot;] {
+  .sul-workflow-example .team-row &gt; [data-slot="button"] {
     width: var(--space-26);
   }
 
@@ -1771,7 +1771,7 @@ export function focusWorkflowError(root: HTMLElement | null) {
     width: 100%;
   }
 
-  .sul-workflow-example .flow-content .flow-actions [data-slot=&quot;button&quot;] {
+  .sul-workflow-example .flow-content .flow-actions [data-slot="button"] {
     font-size: var(--font-12);
   }
 
@@ -1810,10 +1810,10 @@ export function focusWorkflowError(root: HTMLElement | null) {
   box-sizing: border-box;
 }
 
-.sul-workflow-example .flow-content [data-slot=&quot;input&quot;],
-.sul-workflow-example .flow-content [data-slot=&quot;select-trigger&quot;],
-.sul-workflow-example .flow-content [data-slot=&quot;button&quot;],
-.sul-workflow-example [data-slot=&quot;toggle-group-item&quot;] {
+.sul-workflow-example .flow-content [data-slot="input"],
+.sul-workflow-example .flow-content [data-slot="select-trigger"],
+.sul-workflow-example .flow-content [data-slot="button"],
+.sul-workflow-example [data-slot="toggle-group-item"] {
   min-height: calc(var(--theme-control-height) * 44 / 36);
   font-size: var(--font-14);
 }
@@ -1828,12 +1828,12 @@ export function focusWorkflowError(root: HTMLElement | null) {
   margin-block: 0 var(--space-20);
 }
 
-.sul-workflow-example .flow-field &gt; [data-slot=&quot;field-label&quot;] {
+.sul-workflow-example .flow-field &gt; [data-slot="field-label"] {
   margin: 0;
   font-size: var(--font-14);
 }
 
-.sul-workflow-example .flow-content [data-slot=&quot;field-error&quot;] {
+.sul-workflow-example .flow-content [data-slot="field-error"] {
   margin: 0;
   font-size: var(--font-13);
 }
@@ -1847,7 +1847,7 @@ export function focusWorkflowError(root: HTMLElement | null) {
   display: none;
 }
 
-.sul-workflow-example .workflow-feedback [data-slot=&quot;form-feedback&quot;] {
+.sul-workflow-example .workflow-feedback [data-slot="form-feedback"] {
   width: 100%;
   min-width: 0;
 }
@@ -1883,13 +1883,13 @@ export function focusWorkflowError(root: HTMLElement | null) {
   right: var(--space-15);
 }
 
-.sul-workflow-example .option-cards label[data-selected=&quot;true&quot;],
-.sul-workflow-example .workspace-options label[data-selected=&quot;true&quot;] {
+.sul-workflow-example .option-cards label[data-selected="true"],
+.sul-workflow-example .workspace-options label[data-selected="true"] {
   border-color: var(--primary);
   background: color-mix(in srgb, var(--primary), transparent 93%);
 }
 
-.sul-workflow-example label:has([data-slot=&quot;radio-group-item&quot;]:focus-visible) {
+.sul-workflow-example label:has([data-slot="radio-group-item"]:focus-visible) {
   outline: var(--space-2) solid var(--ring);
   outline-offset: var(--space-3);
 }
@@ -1938,11 +1938,11 @@ export function focusWorkflowError(root: HTMLElement | null) {
   gap: var(--space-8);
 }
 
-.sul-workflow-example .team-role [data-slot=&quot;select-trigger&quot;] {
+.sul-workflow-example .team-role [data-slot="select-trigger"] {
   width: var(--space-120);
 }
 
-.sul-workflow-example .team-row &gt; [data-slot=&quot;button&quot;] {
+.sul-workflow-example .team-row &gt; [data-slot="button"] {
   min-width: var(--space-44);
   min-height: calc(var(--theme-control-height) * 44 / 36);
 }
@@ -1956,12 +1956,12 @@ export function focusWorkflowError(root: HTMLElement | null) {
   color: var(--theme-color-b0b0b0);
 }
 
-.sul-workflow-example .first-project [data-slot=&quot;content-state&quot;] {
+.sul-workflow-example .first-project [data-slot="content-state"] {
   border: 0;
   padding: var(--space-8) 0;
 }
 
-.sul-workflow-example [data-slot=&quot;button&quot;] {
+.sul-workflow-example [data-slot="button"] {
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -1986,12 +1986,12 @@ export function focusWorkflowError(root: HTMLElement | null) {
     grid-row: 2;
   }
 
-  .sul-workflow-example .team-row &gt; [data-slot=&quot;button&quot;] {
+  .sul-workflow-example .team-row &gt; [data-slot="button"] {
     grid-column: 3;
     grid-row: 1;
   }
 
-  .sul-workflow-example .team-role [data-slot=&quot;select-trigger&quot;] {
+  .sul-workflow-example .team-role [data-slot="select-trigger"] {
     width: 100%;
   }
 
@@ -2010,12 +2010,12 @@ export function focusWorkflowError(root: HTMLElement | null) {
   font-size: var(--font-14);
 }
 
-.sul-workflow-example.workflow-remove-dialog [data-slot=&quot;button&quot;],
-.sul-workflow-example.workflow-remove-dialog [data-slot=&quot;dialog-close&quot;] {
+.sul-workflow-example.workflow-remove-dialog [data-slot="button"],
+.sul-workflow-example.workflow-remove-dialog [data-slot="dialog-close"] {
   min-height: calc(var(--theme-control-height) * 44 / 36);
 }
 
-.sul-workflow-example.workflow-remove-dialog [data-slot=&quot;dialog-close&quot;] {
+.sul-workflow-example.workflow-remove-dialog [data-slot="dialog-close"] {
   min-width: var(--space-44);
 }
 
@@ -2027,138 +2027,138 @@ export function focusWorkflowError(root: HTMLElement | null) {
 
 ```
 {
-  &quot;initialProfile&quot;: {
-    &quot;name&quot;: &quot;김지우&quot;,
-    &quot;email&quot;: &quot;jiwoo@example.com&quot;,
-    &quot;bio&quot;: &quot;좋은 제품을 함께 만듭니다.&quot;
+  "initialProfile": {
+    "name": "김지우",
+    "email": "jiwoo@example.com",
+    "bio": "좋은 제품을 함께 만듭니다."
   },
-  &quot;team&quot;: [
+  "team": [
     {
-      &quot;name&quot;: &quot;김지우&quot;,
-      &quot;email&quot;: &quot;jiwoo@example.com&quot;,
-      &quot;role&quot;: &quot;관리자&quot;
+      "name": "김지우",
+      "email": "jiwoo@example.com",
+      "role": "관리자"
     },
     {
-      &quot;name&quot;: &quot;서하린&quot;,
-      &quot;email&quot;: &quot;harin@example.com&quot;,
-      &quot;role&quot;: &quot;멤버&quot;
+      "name": "서하린",
+      "email": "harin@example.com",
+      "role": "멤버"
     },
     {
-      &quot;name&quot;: &quot;민유진&quot;,
-      &quot;email&quot;: &quot;yujin@example.com&quot;,
-      &quot;role&quot;: &quot;뷰어&quot;
+      "name": "민유진",
+      "email": "yujin@example.com",
+      "role": "뷰어"
     }
   ],
-  &quot;notifications&quot;: [
+  "notifications": [
     true,
     false,
     true
   ],
-  &quot;notificationChannels&quot;: [
+  "notificationChannels": [
     {
-      &quot;id&quot;: &quot;email&quot;,
-      &quot;title&quot;: &quot;이메일 알림&quot;,
-      &quot;text&quot;: &quot;내가 참여한 프로젝트의 변경 소식&quot;
+      "id": "email",
+      "title": "이메일 알림",
+      "text": "내가 참여한 프로젝트의 변경 소식"
     },
     {
-      &quot;id&quot;: &quot;weekly&quot;,
-      &quot;title&quot;: &quot;주간 리포트&quot;,
-      &quot;text&quot;: &quot;팀의 진행 상황을 한 주에 한 번&quot;
+      "id": "weekly",
+      "title": "주간 리포트",
+      "text": "팀의 진행 상황을 한 주에 한 번"
     },
     {
-      &quot;id&quot;: &quot;product&quot;,
-      &quot;title&quot;: &quot;제품 업데이트&quot;,
-      &quot;text&quot;: &quot;새로운 기능과 개선 소식&quot;
+      "id": "product",
+      "title": "제품 업데이트",
+      "text": "새로운 기능과 개선 소식"
     }
   ],
-  &quot;permissions&quot;: [
+  "permissions": [
     {
-      &quot;id&quot;: &quot;view&quot;,
-      &quot;label&quot;: &quot;프로젝트 보기&quot;
+      "id": "view",
+      "label": "프로젝트 보기"
     },
     {
-      &quot;id&quot;: &quot;edit&quot;,
-      &quot;label&quot;: &quot;프로젝트 수정&quot;
+      "id": "edit",
+      "label": "프로젝트 수정"
     },
     {
-      &quot;id&quot;: &quot;team&quot;,
-      &quot;label&quot;: &quot;팀원 관리&quot;
+      "id": "team",
+      "label": "팀원 관리"
     },
     {
-      &quot;id&quot;: &quot;billing&quot;,
-      &quot;label&quot;: &quot;결제 관리&quot;
+      "id": "billing",
+      "label": "결제 관리"
     }
   ],
-  &quot;roles&quot;: [
+  "roles": [
     {
-      &quot;value&quot;: &quot;관리자&quot;,
-      &quot;label&quot;: &quot;관리자&quot;,
-      &quot;permissions&quot;: [
-        &quot;view&quot;,
-        &quot;edit&quot;,
-        &quot;team&quot;,
-        &quot;billing&quot;
+      "value": "관리자",
+      "label": "관리자",
+      "permissions": [
+        "view",
+        "edit",
+        "team",
+        "billing"
       ]
     },
     {
-      &quot;value&quot;: &quot;멤버&quot;,
-      &quot;label&quot;: &quot;멤버&quot;,
-      &quot;permissions&quot;: [
-        &quot;view&quot;,
-        &quot;edit&quot;
+      "value": "멤버",
+      "label": "멤버",
+      "permissions": [
+        "view",
+        "edit"
       ]
     },
     {
-      &quot;value&quot;: &quot;뷰어&quot;,
-      &quot;label&quot;: &quot;뷰어&quot;,
-      &quot;permissions&quot;: [
-        &quot;view&quot;
+      "value": "뷰어",
+      "label": "뷰어",
+      "permissions": [
+        "view"
       ]
     }
   ],
-  &quot;defaultInviteRole&quot;: &quot;멤버&quot;,
-  &quot;initialPermissionRole&quot;: &quot;멤버&quot;,
-  &quot;currentUserEmail&quot;: &quot;jiwoo@example.com&quot;,
-  &quot;modes&quot;: [
+  "defaultInviteRole": "멤버",
+  "initialPermissionRole": "멤버",
+  "currentUserEmail": "jiwoo@example.com",
+  "modes": [
     {
-      &quot;value&quot;: &quot;light&quot;,
-      &quot;label&quot;: &quot;라이트&quot;
+      "value": "light",
+      "label": "라이트"
     },
     {
-      &quot;value&quot;: &quot;dark&quot;,
-      &quot;label&quot;: &quot;다크&quot;
+      "value": "dark",
+      "label": "다크"
     }
   ],
-  &quot;densities&quot;: [
+  "densities": [
     {
-      &quot;value&quot;: &quot;comfortable&quot;,
-      &quot;label&quot;: &quot;편안하게&quot;
+      "value": "comfortable",
+      "label": "편안하게"
     },
     {
-      &quot;value&quot;: &quot;compact&quot;,
-      &quot;label&quot;: &quot;촘촘하게&quot;
+      "value": "compact",
+      "label": "촘촘하게"
     }
   ],
-  &quot;projects&quot;: [
+  "projects": [
     {
-      &quot;id&quot;: &quot;1&quot;,
-      &quot;name&quot;: &quot;브랜드 리뉴얼&quot;,
-      &quot;status&quot;: &quot;진행 중&quot;
+      "id": "1",
+      "name": "브랜드 리뉴얼",
+      "status": "진행 중"
     },
     {
-      &quot;id&quot;: &quot;2&quot;,
-      &quot;name&quot;: &quot;웹사이트 v2&quot;,
-      &quot;status&quot;: &quot;진행 중&quot;
+      "id": "2",
+      "name": "웹사이트 v2",
+      "status": "진행 중"
     },
     {
-      &quot;id&quot;: &quot;3&quot;,
-      &quot;name&quot;: &quot;고객 인터뷰&quot;,
-      &quot;status&quot;: &quot;진행 중&quot;
+      "id": "3",
+      "name": "고객 인터뷰",
+      "status": "진행 중"
     }
   ],
-  &quot;initialAppearance&quot;: {
-    &quot;mode&quot;: &quot;light&quot;,
-    &quot;density&quot;: &quot;comfortable&quot;
+  "initialAppearance": {
+    "mode": "light",
+    "density": "comfortable"
   }
 }
 
@@ -2170,226 +2170,226 @@ export function focusWorkflowError(root: HTMLElement | null) {
 
 ```
 {
-  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
-  &quot;title&quot;: &quot;settings-demo portable workflow samples&quot;,
-  &quot;type&quot;: &quot;object&quot;,
-  &quot;additionalProperties&quot;: false,
-  &quot;required&quot;: [
-    &quot;initialProfile&quot;,
-    &quot;team&quot;,
-    &quot;notifications&quot;,
-    &quot;notificationChannels&quot;,
-    &quot;permissions&quot;,
-    &quot;roles&quot;,
-    &quot;defaultInviteRole&quot;,
-    &quot;initialPermissionRole&quot;,
-    &quot;currentUserEmail&quot;,
-    &quot;modes&quot;,
-    &quot;densities&quot;,
-    &quot;projects&quot;,
-    &quot;initialAppearance&quot;
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "settings-demo portable workflow samples",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "initialProfile",
+    "team",
+    "notifications",
+    "notificationChannels",
+    "permissions",
+    "roles",
+    "defaultInviteRole",
+    "initialPermissionRole",
+    "currentUserEmail",
+    "modes",
+    "densities",
+    "projects",
+    "initialAppearance"
   ],
-  &quot;properties&quot;: {
-    &quot;initialProfile&quot;: {
-      &quot;type&quot;: &quot;object&quot;,
-      &quot;additionalProperties&quot;: false,
-      &quot;required&quot;: [
-        &quot;name&quot;,
-        &quot;email&quot;,
-        &quot;bio&quot;
+  "properties": {
+    "initialProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "email",
+        "bio"
       ],
-      &quot;properties&quot;: {
-        &quot;name&quot;: {
-          &quot;type&quot;: &quot;string&quot;
+      "properties": {
+        "name": {
+          "type": "string"
         },
-        &quot;email&quot;: {
-          &quot;type&quot;: &quot;string&quot;
+        "email": {
+          "type": "string"
         },
-        &quot;bio&quot;: {
-          &quot;type&quot;: &quot;string&quot;
+        "bio": {
+          "type": "string"
         }
       }
     },
-    &quot;team&quot;: {
-      &quot;type&quot;: &quot;array&quot;,
-      &quot;items&quot;: {
-        &quot;type&quot;: &quot;object&quot;,
-        &quot;additionalProperties&quot;: false,
-        &quot;required&quot;: [
-          &quot;name&quot;,
-          &quot;email&quot;,
-          &quot;role&quot;
+    "team": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "email",
+          "role"
         ],
-        &quot;properties&quot;: {
-          &quot;name&quot;: {
-            &quot;type&quot;: &quot;string&quot;
+        "properties": {
+          "name": {
+            "type": "string"
           },
-          &quot;email&quot;: {
-            &quot;type&quot;: &quot;string&quot;
+          "email": {
+            "type": "string"
           },
-          &quot;role&quot;: {
-            &quot;type&quot;: &quot;string&quot;
+          "role": {
+            "type": "string"
           }
         }
       }
     },
-    &quot;notifications&quot;: {
-      &quot;type&quot;: &quot;array&quot;,
-      &quot;items&quot;: {
-        &quot;type&quot;: &quot;boolean&quot;
+    "notifications": {
+      "type": "array",
+      "items": {
+        "type": "boolean"
       }
     },
-    &quot;notificationChannels&quot;: {
-      &quot;type&quot;: &quot;array&quot;,
-      &quot;items&quot;: {
-        &quot;type&quot;: &quot;object&quot;,
-        &quot;additionalProperties&quot;: false,
-        &quot;required&quot;: [
-          &quot;id&quot;,
-          &quot;title&quot;,
-          &quot;text&quot;
+    "notificationChannels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "text"
         ],
-        &quot;properties&quot;: {
-          &quot;id&quot;: {
-            &quot;type&quot;: &quot;string&quot;
+        "properties": {
+          "id": {
+            "type": "string"
           },
-          &quot;title&quot;: {
-            &quot;type&quot;: &quot;string&quot;
+          "title": {
+            "type": "string"
           },
-          &quot;text&quot;: {
-            &quot;type&quot;: &quot;string&quot;
+          "text": {
+            "type": "string"
           }
         }
       }
     },
-    &quot;permissions&quot;: {
-      &quot;type&quot;: &quot;array&quot;,
-      &quot;items&quot;: {
-        &quot;type&quot;: &quot;object&quot;,
-        &quot;additionalProperties&quot;: false,
-        &quot;required&quot;: [
-          &quot;id&quot;,
-          &quot;label&quot;
+    "permissions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label"
         ],
-        &quot;properties&quot;: {
-          &quot;id&quot;: {
-            &quot;type&quot;: &quot;string&quot;
+        "properties": {
+          "id": {
+            "type": "string"
           },
-          &quot;label&quot;: {
-            &quot;type&quot;: &quot;string&quot;
+          "label": {
+            "type": "string"
           }
         }
       }
     },
-    &quot;roles&quot;: {
-      &quot;type&quot;: &quot;array&quot;,
-      &quot;items&quot;: {
-        &quot;type&quot;: &quot;object&quot;,
-        &quot;additionalProperties&quot;: false,
-        &quot;required&quot;: [
-          &quot;value&quot;,
-          &quot;label&quot;,
-          &quot;permissions&quot;
+    "roles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value",
+          "label",
+          "permissions"
         ],
-        &quot;properties&quot;: {
-          &quot;value&quot;: {
-            &quot;type&quot;: &quot;string&quot;
+        "properties": {
+          "value": {
+            "type": "string"
           },
-          &quot;label&quot;: {
-            &quot;type&quot;: &quot;string&quot;
+          "label": {
+            "type": "string"
           },
-          &quot;permissions&quot;: {
-            &quot;type&quot;: &quot;array&quot;,
-            &quot;items&quot;: {
-              &quot;type&quot;: &quot;string&quot;
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
             }
           }
         }
       }
     },
-    &quot;defaultInviteRole&quot;: {
-      &quot;type&quot;: &quot;string&quot;
+    "defaultInviteRole": {
+      "type": "string"
     },
-    &quot;initialPermissionRole&quot;: {
-      &quot;type&quot;: &quot;string&quot;
+    "initialPermissionRole": {
+      "type": "string"
     },
-    &quot;currentUserEmail&quot;: {
-      &quot;type&quot;: &quot;string&quot;
+    "currentUserEmail": {
+      "type": "string"
     },
-    &quot;modes&quot;: {
-      &quot;type&quot;: &quot;array&quot;,
-      &quot;items&quot;: {
-        &quot;type&quot;: &quot;object&quot;,
-        &quot;additionalProperties&quot;: false,
-        &quot;required&quot;: [
-          &quot;value&quot;,
-          &quot;label&quot;
+    "modes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value",
+          "label"
         ],
-        &quot;properties&quot;: {
-          &quot;value&quot;: {
-            &quot;type&quot;: &quot;string&quot;
+        "properties": {
+          "value": {
+            "type": "string"
           },
-          &quot;label&quot;: {
-            &quot;type&quot;: &quot;string&quot;
+          "label": {
+            "type": "string"
           }
         }
       }
     },
-    &quot;densities&quot;: {
-      &quot;type&quot;: &quot;array&quot;,
-      &quot;items&quot;: {
-        &quot;type&quot;: &quot;object&quot;,
-        &quot;additionalProperties&quot;: false,
-        &quot;required&quot;: [
-          &quot;value&quot;,
-          &quot;label&quot;
+    "densities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value",
+          "label"
         ],
-        &quot;properties&quot;: {
-          &quot;value&quot;: {
-            &quot;type&quot;: &quot;string&quot;
+        "properties": {
+          "value": {
+            "type": "string"
           },
-          &quot;label&quot;: {
-            &quot;type&quot;: &quot;string&quot;
+          "label": {
+            "type": "string"
           }
         }
       }
     },
-    &quot;projects&quot;: {
-      &quot;type&quot;: &quot;array&quot;,
-      &quot;items&quot;: {
-        &quot;type&quot;: &quot;object&quot;,
-        &quot;additionalProperties&quot;: false,
-        &quot;required&quot;: [
-          &quot;id&quot;,
-          &quot;name&quot;,
-          &quot;status&quot;
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "status"
         ],
-        &quot;properties&quot;: {
-          &quot;id&quot;: {
-            &quot;type&quot;: &quot;string&quot;
+        "properties": {
+          "id": {
+            "type": "string"
           },
-          &quot;name&quot;: {
-            &quot;type&quot;: &quot;string&quot;
+          "name": {
+            "type": "string"
           },
-          &quot;status&quot;: {
-            &quot;type&quot;: &quot;string&quot;
+          "status": {
+            "type": "string"
           }
         }
       }
     },
-    &quot;initialAppearance&quot;: {
-      &quot;type&quot;: &quot;object&quot;,
-      &quot;additionalProperties&quot;: false,
-      &quot;required&quot;: [
-        &quot;mode&quot;,
-        &quot;density&quot;
+    "initialAppearance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "density"
       ],
-      &quot;properties&quot;: {
-        &quot;mode&quot;: {
-          &quot;type&quot;: &quot;string&quot;
+      "properties": {
+        "mode": {
+          "type": "string"
         },
-        &quot;density&quot;: {
-          &quot;type&quot;: &quot;string&quot;
+        "density": {
+          "type": "string"
         }
       }
     }
@@ -2403,21 +2403,21 @@ export function focusWorkflowError(root: HTMLElement | null) {
 ```
 export type SettingsData = typeof sampleData
 
-export type SettingsProfile = SettingsData[&quot;initialProfile&quot;]
+export type SettingsProfile = SettingsData["initialProfile"]
 
-export type SettingsMember = SettingsData[&quot;team&quot;][number]
+export type SettingsMember = SettingsData["team"][number]
 
 export type SettingsChange =
-  | { kind: &quot;profile&quot;; value: SettingsProfile; original: SettingsProfile }
-  | { kind: &quot;notifications&quot;; value: boolean[]; original: boolean[] }
+  | { kind: "profile"; value: SettingsProfile; original: SettingsProfile }
+  | { kind: "notifications"; value: boolean[]; original: boolean[] }
   | {
-      kind: &quot;appearance&quot;
+      kind: "appearance"
       value: { mode: string; density: string }
       original: { mode: string; density: string }
     }
-  | { kind: &quot;invite&quot;; value: SettingsMember }
-  | { kind: &quot;role&quot;; email: string; role: string; original: SettingsMember }
-  | { kind: &quot;remove&quot;; member: SettingsMember }
+  | { kind: "invite"; value: SettingsMember }
+  | { kind: "role"; email: string; role: string; original: SettingsMember }
+  | { kind: "remove"; member: SettingsMember }
 
 export type SettingsViewProps = {
   variant: number
@@ -2428,7 +2428,7 @@ export type SettingsViewProps = {
 }
 ```
 
-## 설치 파일
+## 원본 파일
 
 - @components/nfunction/example-settings-1/NotificationSettingsExample.tsx
 - @components/nfunction/example-settings-1/settings-shared.tsx
@@ -2437,7 +2437,5 @@ export type SettingsViewProps = {
 - @components/nfunction/example-settings-1/settings-demo.samples.json
 - @components/nfunction/example-settings-1/settings-demo.schema.json
 
-MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
-
-원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).
-</pre></article></html>
+MCP는 선택 사항입니다. MCP가 없어도 위 설치 명령과 예제로 사용할 수 있습니다. 네트워크나 프로젝트 파일 접근이 없으면 적용했다고 주장하지 말고 필요한 작업을 안내하세요.
+</pre>

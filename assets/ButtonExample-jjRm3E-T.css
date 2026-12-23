@@ -1,0 +1,101 @@
+.sul-button-example {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: var(--space-32) var(--space-16) var(--space-16);
+  color: var(--foreground);
+  text-align: center;
+}
+
+.sul-button-example .button-example-overline {
+  font-size: var(--font-12);
+  letter-spacing: 0.12em;
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+}
+
+.sul-button-example .button-example-focus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--space-120);
+}
+
+.sul-button-example [data-slot="button"] {
+  max-width: 100%;
+  height: auto;
+  min-height: calc(var(--theme-control-height) * 44 / 36);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.sul-button-example .button-example-description,
+.sul-button-example .button-example-note {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-14);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.sul-button-example .button-example-focus [data-size="default"] {
+  min-height: calc(var(--theme-control-height) * 48 / 36);
+}
+
+.sul-button-example .button-example-focus [data-size="lg"] {
+  min-height: calc(var(--theme-control-height) * 52 / 36);
+}
+
+.sul-button-example .button-example-context {
+  width: 100%;
+  max-width: var(--space-360);
+  margin: var(--space-32) auto 0;
+  overflow: hidden;
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  background: var(--card);
+  text-align: left;
+}
+
+.sul-button-example .button-example-context > span {
+  display: block;
+  padding: var(--space-12) var(--space-16);
+  border-bottom: var(--theme-border-width) solid var(--border);
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: var(--font-12);
+}
+
+.sul-button-example .button-example-context > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-16);
+}
+
+.sul-button-example .button-example-context > div > span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--foreground);
+  font-size: var(--font-14);
+}
+
+.sul-button-example .button-example-context > div > span > svg {
+  width: var(--space-16);
+  height: var(--space-16);
+  flex-shrink: 0;
+}
+
+.sul-button-example .button-example-feedback {
+  max-width: var(--space-360);
+  margin: var(--space-20) auto 0;
+  text-align: left;
+}
+
+.sul-button-example .button-example-feedback [data-slot="alert-description"] {
+  margin-top: var(--space-12);
+}

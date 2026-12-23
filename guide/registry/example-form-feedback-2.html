@@ -1,49 +1,49 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>폼 검증·알림 · 읽기 전용 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 폼 검증·알림 · 읽기 전용
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFunction usage</title><pre style="white-space:pre-wrap;overflow-wrap:anywhere"># NFunction — 폼 검증·알림 · 읽기 전용
 
-ID: example-form-feedback-2
+항목 ID: example-form-feedback-2
 
 Form Feedback 입력 오류부터 저장 실패와 재시도까지 연결합니다. Form Feedback 조합 입력 버튼 범위 선택 검증 알림
 
 ## 설치
 
-React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+React·TypeScript·Tailwind v4 프로젝트에서 NFunction 전용 도구로 설치하세요. 먼저 npx nfunction-saas-ui-mcp@0.1.0-beta.2 init 으로 nfunction-ui.json을 만들고 경로·별칭을 기존 프로젝트에 맞추세요. add 명령에 --dry-run을 붙이면 변경 파일만 확인합니다. 사용자 수정 파일은 보호하며 --overwrite를 명시할 때만 백업 후 교체합니다. update 명령은 선택한 패키지 버전을 재적용합니다. 유료 API 호출은 없습니다.
 
 ```
-npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-form-feedback-2.json
+npx nfunction-saas-ui-mcp@0.1.0-beta.2 add example-form-feedback-2
 ```
 
-Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-form-feedback-2.json
+원본 Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-form-feedback-2.json
 
-TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+전용 TSX·CSS 및 필요한 지원 파일을 함께 설치합니다. 경로의 @components·@ui·@lib·@hooks는 대상 nfunction-ui.json의 경로·별칭을 따릅니다. src/theme.css도 설치됩니다. 사용 중인 전역 CSS에서 이 파일을 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 변경점을 확인해 병합하세요.
 
 ## 사용 예제
 
-아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+아래 예제는 공개 기본 설정입니다. 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 실제 데이터·라우터·API는 호스트에서 연결합니다.
 
 ### ReadOnlyFormExample.tsx
 
 설치 위치: @components/nfunction/example-form-feedback-2/ReadOnlyFormExample.tsx
 
 ```
-&quot;use client&quot;
+"use client"
 
 /** 폼 검증·알림 · 읽기 전용
  * ReadOnlyFormExample.tsx는 선택한 예제 하나의 진입 파일입니다.
  * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
  */
 
-import sampleData from &quot;./form-feedback-example.samples.json&quot;
-import { useId, useRef, useState } from &quot;react&quot;
-import { Button } from &quot;@/components/ui/button&quot;
-import { Input } from &quot;@/components/ui/input&quot;
+import sampleData from "./form-feedback-example.samples.json"
+import { useId, useRef, useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import {
   Field,
   FieldGroup,
   FieldLabel,
   FieldDescription,
   FieldError,
-} from &quot;@/components/ui/field&quot;
-import { FormFeedback } from &quot;@/components/ui/form-feedback&quot;
+} from "@/components/ui/field"
+import { FormFeedback } from "@/components/ui/form-feedback"
 type Draft = {
   name: string
   email: string
@@ -61,7 +61,7 @@ export default function ReadOnlyFormExample({ onSave }: Props) {
   const [errors, setErrors] = useState&lt;Partial&lt;Draft&gt;&gt;({}),
     [busy, setBusy] = useState(false)
   const [feedback, setFeedback] = useState&lt;{
-    tone: &quot;success&quot; | &quot;error&quot;
+    tone: "success" | "error"
     title: string
   } | null&gt;(null)
   const readOnly = true
@@ -69,17 +69,17 @@ export default function ReadOnlyFormExample({ onSave }: Props) {
     if (lock.current || readOnly) return
     const value = { name: draft.name.trim(), email: draft.email.trim() }
     const next = {
-      name: value.name ? &quot;&quot; : &quot;팀 이름을 입력하세요.&quot;,
+      name: value.name ? "" : "팀 이름을 입력하세요.",
       email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email)
-        ? &quot;&quot;
-        : &quot;올바른 이메일을 입력하세요.&quot;,
+        ? ""
+        : "올바른 이메일을 입력하세요.",
     }
     setErrors(next)
     setFeedback(null)
     if (next.name || next.email) {
       requestAnimationFrame(() =&gt;
         form.current
-          ?.querySelector&lt;HTMLElement&gt;('[aria-invalid=&quot;true&quot;]')
+          ?.querySelector&lt;HTMLElement&gt;('[aria-invalid="true"]')
           ?.focus(),
       )
       return
@@ -91,14 +91,14 @@ export default function ReadOnlyFormExample({ onSave }: Props) {
       else {
         await new Promise((resolve) =&gt; setTimeout(resolve, 450))
       }
-      setFeedback({ tone: &quot;success&quot;, title: &quot;팀 설정을 저장했습니다.&quot; })
+      setFeedback({ tone: "success", title: "팀 설정을 저장했습니다." })
     } catch (error) {
       setFeedback({
-        tone: &quot;error&quot;,
+        tone: "error",
         title:
           error instanceof Error
             ? error.message
-            : &quot;저장하지 못했습니다. 다시 시도하세요.&quot;,
+            : "저장하지 못했습니다. 다시 시도하세요.",
       })
     } finally {
       lock.current = false
@@ -107,13 +107,13 @@ export default function ReadOnlyFormExample({ onSave }: Props) {
   }
   function update(key: keyof Draft, value: string) {
     setDraft((previous) =&gt; ({ ...previous, [key]: value }))
-    setErrors((previous) =&gt; ({ ...previous, [key]: &quot;&quot; }))
+    setErrors((previous) =&gt; ({ ...previous, [key]: "" }))
     setFeedback(null)
   }
   return (
     &lt;form
       ref={form}
-      className=&quot;mx-auto grid w-full max-w-lg gap-5 p-4&quot;
+      className="mx-auto grid w-full max-w-lg gap-5 p-4"
       noValidate
       aria-busy={busy}
       onSubmit={(event) =&gt; {
@@ -122,54 +122,54 @@ export default function ReadOnlyFormExample({ onSave }: Props) {
       }}
     &gt;
       {
-        &lt;FormFeedback title=&quot;읽기 전용 예제&quot;&gt;
+        &lt;FormFeedback title="읽기 전용 예제"&gt;
           입력과 저장은 서비스 권한에 맞춰 제한합니다.
         &lt;/FormFeedback&gt;
       }
       &lt;FieldGroup&gt;
         &lt;Field data-invalid={!!errors.name}&gt;
-          &lt;FieldLabel htmlFor={id + &quot;-name&quot;}&gt;팀 이름&lt;/FieldLabel&gt;
+          &lt;FieldLabel htmlFor={id + "-name"}&gt;팀 이름&lt;/FieldLabel&gt;
           &lt;Input
-            id={id + &quot;-name&quot;}
+            id={id + "-name"}
             required
             maxLength={60}
             readOnly={readOnly}
             disabled={busy}
             value={draft.name}
             aria-invalid={!!errors.name}
-            aria-describedby={errors.name ? id + &quot;-name-error&quot; : undefined}
-            onChange={(event) =&gt; update(&quot;name&quot;, event.target.value)}
+            aria-describedby={errors.name ? id + "-name-error" : undefined}
+            onChange={(event) =&gt; update("name", event.target.value)}
           /&gt;
-          &lt;FieldError id={id + &quot;-name-error&quot;}&gt;{errors.name}&lt;/FieldError&gt;
+          &lt;FieldError id={id + "-name-error"}&gt;{errors.name}&lt;/FieldError&gt;
         &lt;/Field&gt;
         &lt;Field data-invalid={!!errors.email}&gt;
-          &lt;FieldLabel htmlFor={id + &quot;-email&quot;}&gt;연락 이메일&lt;/FieldLabel&gt;
+          &lt;FieldLabel htmlFor={id + "-email"}&gt;연락 이메일&lt;/FieldLabel&gt;
           &lt;Input
-            id={id + &quot;-email&quot;}
-            type=&quot;email&quot;
+            id={id + "-email"}
+            type="email"
             required
             maxLength={254}
-            autoComplete=&quot;email&quot;
+            autoComplete="email"
             readOnly={readOnly}
             disabled={busy}
             value={draft.email}
             aria-invalid={!!errors.email}
             aria-describedby={
-              id + &quot;-hint&quot; + (errors.email ? &quot; &quot; + id + &quot;-email-error&quot; : &quot;&quot;)
+              id + "-hint" + (errors.email ? " " + id + "-email-error" : "")
             }
-            onChange={(event) =&gt; update(&quot;email&quot;, event.target.value)}
+            onChange={(event) =&gt; update("email", event.target.value)}
           /&gt;
-          &lt;FieldDescription id={id + &quot;-hint&quot;}&gt;
+          &lt;FieldDescription id={id + "-hint"}&gt;
             test@example.com 같은 샘플 주소로 확인하세요.
           &lt;/FieldDescription&gt;
-          &lt;FieldError id={id + &quot;-email-error&quot;}&gt;{errors.email}&lt;/FieldError&gt;
+          &lt;FieldError id={id + "-email-error"}&gt;{errors.email}&lt;/FieldError&gt;
         &lt;/Field&gt;
       &lt;/FieldGroup&gt;
       &lt;Button
-        type=&quot;submit&quot;
+        type="submit"
         disabled={busy || readOnly}
       &gt;
-        {busy ? &quot;저장 중…&quot; : &quot;팀 설정 저장&quot;}
+        {busy ? "저장 중…" : "팀 설정 저장"}
       &lt;/Button&gt;
       {feedback &amp;&amp; (
         &lt;FormFeedback
@@ -177,13 +177,13 @@ export default function ReadOnlyFormExample({ onSave }: Props) {
           title={feedback.title}
           busy={busy}
           onDismiss={() =&gt; setFeedback(null)}
-          onRetry={feedback.tone === &quot;error&quot; ? () =&gt; void save() : undefined}
+          onRetry={feedback.tone === "error" ? () =&gt; void save() : undefined}
         /&gt;
       )}
-      &lt;p className=&quot;text-sm text-muted-foreground&quot;&gt;
+      &lt;p className="text-sm text-muted-foreground"&gt;
         {onSave
-          ? &quot;호스트에서 전달한 저장 콜백을 실행합니다.&quot;
-          : &quot;화면 메모리 예제입니다. 실제 저장은 onSave에 연결하세요.&quot;}
+          ? "호스트에서 전달한 저장 콜백을 실행합니다."
+          : "화면 메모리 예제입니다. 실제 저장은 onSave에 연결하세요."}
       &lt;/p&gt;
     &lt;/form&gt;
   )
@@ -197,9 +197,9 @@ export default function ReadOnlyFormExample({ onSave }: Props) {
 
 ```
 {
-  &quot;draft&quot;: {
-    &quot;name&quot;: &quot;&quot;,
-    &quot;email&quot;: &quot;&quot;
+  "draft": {
+    "name": "",
+    "email": ""
   }
 }
 
@@ -211,27 +211,27 @@ export default function ReadOnlyFormExample({ onSave }: Props) {
 
 ```
 {
-  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
-  &quot;title&quot;: &quot;form-feedback-example preview samples&quot;,
-  &quot;type&quot;: &quot;object&quot;,
-  &quot;additionalProperties&quot;: false,
-  &quot;required&quot;: [
-    &quot;draft&quot;
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "form-feedback-example preview samples",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "draft"
   ],
-  &quot;properties&quot;: {
-    &quot;draft&quot;: {
-      &quot;type&quot;: &quot;object&quot;,
-      &quot;additionalProperties&quot;: false,
-      &quot;required&quot;: [
-        &quot;name&quot;,
-        &quot;email&quot;
+  "properties": {
+    "draft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "email"
       ],
-      &quot;properties&quot;: {
-        &quot;name&quot;: {
-          &quot;type&quot;: &quot;string&quot;
+      "properties": {
+        "name": {
+          "type": "string"
         },
-        &quot;email&quot;: {
-          &quot;type&quot;: &quot;string&quot;
+        "email": {
+          "type": "string"
         }
       }
     }
@@ -246,13 +246,11 @@ export default function ReadOnlyFormExample({ onSave }: Props) {
 
 ```
 
-## 설치 파일
+## 원본 파일
 
 - @components/nfunction/example-form-feedback-2/ReadOnlyFormExample.tsx
 - @components/nfunction/example-form-feedback-2/form-feedback-example.samples.json
 - @components/nfunction/example-form-feedback-2/form-feedback-example.schema.json
 
-MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
-
-원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).
-</pre></article></html>
+MCP는 선택 사항입니다. MCP가 없어도 위 설치 명령과 예제로 사용할 수 있습니다. 네트워크나 프로젝트 파일 접근이 없으면 적용했다고 주장하지 말고 필요한 작업을 안내하세요.
+</pre>

@@ -1,49 +1,49 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>알림·팝업 · 알림 센터 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 알림·팝업 · 알림 센터
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFunction usage</title><pre style="white-space:pre-wrap;overflow-wrap:anywhere"># NFunction — 알림·팝업 · 알림 센터
 
-ID: example-feedback-2
+항목 ID: example-feedback-2
 
 Feedback 현재 상태와 다음 행동을 분명하게. feedback toast alert modal dialog empty skeleton 알림 삭제 확인 오류 로딩
 
 ## 설치
 
-React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+React·TypeScript·Tailwind v4 프로젝트에서 NFunction 전용 도구로 설치하세요. 먼저 npx nfunction-saas-ui-mcp@0.1.0-beta.2 init 으로 nfunction-ui.json을 만들고 경로·별칭을 기존 프로젝트에 맞추세요. add 명령에 --dry-run을 붙이면 변경 파일만 확인합니다. 사용자 수정 파일은 보호하며 --overwrite를 명시할 때만 백업 후 교체합니다. update 명령은 선택한 패키지 버전을 재적용합니다. 유료 API 호출은 없습니다.
 
 ```
-npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-feedback-2.json
+npx nfunction-saas-ui-mcp@0.1.0-beta.2 add example-feedback-2
 ```
 
-Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-feedback-2.json
+원본 Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-feedback-2.json
 
-TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+전용 TSX·CSS 및 필요한 지원 파일을 함께 설치합니다. 경로의 @components·@ui·@lib·@hooks는 대상 nfunction-ui.json의 경로·별칭을 따릅니다. src/theme.css도 설치됩니다. 사용 중인 전역 CSS에서 이 파일을 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 변경점을 확인해 병합하세요.
 
 ## 사용 예제
 
-아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+아래 예제는 공개 기본 설정입니다. 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 실제 데이터·라우터·API는 호스트에서 연결합니다.
 
 ### NotificationCenterExample.tsx
 
 설치 위치: @components/nfunction/example-feedback-2/NotificationCenterExample.tsx
 
 ```
-&quot;use client&quot;
+"use client"
 
 /** 알림·팝업 · 알림 센터
  * NotificationCenterExample.tsx는 선택한 예제 하나의 진입 파일입니다.
  * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
  */
 
-import { useRef, useState } from &quot;react&quot;
-import { CheckCheck } from &quot;lucide-react&quot;
-import { Button } from &quot;@/components/ui/button&quot;
-import { FormFeedback } from &quot;@/components/ui/form-feedback&quot;
-import { FeedbackExampleFrame } from &quot;./FeedbackExampleFrame&quot;
+import { useRef, useState } from "react"
+import { CheckCheck } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { FormFeedback } from "@/components/ui/form-feedback"
+import { FeedbackExampleFrame } from "./FeedbackExampleFrame"
 import {
   feedbackRecords,
   useFeedbackRequest,
   type FeedbackRequestContext,
-} from &quot;./feedback-request&quot;
-import sampleData from &quot;./notification-center.samples.json&quot;
-export { FeedbackActionError } from &quot;./feedback-request&quot;
+} from "./feedback-request"
+import sampleData from "./notification-center.samples.json"
+export { FeedbackActionError } from "./feedback-request"
 export type FeedbackNotification = {
   id: string
   title: string
@@ -108,14 +108,14 @@ export default function NotificationCenterExample({
   }
   return (
     &lt;FeedbackExampleFrame
-      title=&quot;팀의 소식을 놓치지 않게.&quot;
-      description=&quot;읽음 처리와 읽지 않은 알림 필터를 사용해 보세요.&quot;
+      title="팀의 소식을 놓치지 않게."
+      description="읽음 처리와 읽지 않은 알림 필터를 사용해 보세요."
     &gt;
-      &lt;div className=&quot;sul-feedback-tools&quot;&gt;
+      &lt;div className="sul-feedback-tools"&gt;
         &lt;Button
           ref={filterButton}
-          type=&quot;button&quot;
-          variant=&quot;outline&quot;
+          type="button"
+          variant="outline"
           aria-pressed={filtered}
           disabled={disabled || request.busy}
           onClick={() =&gt; {
@@ -126,27 +126,27 @@ export default function NotificationCenterExample({
           읽지 않음 {unread.length}
         &lt;/Button&gt;
         &lt;Button
-          type=&quot;button&quot;
-          variant=&quot;ghost&quot;
+          type="button"
+          variant="ghost"
           disabled={disabled || request.busy || !unread.length}
           onClick={() =&gt; mark(unread.map((entry) =&gt; entry.id))}
         &gt;
-          &lt;CheckCheck aria-hidden=&quot;true&quot; /&gt;
+          &lt;CheckCheck aria-hidden="true" /&gt;
           모두 읽음
         &lt;/Button&gt;
       &lt;/div&gt;
       &lt;p
-        className=&quot;sul-feedback-quiet&quot;
-        role=&quot;status&quot;
+        className="sul-feedback-quiet"
+        role="status"
       &gt;
         {request.busy
-          ? &quot;읽음 상태를 저장하는 중입니다…&quot;
-          : &quot;읽지 않은 알림 &quot; + unread.length + &quot;개&quot;}
+          ? "읽음 상태를 저장하는 중입니다…"
+          : "읽지 않은 알림 " + unread.length + "개"}
       &lt;/p&gt;
       {request.error &amp;&amp; (
         &lt;FormFeedback
-          tone=&quot;error&quot;
-          title=&quot;읽음 상태를 저장하지 못했습니다.&quot;
+          tone="error"
+          title="읽음 상태를 저장하지 못했습니다."
           onRetry={() =&gt; mark(lastIds.current)}
           busy={disabled || request.busy}
         &gt;
@@ -154,37 +154,37 @@ export default function NotificationCenterExample({
         &lt;/FormFeedback&gt;
       )}
       &lt;div
-        className=&quot;sul-feedback-notifications&quot;
+        className="sul-feedback-notifications"
         aria-busy={request.busy}
       &gt;
         {visible.map((entry) =&gt; (
           &lt;Button
-            type=&quot;button&quot;
-            variant=&quot;ghost&quot;
-            className=&quot;sul-feedback-notification&quot;
+            type="button"
+            variant="ghost"
+            className="sul-feedback-notification"
             key={entry.id}
             data-read={read.has(entry.id)}
             disabled={disabled || request.busy}
             onClick={() =&gt; mark([entry.id])}
           &gt;
             &lt;span
-              className=&quot;sul-feedback-dot&quot;
-              aria-hidden=&quot;true&quot;
+              className="sul-feedback-dot"
+              aria-hidden="true"
             /&gt;
             &lt;span&gt;
               &lt;strong&gt;{entry.title}&lt;/strong&gt;
               &lt;small&gt;{entry.text}&lt;/small&gt;
               &lt;small&gt;
-                {read.has(entry.id) ? &quot;읽음&quot; : &quot;읽지 않음&quot;} · {entry.time}
+                {read.has(entry.id) ? "읽음" : "읽지 않음"} · {entry.time}
               &lt;/small&gt;
             &lt;/span&gt;
           &lt;/Button&gt;
         ))}
         {!visible.length &amp;&amp; (
-          &lt;p className=&quot;sul-feedback-quiet&quot;&gt;
+          &lt;p className="sul-feedback-quiet"&gt;
             {entries.length
-              ? &quot;읽지 않은 알림이 없습니다.&quot;
-              : &quot;아직 도착한 알림이 없습니다.&quot;}
+              ? "읽지 않은 알림이 없습니다."
+              : "아직 도착한 알림이 없습니다."}
           &lt;/p&gt;
         )}
       &lt;/div&gt;
@@ -199,28 +199,28 @@ export default function NotificationCenterExample({
 설치 위치: @components/nfunction/example-feedback-2/feedback-request.ts
 
 ```
-&quot;use client&quot;
+"use client"
 
-import { useCallback, useEffect, useRef, useState } from &quot;react&quot;
+import { useCallback, useEffect, useRef, useState } from "react"
 
 export type FeedbackRequestContext = { signal: AbortSignal }
 /** 사용자에게 공개해도 되는 오류만 이 타입으로 전달하세요. */
 export class FeedbackActionError extends Error {}
 
 /** 중복 실행을 막고 취소·화면 해제 후 도착한 결과를 무시합니다. */
-export function useFeedbackRequest(disabled = false, resourceKey = &quot;&quot;) {
+export function useFeedbackRequest(disabled = false, resourceKey = "") {
   const active = useRef&lt;AbortController | null&gt;(null)
   const mounted = useRef(false)
   const [status, setStatus] = useState&lt;
-    &quot;idle&quot; | &quot;loading&quot; | &quot;error&quot; | &quot;success&quot;
-  &gt;(&quot;idle&quot;)
-  const [error, setError] = useState(&quot;&quot;)
+    "idle" | "loading" | "error" | "success"
+  &gt;("idle")
+  const [error, setError] = useState("")
   const cancel = useCallback(() =&gt; {
     active.current?.abort()
     active.current = null
     if (mounted.current) {
-      setStatus(&quot;idle&quot;)
-      setError(&quot;&quot;)
+      setStatus("idle")
+      setError("")
     }
   }, [])
   useEffect(() =&gt; {
@@ -241,8 +241,8 @@ export function useFeedbackRequest(disabled = false, resourceKey = &quot;&quot;)
     if (disabled || active.current || !mounted.current) return
     const controller = new AbortController()
     active.current = controller
-    setStatus(&quot;loading&quot;)
-    setError(&quot;&quot;)
+    setStatus("loading")
+    setError("")
     try {
       await task({ signal: controller.signal })
       if (
@@ -252,7 +252,7 @@ export function useFeedbackRequest(disabled = false, resourceKey = &quot;&quot;)
       )
         return
       active.current = null
-      setStatus(&quot;success&quot;)
+      setStatus("success")
       success?.()
     } catch (failure) {
       if (
@@ -265,12 +265,12 @@ export function useFeedbackRequest(disabled = false, resourceKey = &quot;&quot;)
       setError(
         failure instanceof FeedbackActionError
           ? failure.message
-          : &quot;처리하지 못했습니다. 잠시 후 다시 시도해 주세요.&quot;,
+          : "처리하지 못했습니다. 잠시 후 다시 시도해 주세요.",
       )
-      setStatus(&quot;error&quot;)
+      setStatus("error")
     }
   }
-  return { status, error, busy: status === &quot;loading&quot;, run, cancel }
+  return { status, error, busy: status === "loading", run, cancel }
 }
 
 export function feedbackRecords&lt;T extends { id: string }&gt;(
@@ -280,7 +280,7 @@ export function feedbackRecords&lt;T extends { id: string }&gt;(
   return records.filter((record) =&gt; {
     if (
       !record ||
-      typeof record.id !== &quot;string&quot; ||
+      typeof record.id !== "string" ||
       !record.id.trim() ||
       seen.has(record.id)
     )
@@ -294,18 +294,18 @@ export function feedbackRecords&lt;T extends { id: string }&gt;(
 export function feedbackDemoDelay(signal: AbortSignal, milliseconds = 700) {
   return new Promise&lt;void&gt;((resolve, reject) =&gt; {
     if (signal.aborted) {
-      reject(new DOMException(&quot;취소됨&quot;, &quot;AbortError&quot;))
+      reject(new DOMException("취소됨", "AbortError"))
       return
     }
     const abort = () =&gt; {
       clearTimeout(timer)
-      reject(new DOMException(&quot;취소됨&quot;, &quot;AbortError&quot;))
+      reject(new DOMException("취소됨", "AbortError"))
     }
     const timer = setTimeout(() =&gt; {
-      signal.removeEventListener(&quot;abort&quot;, abort)
+      signal.removeEventListener("abort", abort)
       resolve()
     }, milliseconds)
-    signal.addEventListener(&quot;abort&quot;, abort, { once: true })
+    signal.addEventListener("abort", abort, { once: true })
   })
 }
 
@@ -316,12 +316,12 @@ export function feedbackDemoDelay(signal: AbortSignal, milliseconds = 700) {
 설치 위치: @components/nfunction/example-feedback-2/FeedbackExampleFrame.tsx
 
 ```
-&quot;use client&quot;
+"use client"
 
 /** 공통 화면 틀과 feedback-example.css는 피드백 사용 예제의 필수 파일입니다. */
-import { useId, type ReactNode } from &quot;react&quot;
-import { Bell } from &quot;lucide-react&quot;
-import &quot;./feedback-example.css&quot;
+import { useId, type ReactNode } from "react"
+import { Bell } from "lucide-react"
+import "./feedback-example.css"
 
 export function FeedbackExampleFrame({
   title,
@@ -335,18 +335,18 @@ export function FeedbackExampleFrame({
   const id = useId()
   return (
     &lt;section
-      className=&quot;sul-feedback-example&quot;
+      className="sul-feedback-example"
       aria-labelledby={id}
     &gt;
-      &lt;header className=&quot;sul-feedback-heading&quot;&gt;
-        &lt;span className=&quot;sul-feedback-icon&quot;&gt;
-          &lt;Bell aria-hidden=&quot;true&quot; /&gt;
+      &lt;header className="sul-feedback-heading"&gt;
+        &lt;span className="sul-feedback-icon"&gt;
+          &lt;Bell aria-hidden="true" /&gt;
         &lt;/span&gt;
         &lt;h3 id={id}&gt;{title}&lt;/h3&gt;
         &lt;p&gt;{description}&lt;/p&gt;
       &lt;/header&gt;
-      &lt;div className=&quot;sul-feedback-content&quot;&gt;{children}&lt;/div&gt;
-      &lt;p className=&quot;sul-feedback-note&quot;&gt;
+      &lt;div className="sul-feedback-content"&gt;{children}&lt;/div&gt;
+      &lt;p className="sul-feedback-note"&gt;
         기본 예제의 알림 상태는 화면 메모리에서 유지됩니다. 실제 서비스의 알림
         내용과 상태는 props·콜백으로 연결하세요.
       &lt;/p&gt;
@@ -423,8 +423,8 @@ export function FeedbackExampleFrame({
   max-width: 100%;
 }
 
-.sul-feedback-example [data-slot=&quot;toggle-group-item&quot;],
-.sul-feedback-example [data-slot=&quot;button&quot;] {
+.sul-feedback-example [data-slot="toggle-group-item"],
+.sul-feedback-example [data-slot="button"] {
   min-height: calc(var(--theme-control-height) * 44 / 36);
 }
 
@@ -443,7 +443,7 @@ export function FeedbackExampleFrame({
   overflow-wrap: anywhere;
 }
 
-.sul-feedback-inline-alert [data-slot=&quot;alert-description&quot;] {
+.sul-feedback-inline-alert [data-slot="alert-description"] {
   color: var(--foreground);
 }
 
@@ -472,7 +472,7 @@ export function FeedbackExampleFrame({
   }
 }
 
-.sul-feedback-inline-alert [data-slot=&quot;alert-title&quot;] {
+.sul-feedback-inline-alert [data-slot="alert-title"] {
   display: block;
   overflow: visible;
   -webkit-line-clamp: unset;
@@ -550,7 +550,7 @@ export function FeedbackExampleFrame({
   border-radius: 50%;
   background: var(--primary);
 }
-.sul-feedback-notification[data-read=&quot;true&quot;] .sul-feedback-dot {
+.sul-feedback-notification[data-read="true"] .sul-feedback-dot {
   background: var(--muted-foreground);
 }
 .sul-feedback-projects {
@@ -577,7 +577,7 @@ export function FeedbackExampleFrame({
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.sul-feedback-example [data-slot=&quot;alert-title&quot;] {
+.sul-feedback-example [data-slot="alert-title"] {
   display: block;
   overflow: visible;
   -webkit-line-clamp: unset;
@@ -595,7 +595,7 @@ export function FeedbackExampleFrame({
   background: var(--destructive);
   color: var(--theme-white);
 }
-.sul-feedback-dialog [data-slot=&quot;alert-title&quot;] {
+.sul-feedback-dialog [data-slot="alert-title"] {
   display: block;
   overflow: visible;
   -webkit-line-clamp: unset;
@@ -609,24 +609,24 @@ export function FeedbackExampleFrame({
 
 ```
 {
-  &quot;notifications&quot;: [
+  "notifications": [
     {
-      &quot;id&quot;: &quot;invite&quot;,
-      &quot;title&quot;: &quot;프로젝트 초대를 받았어요.&quot;,
-      &quot;text&quot;: &quot;김지우님이 브랜드 리뉴얼에 초대했어요.&quot;,
-      &quot;time&quot;: &quot;방금&quot;
+      "id": "invite",
+      "title": "프로젝트 초대를 받았어요.",
+      "text": "김지우님이 브랜드 리뉴얼에 초대했어요.",
+      "time": "방금"
     },
     {
-      &quot;id&quot;: &quot;review&quot;,
-      &quot;title&quot;: &quot;리뷰가 도착했어요.&quot;,
-      &quot;text&quot;: &quot;와이어프레임에 새 의견이 달렸어요.&quot;,
-      &quot;time&quot;: &quot;10분 전&quot;
+      "id": "review",
+      "title": "리뷰가 도착했어요.",
+      "text": "와이어프레임에 새 의견이 달렸어요.",
+      "time": "10분 전"
     },
     {
-      &quot;id&quot;: &quot;report&quot;,
-      &quot;title&quot;: &quot;주간 리포트가 준비됐어요.&quot;,
-      &quot;text&quot;: &quot;이번 주 팀의 성과를 확인해 보세요.&quot;,
-      &quot;time&quot;: &quot;1시간 전&quot;
+      "id": "report",
+      "title": "주간 리포트가 준비됐어요.",
+      "text": "이번 주 팀의 성과를 확인해 보세요.",
+      "time": "1시간 전"
     }
   ]
 }
@@ -639,41 +639,41 @@ export function FeedbackExampleFrame({
 
 ```
 {
-  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
-  &quot;title&quot;: &quot;notification-center&quot;,
-  &quot;type&quot;: &quot;object&quot;,
-  &quot;additionalProperties&quot;: false,
-  &quot;required&quot;: [
-    &quot;notifications&quot;
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "notification-center",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "notifications"
   ],
-  &quot;properties&quot;: {
-    &quot;notifications&quot;: {
-      &quot;type&quot;: &quot;array&quot;,
-      &quot;items&quot;: {
-        &quot;type&quot;: &quot;object&quot;,
-        &quot;additionalProperties&quot;: false,
-        &quot;required&quot;: [
-          &quot;id&quot;,
-          &quot;title&quot;,
-          &quot;text&quot;,
-          &quot;time&quot;
+  "properties": {
+    "notifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "text",
+          "time"
         ],
-        &quot;properties&quot;: {
-          &quot;id&quot;: {
-            &quot;type&quot;: &quot;string&quot;,
-            &quot;minLength&quot;: 1
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
           },
-          &quot;title&quot;: {
-            &quot;type&quot;: &quot;string&quot;,
-            &quot;minLength&quot;: 1
+          "title": {
+            "type": "string",
+            "minLength": 1
           },
-          &quot;text&quot;: {
-            &quot;type&quot;: &quot;string&quot;,
-            &quot;minLength&quot;: 1
+          "text": {
+            "type": "string",
+            "minLength": 1
           },
-          &quot;time&quot;: {
-            &quot;type&quot;: &quot;string&quot;,
-            &quot;minLength&quot;: 1
+          "time": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }
@@ -709,7 +709,7 @@ export type NotificationCenterProps = {
 export type FeedbackRequestContext = { signal: AbortSignal }
 ```
 
-## 설치 파일
+## 원본 파일
 
 - @components/nfunction/example-feedback-2/NotificationCenterExample.tsx
 - @components/nfunction/example-feedback-2/feedback-request.ts
@@ -718,7 +718,5 @@ export type FeedbackRequestContext = { signal: AbortSignal }
 - @components/nfunction/example-feedback-2/notification-center.samples.json
 - @components/nfunction/example-feedback-2/notification-center.schema.json
 
-MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
-
-원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).
-</pre></article></html>
+MCP는 선택 사항입니다. MCP가 없어도 위 설치 명령과 예제로 사용할 수 있습니다. 네트워크나 프로젝트 파일 접근이 없으면 적용했다고 주장하지 말고 필요한 작업을 안내하세요.
+</pre>

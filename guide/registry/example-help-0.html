@@ -1,60 +1,60 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>툴팁·팝오버 · 툴팁 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 툴팁·팝오버 · 툴팁
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFunction usage</title><pre style="white-space:pre-wrap;overflow-wrap:anywhere"># NFunction — 툴팁·팝오버 · 툴팁
 
-ID: example-help-0
+항목 ID: example-help-0
 
 Tooltip &amp; Popover 설명과 작은 작업을 가장 가까운 곳에. tooltip popover 도움말 설명 호버 카드 툴팁 팝오버
 
 ## 설치
 
-React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+React·TypeScript·Tailwind v4 프로젝트에서 NFunction 전용 도구로 설치하세요. 먼저 npx nfunction-saas-ui-mcp@0.1.0-beta.2 init 으로 nfunction-ui.json을 만들고 경로·별칭을 기존 프로젝트에 맞추세요. add 명령에 --dry-run을 붙이면 변경 파일만 확인합니다. 사용자 수정 파일은 보호하며 --overwrite를 명시할 때만 백업 후 교체합니다. update 명령은 선택한 패키지 버전을 재적용합니다. 유료 API 호출은 없습니다.
 
 ```
-npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-help-0.json
+npx nfunction-saas-ui-mcp@0.1.0-beta.2 add example-help-0
 ```
 
-Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-help-0.json
+원본 Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-help-0.json
 
-TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+전용 TSX·CSS 및 필요한 지원 파일을 함께 설치합니다. 경로의 @components·@ui·@lib·@hooks는 대상 nfunction-ui.json의 경로·별칭을 따릅니다. src/theme.css도 설치됩니다. 사용 중인 전역 CSS에서 이 파일을 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 변경점을 확인해 병합하세요.
 
 ## 사용 예제
 
-아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+아래 예제는 공개 기본 설정입니다. 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 실제 데이터·라우터·API는 호스트에서 연결합니다.
 
 ### ContextTooltipExample.tsx
 
 설치 위치: @components/nfunction/example-help-0/ContextTooltipExample.tsx
 
 ```
-&quot;use client&quot;
+"use client"
 
 /** 툴팁·팝오버 · 툴팁
  * ContextTooltipExample.tsx는 선택한 예제 하나의 진입 파일입니다.
  * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
  */
 
-import { useRef, useState } from &quot;react&quot;
-import { Archive, Star } from &quot;lucide-react&quot;
-import { Button } from &quot;@/components/ui/button&quot;
+import { useRef, useState } from "react"
+import { Archive, Star } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import {
   Tooltip,
   TooltipProvider,
   TooltipTrigger,
   TooltipContent,
-} from &quot;@/components/ui/tooltip&quot;
+} from "@/components/ui/tooltip"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from &quot;@/components/ui/popover&quot;
-import { HelpExampleFrame } from &quot;./HelpExampleFrame&quot;
+} from "@/components/ui/popover"
+import { HelpExampleFrame } from "./HelpExampleFrame"
 import {
   HelpResult,
   useHelpRequest,
   useHelpScopeReset,
   type HelpRequestContext,
-} from &quot;./help-shared&quot;
-import sampleData from &quot;./context-tooltip.samples.json&quot;
-export { HelpActionError } from &quot;./help-shared&quot;
+} from "./help-shared"
+import sampleData from "./context-tooltip.samples.json"
+export { HelpActionError } from "./help-shared"
 export type TooltipLabels = {
   favorite: string
   archive: string
@@ -87,8 +87,8 @@ export default function ContextTooltipExample({
   onToggleFavorite,
   onArchive,
   onRestore,
-  accountKey = &quot;demo&quot;,
-  resetKey = &quot;&quot;,
+  accountKey = "demo",
+  resetKey = "",
   disabled = false,
 }: ContextTooltipProps = {}) {
   const [localFavorite, setLocalFavorite] = useState(false),
@@ -99,34 +99,34 @@ export default function ContextTooltipExample({
   const scope = JSON.stringify([accountKey, resetKey]),
     request = useHelpRequest(disabled, scope)
   const last = useRef&lt;{
-    kind: &quot;favorite&quot; | &quot;archive&quot; | &quot;restore&quot;
+    kind: "favorite" | "archive" | "restore"
     next?: boolean
-  }&gt;({ kind: &quot;favorite&quot; })
+  }&gt;({ kind: "favorite" })
   useHelpScopeReset(scope, () =&gt; {
     setLocalFavorite(false)
     setLocalArchived(false)
     setHelpOpen(false)
   })
-  function act(kind: &quot;favorite&quot; | &quot;archive&quot; | &quot;restore&quot;, next = !saved) {
+  function act(kind: "favorite" | "archive" | "restore", next = !saved) {
     if (
-      (kind === &quot;archive&quot; &amp;&amp; stored) ||
-      (kind === &quot;restore&quot; &amp;&amp; onArchive &amp;&amp; !onRestore)
+      (kind === "archive" &amp;&amp; stored) ||
+      (kind === "restore" &amp;&amp; onArchive &amp;&amp; !onRestore)
     )
       return
     last.current = { kind, next }
     void request.run(
       (context) =&gt;
-        kind === &quot;favorite&quot;
+        kind === "favorite"
           ? onToggleFavorite?.(next, context)
-          : kind === &quot;archive&quot;
+          : kind === "archive"
             ? onArchive?.(context)
             : onRestore?.(context),
       () =&gt; {
-        if (kind === &quot;favorite&quot;) {
+        if (kind === "favorite") {
           if (favorite === undefined) setLocalFavorite(next)
           onFavoriteChange?.(next)
         } else {
-          const value = kind === &quot;archive&quot;
+          const value = kind === "archive"
           if (archived === undefined) setLocalArchived(value)
           onArchivedChange?.(value)
         }
@@ -135,46 +135,46 @@ export default function ContextTooltipExample({
   }
   return (
     &lt;HelpExampleFrame
-      title=&quot;짧은 설명이 필요한 순간.&quot;
-      description=&quot;아이콘에 마우스를 올리거나 Tab으로 초점을 이동해 보세요.&quot;
+      title="짧은 설명이 필요한 순간."
+      description="아이콘에 마우스를 올리거나 Tab으로 초점을 이동해 보세요."
     &gt;
       &lt;TooltipProvider delayDuration={200}&gt;
-        &lt;div className=&quot;sul-help-tools&quot;&gt;
+        &lt;div className="sul-help-tools"&gt;
           &lt;Tooltip&gt;
             &lt;TooltipTrigger asChild&gt;
               &lt;Button
-                type=&quot;button&quot;
-                size=&quot;icon&quot;
-                variant=&quot;outline&quot;
+                type="button"
+                size="icon"
+                variant="outline"
                 aria-label={labels.favorite}
                 aria-pressed={saved}
                 disabled={disabled || request.busy}
-                onClick={() =&gt; act(&quot;favorite&quot;)}
+                onClick={() =&gt; act("favorite")}
               &gt;
                 &lt;Star
-                  aria-hidden=&quot;true&quot;
-                  fill={saved ? &quot;currentColor&quot; : &quot;none&quot;}
+                  aria-hidden="true"
+                  fill={saved ? "currentColor" : "none"}
                 /&gt;
               &lt;/Button&gt;
             &lt;/TooltipTrigger&gt;
-            &lt;TooltipContent className=&quot;sul-help-tooltip&quot;&gt;
+            &lt;TooltipContent className="sul-help-tooltip"&gt;
               {saved ? labels.removeHint : labels.saveHint}
             &lt;/TooltipContent&gt;
           &lt;/Tooltip&gt;
           &lt;Tooltip&gt;
             &lt;TooltipTrigger asChild&gt;
               &lt;Button
-                type=&quot;button&quot;
-                size=&quot;icon&quot;
-                variant=&quot;outline&quot;
+                type="button"
+                size="icon"
+                variant="outline"
                 aria-label={labels.archive}
                 disabled={disabled || request.busy || stored}
-                onClick={() =&gt; act(&quot;archive&quot;)}
+                onClick={() =&gt; act("archive")}
               &gt;
-                &lt;Archive aria-hidden=&quot;true&quot; /&gt;
+                &lt;Archive aria-hidden="true" /&gt;
               &lt;/Button&gt;
             &lt;/TooltipTrigger&gt;
-            &lt;TooltipContent className=&quot;sul-help-tooltip&quot;&gt;
+            &lt;TooltipContent className="sul-help-tooltip"&gt;
               {labels.archiveHint}
             &lt;/TooltipContent&gt;
           &lt;/Tooltip&gt;
@@ -184,23 +184,23 @@ export default function ContextTooltipExample({
           &gt;
             &lt;PopoverTrigger asChild&gt;
               &lt;Button
-                type=&quot;button&quot;
-                variant=&quot;outline&quot;
+                type="button"
+                variant="outline"
                 disabled={disabled}
               &gt;
                 동작 설명
               &lt;/Button&gt;
             &lt;/PopoverTrigger&gt;
             &lt;PopoverContent
-              className=&quot;sul-help-popover&quot;
-              aria-label=&quot;아이콘 동작 설명&quot;
+              className="sul-help-popover"
+              aria-label="아이콘 동작 설명"
             &gt;
               &lt;h4&gt;아이콘 동작 설명&lt;/h4&gt;
               &lt;p&gt;즐겨찾기: {labels.saveHint}&lt;/p&gt;
               &lt;p&gt;보관: {labels.archiveHint}&lt;/p&gt;
               &lt;Button
-                type=&quot;button&quot;
-                variant=&quot;outline&quot;
+                type="button"
+                variant="outline"
                 onClick={() =&gt; setHelpOpen(false)}
               &gt;
                 도움말 닫기
@@ -210,20 +210,20 @@ export default function ContextTooltipExample({
         &lt;/div&gt;
       &lt;/TooltipProvider&gt;
       &lt;p
-        role=&quot;status&quot;
-        className=&quot;sul-help-quiet&quot;
+        role="status"
+        className="sul-help-quiet"
       &gt;
-        {saved ? &quot;즐겨찾기에 저장했습니다.&quot; : &quot;즐겨찾기에 저장하지 않았습니다.&quot;}{&quot; &quot;}
-        {stored ? &quot;프로젝트를 보관했습니다.&quot; : &quot;&quot;}
+        {saved ? "즐겨찾기에 저장했습니다." : "즐겨찾기에 저장하지 않았습니다."}{" "}
+        {stored ? "프로젝트를 보관했습니다." : ""}
       &lt;/p&gt;
       {stored &amp;&amp; (!onArchive || onRestore) &amp;&amp; (
         &lt;Button
-          type=&quot;button&quot;
-          variant=&quot;outline&quot;
+          type="button"
+          variant="outline"
           disabled={disabled || request.busy}
-          onClick={() =&gt; act(&quot;restore&quot;)}
+          onClick={() =&gt; act("restore")}
         &gt;
-          {onRestore ? &quot;보관 복원&quot; : &quot;예제 보관 취소&quot;}
+          {onRestore ? "보관 복원" : "예제 보관 취소"}
         &lt;/Button&gt;
       )}
       &lt;HelpResult
@@ -242,29 +242,29 @@ export default function ContextTooltipExample({
 설치 위치: @components/nfunction/example-help-0/help-shared.tsx
 
 ```
-&quot;use client&quot;
+"use client"
 
-import { FormFeedback } from &quot;@/components/ui/form-feedback&quot;
-import { useCallback, useEffect, useRef, useState } from &quot;react&quot;
+import { FormFeedback } from "@/components/ui/form-feedback"
+import { useCallback, useEffect, useRef, useState } from "react"
 
 export type HelpRequestContext = { signal: AbortSignal }
 /** 사용자에게 공개해도 되는 오류만 이 타입으로 전달하세요. */
 export class HelpActionError extends Error {}
 
 /** 중복 실행을 막고 취소·화면 해제 후 도착한 결과를 무시합니다. */
-export function useHelpRequest(disabled = false, resourceKey = &quot;&quot;) {
+export function useHelpRequest(disabled = false, resourceKey = "") {
   const active = useRef&lt;AbortController | null&gt;(null)
   const mounted = useRef(false)
   const [status, setStatus] = useState&lt;
-    &quot;idle&quot; | &quot;loading&quot; | &quot;error&quot; | &quot;success&quot;
-  &gt;(&quot;idle&quot;)
-  const [error, setError] = useState(&quot;&quot;)
+    "idle" | "loading" | "error" | "success"
+  &gt;("idle")
+  const [error, setError] = useState("")
   const cancel = useCallback(() =&gt; {
     active.current?.abort()
     active.current = null
     if (mounted.current) {
-      setStatus(&quot;idle&quot;)
-      setError(&quot;&quot;)
+      setStatus("idle")
+      setError("")
     }
   }, [])
   useEffect(() =&gt; {
@@ -285,8 +285,8 @@ export function useHelpRequest(disabled = false, resourceKey = &quot;&quot;) {
     if (disabled || active.current || !mounted.current) return
     const controller = new AbortController()
     active.current = controller
-    setStatus(&quot;loading&quot;)
-    setError(&quot;&quot;)
+    setStatus("loading")
+    setError("")
     try {
       await task({ signal: controller.signal })
       if (
@@ -296,7 +296,7 @@ export function useHelpRequest(disabled = false, resourceKey = &quot;&quot;) {
       )
         return
       active.current = null
-      setStatus(&quot;success&quot;)
+      setStatus("success")
       success?.()
     } catch (failure) {
       if (
@@ -309,12 +309,12 @@ export function useHelpRequest(disabled = false, resourceKey = &quot;&quot;) {
       setError(
         failure instanceof HelpActionError
           ? failure.message
-          : &quot;처리하지 못했습니다. 잠시 후 다시 시도해 주세요.&quot;,
+          : "처리하지 못했습니다. 잠시 후 다시 시도해 주세요.",
       )
-      setStatus(&quot;error&quot;)
+      setStatus("error")
     }
   }
-  return { status, error, busy: status === &quot;loading&quot;, run, cancel }
+  return { status, error, busy: status === "loading", run, cancel }
 }
 
 export function helpRecords&lt;T extends { id: string }&gt;(
@@ -324,7 +324,7 @@ export function helpRecords&lt;T extends { id: string }&gt;(
   return records.filter((record) =&gt; {
     if (
       !record ||
-      typeof record.id !== &quot;string&quot; ||
+      typeof record.id !== "string" ||
       !record.id.trim() ||
       seen.has(record.id)
     )
@@ -375,8 +375,8 @@ export function HelpResult({
   if (request.busy)
     return (
       &lt;p
-        role=&quot;status&quot;
-        className=&quot;sul-help-quiet&quot;
+        role="status"
+        className="sul-help-quiet"
       &gt;
         처리 중입니다…
       &lt;/p&gt;
@@ -384,32 +384,32 @@ export function HelpResult({
   if (request.error)
     return (
       &lt;FormFeedback
-        tone=&quot;error&quot;
-        title=&quot;처리하지 못했습니다.&quot;
+        tone="error"
+        title="처리하지 못했습니다."
         onRetry={retry}
         busy={disabled}
       &gt;
         {request.error}
       &lt;/FormFeedback&gt;
     )
-  return request.status === &quot;success&quot; &amp;&amp; success ? (
+  return request.status === "success" &amp;&amp; success ? (
     &lt;p
-      role=&quot;status&quot;
-      className=&quot;sul-help-quiet&quot;
+      role="status"
+      className="sul-help-quiet"
     &gt;
       {success}
     &lt;/p&gt;
   ) : null
 }
 export type HelpSettings = {
-  density: &quot;comfortable&quot; | &quot;compact&quot;
+  density: "comfortable" | "compact"
   charts: boolean
 }
 export function validHelpSettings(value: HelpSettings) {
   return (
     !!value &amp;&amp;
-    [&quot;comfortable&quot;, &quot;compact&quot;].includes(value.density) &amp;&amp;
-    typeof value.charts === &quot;boolean&quot;
+    ["comfortable", "compact"].includes(value.density) &amp;&amp;
+    typeof value.charts === "boolean"
   )
 }
 export type HelpMember = {
@@ -426,8 +426,8 @@ export function validHelpMember(
 ): value is HelpMember {
   return (
     !!value &amp;&amp;
-    [&quot;id&quot;, &quot;name&quot;, &quot;role&quot;, &quot;team&quot;, &quot;status&quot;, &quot;bio&quot;, &quot;initials&quot;].every(
-      (key) =&gt; typeof value[key as keyof HelpMember] === &quot;string&quot;,
+    ["id", "name", "role", "team", "status", "bio", "initials"].every(
+      (key) =&gt; typeof value[key as keyof HelpMember] === "string",
     ) &amp;&amp;
     !!value.id.trim() &amp;&amp;
     !!value.name.trim()
@@ -441,10 +441,10 @@ export function validHelpMember(
 설치 위치: @components/nfunction/example-help-0/HelpExampleFrame.tsx
 
 ```
-&quot;use client&quot;
-import { useId, type ReactNode } from &quot;react&quot;
-import { HelpCircle } from &quot;lucide-react&quot;
-import &quot;./help-example.css&quot;
+"use client"
+import { useId, type ReactNode } from "react"
+import { HelpCircle } from "lucide-react"
+import "./help-example.css"
 export function HelpExampleFrame({
   title,
   description,
@@ -457,16 +457,16 @@ export function HelpExampleFrame({
   const id = useId()
   return (
     &lt;section
-      className=&quot;sul-help-example&quot;
+      className="sul-help-example"
       aria-labelledby={id}
     &gt;
-      &lt;header className=&quot;sul-help-heading&quot;&gt;
-        &lt;HelpCircle aria-hidden=&quot;true&quot; /&gt;
+      &lt;header className="sul-help-heading"&gt;
+        &lt;HelpCircle aria-hidden="true" /&gt;
         &lt;h3 id={id}&gt;{title}&lt;/h3&gt;
         &lt;p&gt;{description}&lt;/p&gt;
       &lt;/header&gt;
-      &lt;div className=&quot;sul-help-content&quot;&gt;{children}&lt;/div&gt;
-      &lt;p className=&quot;sul-help-note&quot;&gt;
+      &lt;div className="sul-help-content"&gt;{children}&lt;/div&gt;
+      &lt;p className="sul-help-note"&gt;
         아이콘의 이름과 주요 상태는 설명을 열지 않아도 확인할 수 있습니다.
       &lt;/p&gt;
     &lt;/section&gt;
@@ -530,13 +530,13 @@ export function HelpExampleFrame({
   align-items: center;
   min-width: 0;
 }
-.sul-help-example button:not([role=&quot;switch&quot;]),
-.sul-help-popover button:not([role=&quot;switch&quot;]),
-.sul-help-popover [data-slot=&quot;select-trigger&quot;] {
+.sul-help-example button:not([role="switch"]),
+.sul-help-popover button:not([role="switch"]),
+.sul-help-popover [data-slot="select-trigger"] {
   min-height: calc(var(--theme-control-height) * 44 / 36);
 }
-.sul-help-example button:not([role=&quot;switch&quot;]),
-.sul-help-popover button:not([role=&quot;switch&quot;]) {
+.sul-help-example button:not([role="switch"]),
+.sul-help-popover button:not([role="switch"]) {
   height: auto;
   white-space: normal;
   padding-block: var(--space-10);
@@ -621,10 +621,10 @@ export function HelpExampleFrame({
   overflow-wrap: anywhere;
   line-height: 1.7;
 }
-.sul-help-settings-preview[data-density=&quot;compact&quot;] {
+.sul-help-settings-preview[data-density="compact"] {
   gap: var(--space-10);
 }
-.sul-help-settings-preview[data-density=&quot;compact&quot;] &gt; p {
+.sul-help-settings-preview[data-density="compact"] &gt; p {
   padding-block: var(--space-6);
 }
 .sul-help-chart {
@@ -645,7 +645,7 @@ export function HelpExampleFrame({
   gap: var(--space-10);
   min-width: 0;
 }
-.sul-help-field [data-slot=&quot;select-trigger&quot;] {
+.sul-help-field [data-slot="select-trigger"] {
   width: 100%;
 }
 .sul-help-switch {
@@ -671,7 +671,7 @@ export function HelpExampleFrame({
   gap: var(--space-14);
   padding: var(--space-16);
 }
-.sul-help-member-trigger &gt; span:not([data-slot=&quot;avatar&quot;]) {
+.sul-help-member-trigger &gt; span:not([data-slot="avatar"]) {
   display: grid;
   gap: var(--space-5);
   min-width: 0;
@@ -690,12 +690,12 @@ export function HelpExampleFrame({
   min-width: 0;
   text-align: center;
 }
-.sul-help-member-card &gt; span:not([data-slot=&quot;avatar&quot;]) {
+.sul-help-member-card &gt; span:not([data-slot="avatar"]) {
   color: var(--muted-foreground);
   font-size: var(--font-13);
   line-height: 1.8;
 }
-.sul-help-member-card [data-slot=&quot;button&quot;] {
+.sul-help-member-card [data-slot="button"] {
   width: 100%;
 }
 .sul-help-note {
@@ -709,7 +709,7 @@ export function HelpExampleFrame({
   outline: var(--space-2) solid var(--ring);
   outline-offset: var(--space-4);
 }
-.sul-help-popover [data-slot=&quot;alert-title&quot;] {
+.sul-help-popover [data-slot="alert-title"] {
   display: block;
   overflow: visible;
   -webkit-line-clamp: unset;
@@ -726,8 +726,8 @@ export function HelpExampleFrame({
   }
 }
 
-.sul-help-example button[data-size=&quot;icon&quot;],
-.sul-help-popover button[data-size=&quot;icon&quot;] {
+.sul-help-example button[data-size="icon"],
+.sul-help-popover button[data-size="icon"] {
   min-width: var(--space-44);
 }
 
@@ -739,12 +739,12 @@ export function HelpExampleFrame({
 
 ```
 {
-  &quot;labels&quot;: {
-    &quot;favorite&quot;: &quot;프로젝트 즐겨찾기&quot;,
-    &quot;archive&quot;: &quot;프로젝트 보관&quot;,
-    &quot;saveHint&quot;: &quot;자주 쓰는 프로젝트에 저장&quot;,
-    &quot;removeHint&quot;: &quot;즐겨찾기에서 해제&quot;,
-    &quot;archiveHint&quot;: &quot;프로젝트를 보관함으로 이동&quot;
+  "labels": {
+    "favorite": "프로젝트 즐겨찾기",
+    "archive": "프로젝트 보관",
+    "saveHint": "자주 쓰는 프로젝트에 저장",
+    "removeHint": "즐겨찾기에서 해제",
+    "archiveHint": "프로젝트를 보관함으로 이동"
   }
 }
 
@@ -756,48 +756,48 @@ export function HelpExampleFrame({
 
 ```
 {
-  &quot;type&quot;: &quot;object&quot;,
-  &quot;additionalProperties&quot;: false,
-  &quot;required&quot;: [
-    &quot;labels&quot;
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "labels"
   ],
-  &quot;properties&quot;: {
-    &quot;labels&quot;: {
-      &quot;type&quot;: &quot;object&quot;,
-      &quot;additionalProperties&quot;: false,
-      &quot;required&quot;: [
-        &quot;favorite&quot;,
-        &quot;archive&quot;,
-        &quot;saveHint&quot;,
-        &quot;removeHint&quot;,
-        &quot;archiveHint&quot;
+  "properties": {
+    "labels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "favorite",
+        "archive",
+        "saveHint",
+        "removeHint",
+        "archiveHint"
       ],
-      &quot;properties&quot;: {
-        &quot;favorite&quot;: {
-          &quot;type&quot;: &quot;string&quot;,
-          &quot;minLength&quot;: 1
+      "properties": {
+        "favorite": {
+          "type": "string",
+          "minLength": 1
         },
-        &quot;archive&quot;: {
-          &quot;type&quot;: &quot;string&quot;,
-          &quot;minLength&quot;: 1
+        "archive": {
+          "type": "string",
+          "minLength": 1
         },
-        &quot;saveHint&quot;: {
-          &quot;type&quot;: &quot;string&quot;,
-          &quot;minLength&quot;: 1
+        "saveHint": {
+          "type": "string",
+          "minLength": 1
         },
-        &quot;removeHint&quot;: {
-          &quot;type&quot;: &quot;string&quot;,
-          &quot;minLength&quot;: 1
+        "removeHint": {
+          "type": "string",
+          "minLength": 1
         },
-        &quot;archiveHint&quot;: {
-          &quot;type&quot;: &quot;string&quot;,
-          &quot;minLength&quot;: 1
+        "archiveHint": {
+          "type": "string",
+          "minLength": 1
         }
       }
     }
   },
-  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
-  &quot;title&quot;: &quot;context-tooltip&quot;
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "context-tooltip"
 }
 
 ```
@@ -841,7 +841,7 @@ export type HelpOpenProps = {
 }
 
 export type HelpSettings = {
-  density: &quot;comfortable&quot; | &quot;compact&quot;
+  density: "comfortable" | "compact"
   charts: boolean
 }
 
@@ -856,7 +856,7 @@ export type HelpMember = {
 }
 ```
 
-## 설치 파일
+## 원본 파일
 
 - @components/nfunction/example-help-0/ContextTooltipExample.tsx
 - @components/nfunction/example-help-0/help-shared.tsx
@@ -865,7 +865,5 @@ export type HelpMember = {
 - @components/nfunction/example-help-0/context-tooltip.samples.json
 - @components/nfunction/example-help-0/context-tooltip.schema.json
 
-MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
-
-원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).
-</pre></article></html>
+MCP는 선택 사항입니다. MCP가 없어도 위 설치 명령과 예제로 사용할 수 있습니다. 네트워크나 프로젝트 파일 접근이 없으면 적용했다고 주장하지 말고 필요한 작업을 안내하세요.
+</pre>

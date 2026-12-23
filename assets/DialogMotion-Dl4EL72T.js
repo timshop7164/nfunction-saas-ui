@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-DKX6WpEO.js";import{t}from"./motion-types-CdBVuTZR.js";import{a as n,t as r}from"./motion-helpers-CnR4kdJJ.js";import{t as i}from"./motion-native-panel-BAOYSTWd.js";var a=e();function o({settings:e=t,playing:o=!0,compact:s=!1}){let c=n(e,o);return(0,a.jsx)(r,{state:c,compact:s,children:(0,a.jsx)(i,{state:c,compact:s})})}export{o as default};

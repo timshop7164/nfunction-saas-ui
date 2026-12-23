@@ -1,62 +1,62 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>인증 · 소셜 로그인 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 인증 · 소셜 로그인
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFunction usage</title><pre style="white-space:pre-wrap;overflow-wrap:anywhere"># NFunction — 인증 · 소셜 로그인
 
-ID: example-auth-4
+항목 ID: example-auth-4
 
 Authentication 제품과 처음 만나는 순간부터 믿음 있게. auth login signup password otp 회원 가입 인증
 
 ## 설치
 
-React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+React·TypeScript·Tailwind v4 프로젝트에서 NFunction 전용 도구로 설치하세요. 먼저 npx nfunction-saas-ui-mcp@0.1.0-beta.2 init 으로 nfunction-ui.json을 만들고 경로·별칭을 기존 프로젝트에 맞추세요. add 명령에 --dry-run을 붙이면 변경 파일만 확인합니다. 사용자 수정 파일은 보호하며 --overwrite를 명시할 때만 백업 후 교체합니다. update 명령은 선택한 패키지 버전을 재적용합니다. 유료 API 호출은 없습니다.
 
 ```
-npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-auth-4.json
+npx nfunction-saas-ui-mcp@0.1.0-beta.2 add example-auth-4
 ```
 
-Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-auth-4.json
+원본 Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-auth-4.json
 
-TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+전용 TSX·CSS 및 필요한 지원 파일을 함께 설치합니다. 경로의 @components·@ui·@lib·@hooks는 대상 nfunction-ui.json의 경로·별칭을 따릅니다. src/theme.css도 설치됩니다. 사용 중인 전역 CSS에서 이 파일을 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 변경점을 확인해 병합하세요.
 
 ## 사용 예제
 
-아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+아래 예제는 공개 기본 설정입니다. 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 실제 데이터·라우터·API는 호스트에서 연결합니다.
 
 ### SocialLoginExample.tsx
 
 설치 위치: @components/nfunction/example-auth-4/SocialLoginExample.tsx
 
 ```
-&quot;use client&quot;
+"use client"
 
 /** 인증 · 소셜 로그인
  * SocialLoginExample.tsx는 선택한 예제 하나의 진입 파일입니다.
  * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
  */
 
-import { AuthView, type AuthAction, type AuthRequestContext, type AuthViewProps } from &quot;./auth-shared&quot;
-import sampleData from &quot;./auth-demo.samples.json&quot;
+import { AuthView, type AuthAction, type AuthRequestContext, type AuthViewProps } from "./auth-shared"
+import sampleData from "./auth-demo.samples.json"
 
-type Action = Extract&lt;AuthAction, { kind: &quot;social&quot; }&gt;
-type Props = Pick&lt;AuthViewProps, &quot;onNotice&quot; | &quot;disabled&quot; | &quot;providers&quot;&gt; &amp; {
+type Action = Extract&lt;AuthAction, { kind: "social" }&gt;
+type Props = Pick&lt;AuthViewProps, "onNotice" | "disabled" | "providers"&gt; &amp; {
   onSocialLogin?: (action: Action, context: AuthRequestContext) =&gt; Promise&lt;void&gt; | void
 }
 
 export default function SocialLoginExample({ onSocialLogin, ...props }: Props = {}) {
   async function submit(action: AuthAction, context: AuthRequestContext) {
-    if (action.kind !== &quot;social&quot;) return
+    if (action.kind !== "social") return
     if (onSocialLogin) { await onSocialLogin(action, context); return }
     // 메모리 예제입니다. 실제 서비스는 onSocialLogin 콜백을 전달하세요.
   }
   return (
     &lt;AuthView
       {...props}
-      mode=&quot;social&quot;
+      mode="social"
       demoMode={!onSocialLogin}
       onAction={submit}
       providers={props.providers ?? (onSocialLogin ? [] : sampleData.providers)}
     /&gt;
   )
 }
-export * from &quot;./auth-shared&quot;
+export * from "./auth-shared"
 
 ```
 
@@ -65,7 +65,7 @@ export * from &quot;./auth-shared&quot;
 설치 위치: @components/nfunction/example-auth-4/auth-shared.tsx
 
 ```
-&quot;use client&quot;
+"use client"
 
 /** 공통 구현 파일입니다. 선택한 화면의 첫 TSX와 같은 폴더에 두세요.
  * 화면에 표시되는 공통 틀·CSS·JSON도 함께 저장합니다.
@@ -78,7 +78,7 @@ import {
   useState,
   type FormEvent,
   type ReactNode,
-} from &quot;react&quot;
+} from "react"
 import {
   ArrowRight,
   Check,
@@ -88,27 +88,27 @@ import {
   Loader2,
   Mail,
   ShieldCheck,
-} from &quot;lucide-react&quot;
-import { Button } from &quot;@/components/ui/button&quot;
-import { Input } from &quot;@/components/ui/input&quot;
-import { Checkbox } from &quot;@/components/ui/checkbox&quot;
+} from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
   Field,
   FieldLabel,
   FieldDescription,
   FieldError,
-} from &quot;@/components/ui/field&quot;
+} from "@/components/ui/field"
 import {
   InputGroup,
   InputGroupInput,
   InputGroupAddon,
   InputGroupButton,
-} from &quot;@/components/ui/input-group&quot;
-import { FormFeedback } from &quot;@/components/ui/form-feedback&quot;
-import { ContentState } from &quot;@/components/ui/content-state&quot;
-import { InputExampleFrame, InputExampleNote } from &quot;./InputExampleFrame&quot;
+} from "@/components/ui/input-group"
+import { FormFeedback } from "@/components/ui/form-feedback"
+import { ContentState } from "@/components/ui/content-state"
+import { InputExampleFrame, InputExampleNote } from "./InputExampleFrame"
 
-export type AuthMode = &quot;login&quot; | &quot;signup&quot; | &quot;reset&quot; | &quot;verify&quot; | &quot;social&quot;
+export type AuthMode = "login" | "signup" | "reset" | "verify" | "social"
 export type AuthProvider = {
   id: string
   label: string
@@ -124,17 +124,17 @@ export type AuthFields = {
 }
 export type AuthFieldErrors = Partial&lt;Record&lt;keyof AuthFields, string&gt;&gt;
 export type AuthAction =
-  | { kind: &quot;login&quot;; email: string; password: string }
+  | { kind: "login"; email: string; password: string }
   | {
-      kind: &quot;signup&quot;
+      kind: "signup"
       name: string
       email: string
       password: string
       consent: true
     }
-  | { kind: &quot;reset&quot;; email: string }
-  | { kind: &quot;verify&quot;; code: string }
-  | { kind: &quot;social&quot;; providerId: string }
+  | { kind: "reset"; email: string }
+  | { kind: "verify"; code: string }
+  | { kind: "social"; providerId: string }
 export type AuthRequestContext = { signal: AbortSignal }
 export type AuthViewProps = {
   mode: AuthMode
@@ -159,26 +159,26 @@ export class AuthActionError extends Error {
   readonly fieldErrors: AuthFieldErrors
   constructor(message: string, fieldErrors: AuthFieldErrors = {}) {
     super(message)
-    this.name = &quot;AuthActionError&quot;
+    this.name = "AuthActionError"
     this.fieldErrors = fieldErrors
   }
 }
 const emptyFields = (): AuthFields =&gt; ({
-  name: &quot;&quot;,
-  email: &quot;&quot;,
-  password: &quot;&quot;,
-  code: &quot;&quot;,
+  name: "",
+  email: "",
+  password: "",
+  code: "",
   consent: false,
 })
 const fieldNames = (mode: AuthMode): (keyof AuthFields)[] =&gt;
-  mode === &quot;signup&quot;
-    ? [&quot;name&quot;, &quot;email&quot;, &quot;password&quot;, &quot;consent&quot;]
-    : mode === &quot;login&quot;
-      ? [&quot;email&quot;, &quot;password&quot;]
-      : mode === &quot;reset&quot;
-        ? [&quot;email&quot;]
-        : mode === &quot;verify&quot;
-          ? [&quot;code&quot;]
+  mode === "signup"
+    ? ["name", "email", "password", "consent"]
+    : mode === "login"
+      ? ["email", "password"]
+      : mode === "reset"
+        ? ["email"]
+        : mode === "verify"
+          ? ["code"]
           : []
 const passwordMinimum = (value: number) =&gt;
   Number.isFinite(value) ? Math.max(8, Math.min(128, Math.trunc(value))) : 8
@@ -188,61 +188,61 @@ export function validateAuthFields(
   minPasswordLength = 8,
 ): AuthFieldErrors {
   const errors: AuthFieldErrors = {}
-  if (mode === &quot;signup&quot; &amp;&amp; !fields.name.trim())
-    errors.name = &quot;이름을 입력해 주세요.&quot;
-  if (mode === &quot;signup&quot; &amp;&amp; fields.name.trim().length &gt; 80)
-    errors.name = &quot;이름은 80자 이내로 입력해 주세요.&quot;
+  if (mode === "signup" &amp;&amp; !fields.name.trim())
+    errors.name = "이름을 입력해 주세요."
+  if (mode === "signup" &amp;&amp; fields.name.trim().length &gt; 80)
+    errors.name = "이름은 80자 이내로 입력해 주세요."
   if (
-    [&quot;login&quot;, &quot;signup&quot;, &quot;reset&quot;].includes(mode) &amp;&amp;
+    ["login", "signup", "reset"].includes(mode) &amp;&amp;
     (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email.trim()) ||
       fields.email.trim().length &gt; 254)
   )
-    errors.email = &quot;올바른 이메일 주소를 입력해 주세요.&quot;
-  if ([&quot;login&quot;, &quot;signup&quot;].includes(mode)) {
-    if (mode === &quot;login&quot; &amp;&amp; !fields.password)
-      errors.password = &quot;비밀번호를 입력해 주세요.&quot;
+    errors.email = "올바른 이메일 주소를 입력해 주세요."
+  if (["login", "signup"].includes(mode)) {
+    if (mode === "login" &amp;&amp; !fields.password)
+      errors.password = "비밀번호를 입력해 주세요."
     else if (
-      mode === &quot;signup&quot; &amp;&amp;
+      mode === "signup" &amp;&amp;
       fields.password.length &lt; passwordMinimum(minPasswordLength)
     )
       errors.password = `비밀번호를 ${passwordMinimum(minPasswordLength)}자 이상 입력해 주세요.`
     if (fields.password.length &gt; 128)
-      errors.password = &quot;비밀번호는 128자 이내로 입력해 주세요.&quot;
+      errors.password = "비밀번호는 128자 이내로 입력해 주세요."
   }
-  if (mode === &quot;signup&quot; &amp;&amp; !fields.consent)
-    errors.consent = &quot;이용 안내에 동의해 주세요.&quot;
-  if (mode === &quot;verify&quot; &amp;&amp; !/^\d{6}$/.test(fields.code))
-    errors.code = &quot;숫자 6자리 인증 코드를 입력해 주세요.&quot;
+  if (mode === "signup" &amp;&amp; !fields.consent)
+    errors.consent = "이용 안내에 동의해 주세요."
+  if (mode === "verify" &amp;&amp; !/^\d{6}$/.test(fields.code))
+    errors.code = "숫자 6자리 인증 코드를 입력해 주세요."
   return errors
 }
 
 const titles: Record&lt;AuthMode, string&gt; = {
-  login: &quot;다시 만나 반가워요.&quot;,
-  signup: &quot;새로운 가능성의 시작.&quot;,
-  reset: &quot;다시 시작할 수 있도록.&quot;,
-  verify: &quot;한 단계 더 안전하게.&quot;,
-  social: &quot;익숙한 계정으로 가볍게.&quot;,
+  login: "다시 만나 반가워요.",
+  signup: "새로운 가능성의 시작.",
+  reset: "다시 시작할 수 있도록.",
+  verify: "한 단계 더 안전하게.",
+  social: "익숙한 계정으로 가볍게.",
 }
 const descriptions: Record&lt;AuthMode, string&gt; = {
-  login: &quot;이메일과 비밀번호를 입력해 주세요.&quot;,
-  signup: &quot;회원가입에 필요한 입력과 동의를 확인하세요.&quot;,
-  reset: &quot;비밀번호 재설정 안내를 요청하세요.&quot;,
-  verify: &quot;받은 인증 코드 6자리를 입력하세요.&quot;,
-  social: &quot;사용할 로그인 제공자를 선택하세요.&quot;,
+  login: "이메일과 비밀번호를 입력해 주세요.",
+  signup: "회원가입에 필요한 입력과 동의를 확인하세요.",
+  reset: "비밀번호 재설정 안내를 요청하세요.",
+  verify: "받은 인증 코드 6자리를 입력하세요.",
+  social: "사용할 로그인 제공자를 선택하세요.",
 }
 const buttons: Record&lt;AuthMode, string&gt; = {
-  login: &quot;로그인&quot;,
-  signup: &quot;회원가입&quot;,
-  reset: &quot;재설정 안내 요청&quot;,
-  verify: &quot;코드 확인&quot;,
-  social: &quot;로그인 연결&quot;,
+  login: "로그인",
+  signup: "회원가입",
+  reset: "재설정 안내 요청",
+  verify: "코드 확인",
+  social: "로그인 연결",
 }
 const completed: Record&lt;AuthMode, string&gt; = {
-  login: &quot;로그인 요청 완료&quot;,
-  signup: &quot;가입 요청 완료&quot;,
-  reset: &quot;재설정 요청 확인&quot;,
-  verify: &quot;인증 요청 완료&quot;,
-  social: &quot;로그인 연결 요청 완료&quot;,
+  login: "로그인 요청 완료",
+  signup: "가입 요청 완료",
+  reset: "재설정 요청 확인",
+  verify: "인증 요청 완료",
+  social: "로그인 연결 요청 완료",
 }
 
 export function AuthView(props: AuthViewProps) {
@@ -274,14 +274,14 @@ function AuthScreen({
     success = useRef&lt;HTMLHeadingElement&gt;(null)
   const [fields, setFields] = useState(emptyFields),
     [errors, setErrors] = useState&lt;AuthFieldErrors&gt;({}),
-    [requestError, setRequestError] = useState(&quot;&quot;)
+    [requestError, setRequestError] = useState("")
   const [busy, setBusy] = useState(false),
     [done, setDone] = useState(false),
     [show, setShow] = useState(false),
-    [message, setMessage] = useState(&quot;&quot;)
-  const [acceptedProvider, setAcceptedProvider] = useState(&quot;&quot;)
+    [message, setMessage] = useState("")
+  const [acceptedProvider, setAcceptedProvider] = useState("")
   const [focusTarget, setFocusTarget] = useState&lt;
-    &quot;fields&quot; | &quot;feedback&quot; | &quot;code&quot; | &quot;start&quot; | null
+    "fields" | "feedback" | "code" | "start" | null
   &gt;(null)
   const [resendUntil, setResendUntil] = useState(0),
     [remaining, setRemaining] = useState(0)
@@ -315,28 +315,28 @@ function AuthScreen({
   useEffect(() =&gt; {
     if (busy || !focusTarget) return
     const target =
-      focusTarget === &quot;fields&quot;
-        ? form.current?.querySelector&lt;HTMLElement&gt;('[aria-invalid=&quot;true&quot;]')
-        : focusTarget === &quot;feedback&quot;
+      focusTarget === "fields"
+        ? form.current?.querySelector&lt;HTMLElement&gt;('[aria-invalid="true"]')
+        : focusTarget === "feedback"
           ? failure.current
-          : focusTarget === &quot;code&quot;
-            ? document.getElementById(id + &quot;-code&quot;)
-            : (form.current?.querySelector&lt;HTMLInputElement&gt;(&quot;input&quot;) ??
+          : focusTarget === "code"
+            ? document.getElementById(id + "-code")
+            : (form.current?.querySelector&lt;HTMLInputElement&gt;("input") ??
               providerList.current?.querySelector&lt;HTMLButtonElement&gt;(
-                &quot;button:not(:disabled)&quot;,
+                "button:not(:disabled)",
               ) ??
               providerList.current)
     target?.focus()
     setFocusTarget(null)
   }, [busy, focusTarget, id])
   function focusInvalid() {
-    setFocusTarget(&quot;fields&quot;)
+    setFocusTarget("fields")
   }
   function update&lt;K extends keyof AuthFields&gt;(key: K, value: AuthFields[K]) {
     setFields((current) =&gt; ({ ...current, [key]: value }))
     setErrors((current) =&gt; ({ ...current, [key]: undefined }))
-    setRequestError(&quot;&quot;)
-    setMessage(&quot;&quot;)
+    setRequestError("")
+    setMessage("")
   }
   function notice(text: string) {
     try {
@@ -345,12 +345,12 @@ function AuthScreen({
       /* Notification observers cannot change an accepted authentication result. */
     }
   }
-  async function run(action: AuthAction | &quot;resend&quot;) {
+  async function run(action: AuthAction | "resend") {
     if (
       locked.current ||
       disabled ||
       !mounted.current ||
-      (action === &quot;resend&quot; &amp;&amp; (!onResend || Date.now() &lt; resendUntil))
+      (action === "resend" &amp;&amp; (!onResend || Date.now() &lt; resendUntil))
     )
       return
     const token = ++generation.current,
@@ -358,12 +358,12 @@ function AuthScreen({
     controller.current = abort
     locked.current = true
     setBusy(true)
-    setRequestError(&quot;&quot;)
-    setMessage(&quot;&quot;)
+    setRequestError("")
+    setMessage("")
     setShow(false)
     setFocusTarget(null)
     try {
-      if (action === &quot;resend&quot;) await onResend!({ signal: abort.signal })
+      if (action === "resend") await onResend!({ signal: abort.signal })
       else await onAction(action, { signal: abort.signal })
       if (
         !mounted.current ||
@@ -371,34 +371,34 @@ function AuthScreen({
         token !== generation.current
       )
         return
-      if (action === &quot;resend&quot;) {
+      if (action === "resend") {
         const seconds = Number.isFinite(resendCooldownSeconds)
           ? Math.max(0, Math.min(3600, Math.trunc(resendCooldownSeconds)))
           : 30
         setResendUntil(Date.now() + seconds * 1000)
         setRemaining(seconds)
-        setFields((current) =&gt; ({ ...current, code: &quot;&quot; }))
+        setFields((current) =&gt; ({ ...current, code: "" }))
         setErrors({})
         const text = demoMode
-          ? &quot;예제 코드를 다시 확인해 주세요. SMS나 메일은 발송하지 않습니다.&quot;
-          : &quot;새 인증 코드를 요청했습니다.&quot;
+          ? "예제 코드를 다시 확인해 주세요. SMS나 메일은 발송하지 않습니다."
+          : "새 인증 코드를 요청했습니다."
         setMessage(text)
         notice(text)
-        setFocusTarget(&quot;code&quot;)
+        setFocusTarget("code")
       } else {
         setAcceptedProvider(
-          action.kind === &quot;social&quot;
+          action.kind === "social"
             ? (providerOptions.find(
                 (provider) =&gt; provider.id === action.providerId,
               )?.label ?? action.providerId)
-            : &quot;&quot;,
+            : "",
         )
         setFields(emptyFields())
         setErrors({})
         setDone(true)
         notice(
           demoMode
-            ? &quot;인증 화면 미리보기를 완료했습니다. 실제 인증은 수행하지 않았습니다.&quot;
+            ? "인증 화면 미리보기를 완료했습니다. 실제 인증은 수행하지 않았습니다."
             : completed[mode],
         )
       }
@@ -414,16 +414,16 @@ function AuthScreen({
       if (safe)
         for (const key of fieldNames(mode)) {
           const text = cause.fieldErrors[key]
-          if (typeof text === &quot;string&quot; &amp;&amp; text.trim()) next[key] = text
+          if (typeof text === "string" &amp;&amp; text.trim()) next[key] = text
         }
       setErrors(next)
       setRequestError(
         safe &amp;&amp; cause.message.trim()
           ? cause.message
-          : &quot;요청을 완료하지 못했습니다. 잠시 후 다시 시도해 주세요.&quot;,
+          : "요청을 완료하지 못했습니다. 잠시 후 다시 시도해 주세요.",
       )
       if (Object.keys(next).length) focusInvalid()
-      else setFocusTarget(&quot;feedback&quot;)
+      else setFocusTarget("feedback")
     } finally {
       if (mounted.current &amp;&amp; token === generation.current) {
         locked.current = false
@@ -437,30 +437,30 @@ function AuthScreen({
     if (locked.current || disabled) return
     const next = validateAuthFields(mode, fields, minPasswordLength)
     setErrors(next)
-    setRequestError(&quot;&quot;)
-    setMessage(&quot;&quot;)
+    setRequestError("")
+    setMessage("")
     if (Object.keys(next).length) {
       focusInvalid()
       return
     }
     const email = fields.email.trim()
-    if (mode === &quot;login&quot;)
-      void run({ kind: &quot;login&quot;, email, password: fields.password })
-    if (mode === &quot;signup&quot;)
+    if (mode === "login")
+      void run({ kind: "login", email, password: fields.password })
+    if (mode === "signup")
       void run({
-        kind: &quot;signup&quot;,
+        kind: "signup",
         name: fields.name.trim(),
         email,
         password: fields.password,
         consent: true,
       })
-    if (mode === &quot;reset&quot;) void run({ kind: &quot;reset&quot;, email })
-    if (mode === &quot;verify&quot;) void run({ kind: &quot;verify&quot;, code: fields.code })
+    if (mode === "reset") void run({ kind: "reset", email })
+    if (mode === "verify") void run({ kind: "verify", code: fields.code })
   }
   const control = (key: keyof AuthFields) =&gt; ({
-    id: id + &quot;-&quot; + key,
-    &quot;aria-invalid&quot;: !!errors[key],
-    &quot;aria-describedby&quot;: errors[key] ? id + &quot;-&quot; + key + &quot;-error&quot; : undefined,
+    id: id + "-" + key,
+    "aria-invalid": !!errors[key],
+    "aria-describedby": errors[key] ? id + "-" + key + "-error" : undefined,
   })
   const providerOptions = [
     ...new Map(
@@ -473,92 +473,92 @@ function AuthScreen({
     &lt;InputExampleFrame
       title={titles[mode]}
       description={
-        mode === &quot;verify&quot;
+        mode === "verify"
           ? (verificationHint ?? descriptions.verify)
           : descriptions[mode]
       }
       icon={
-        mode === &quot;verify&quot; || mode === &quot;social&quot; ? (
-          &lt;ShieldCheck aria-hidden=&quot;true&quot; /&gt;
-        ) : mode === &quot;reset&quot; ? (
-          &lt;KeyRound aria-hidden=&quot;true&quot; /&gt;
+        mode === "verify" || mode === "social" ? (
+          &lt;ShieldCheck aria-hidden="true" /&gt;
+        ) : mode === "reset" ? (
+          &lt;KeyRound aria-hidden="true" /&gt;
         ) : (
-          &lt;Mail aria-hidden=&quot;true&quot; /&gt;
+          &lt;Mail aria-hidden="true" /&gt;
         )
       }
     &gt;
       {done ? (
-        &lt;div className=&quot;auth-completion&quot;&gt;
-          &lt;div className=&quot;auth-completion-icon&quot;&gt;
+        &lt;div className="auth-completion"&gt;
+          &lt;div className="auth-completion-icon"&gt;
             &lt;Check
               size={30}
-              aria-hidden=&quot;true&quot;
+              aria-hidden="true"
             /&gt;
           &lt;/div&gt;
           &lt;h4
             tabIndex={-1}
             ref={success}
           &gt;
-            {demoMode ? buttons[mode] + &quot; 미리보기 완료&quot; : completed[mode]}
+            {demoMode ? buttons[mode] + " 미리보기 완료" : completed[mode]}
           &lt;/h4&gt;
-          {mode === &quot;social&quot; &amp;&amp; (
-            &lt;strong className=&quot;auth-accepted-provider&quot;&gt;
+          {mode === "social" &amp;&amp; (
+            &lt;strong className="auth-accepted-provider"&gt;
               {acceptedProvider}
             &lt;/strong&gt;
           )}
           &lt;p&gt;
             {demoMode
-              ? &quot;화면 흐름만 확인했습니다. 실제 인증·계정 생성·메일 발송은 없습니다.&quot;
-              : mode === &quot;reset&quot;
-                ? &quot;등록된 계정이면 안내를 받을 수 있습니다.&quot;
-                : &quot;요청을 처리했습니다. 다음 화면은 서비스에서 연결하세요.&quot;}
+              ? "화면 흐름만 확인했습니다. 실제 인증·계정 생성·메일 발송은 없습니다."
+              : mode === "reset"
+                ? "등록된 계정이면 안내를 받을 수 있습니다."
+                : "요청을 처리했습니다. 다음 화면은 서비스에서 연결하세요."}
           &lt;/p&gt;
           &lt;Button
-            type=&quot;button&quot;
-            variant=&quot;outline&quot;
+            type="button"
+            variant="outline"
             disabled={disabled}
             onClick={() =&gt; {
               setDone(false)
               setErrors({})
-              setRequestError(&quot;&quot;)
-              setFocusTarget(&quot;start&quot;)
+              setRequestError("")
+              setFocusTarget("start")
             }}
           &gt;
-            {demoMode ? &quot;다시 체험하기&quot; : &quot;다시 입력하기&quot;}
+            {demoMode ? "다시 체험하기" : "다시 입력하기"}
           &lt;/Button&gt;
         &lt;/div&gt;
-      ) : mode === &quot;social&quot; ? (
+      ) : mode === "social" ? (
         &lt;div
-          className=&quot;auth-provider-list&quot;
+          className="auth-provider-list"
           ref={providerList}
           tabIndex={-1}
         &gt;
           {providerOptions.length ? (
             providerOptions.map((provider) =&gt; (
               &lt;Button
-                type=&quot;button&quot;
-                variant=&quot;outline&quot;
+                type="button"
+                variant="outline"
                 key={provider.id}
                 disabled={disabled || busy || provider.disabled}
                 onClick={() =&gt;
-                  void run({ kind: &quot;social&quot;, providerId: provider.id })
+                  void run({ kind: "social", providerId: provider.id })
                 }
               &gt;
                 &lt;span
-                  className=&quot;auth-provider-symbol&quot;
-                  aria-hidden=&quot;true&quot;
+                  className="auth-provider-symbol"
+                  aria-hidden="true"
                 &gt;
                   {provider.symbol ?? Array.from(provider.label)[0]}
                 &lt;/span&gt;
                 &lt;span&gt;{provider.label}로 계속하기&lt;/span&gt;
-                &lt;ArrowRight aria-hidden=&quot;true&quot; /&gt;
+                &lt;ArrowRight aria-hidden="true" /&gt;
               &lt;/Button&gt;
             ))
           ) : (
             &lt;ContentState
-              state=&quot;empty&quot;
-              title=&quot;사용 가능한 로그인 수단이 없습니다.&quot;
-              description=&quot;서비스의 로그인 제공자 설정을 확인하세요.&quot;
+              state="empty"
+              title="사용 가능한 로그인 수단이 없습니다."
+              description="서비스의 로그인 제공자 설정을 확인하세요."
             /&gt;
           )}
         &lt;/div&gt;
@@ -567,49 +567,49 @@ function AuthScreen({
           ref={form}
           onSubmit={submit}
           noValidate
-          className=&quot;auth-form&quot;
+          className="auth-form"
         &gt;
-          {mode === &quot;signup&quot; &amp;&amp; (
+          {mode === "signup" &amp;&amp; (
             &lt;Field data-invalid={!!errors.name}&gt;
-              &lt;FieldLabel htmlFor={id + &quot;-name&quot;}&gt;이름&lt;/FieldLabel&gt;
+              &lt;FieldLabel htmlFor={id + "-name"}&gt;이름&lt;/FieldLabel&gt;
               &lt;Input
-                {...control(&quot;name&quot;)}
+                {...control("name")}
                 value={fields.name}
-                onChange={(e) =&gt; update(&quot;name&quot;, e.target.value)}
-                placeholder=&quot;예: 김지우&quot;
-                autoComplete={demoMode ? &quot;off&quot; : &quot;name&quot;}
+                onChange={(e) =&gt; update("name", e.target.value)}
+                placeholder="예: 김지우"
+                autoComplete={demoMode ? "off" : "name"}
                 maxLength={80}
                 disabled={disabled || busy}
               /&gt;
               {errors.name &amp;&amp; (
-                &lt;FieldError id={id + &quot;-name-error&quot;}&gt;{errors.name}&lt;/FieldError&gt;
+                &lt;FieldError id={id + "-name-error"}&gt;{errors.name}&lt;/FieldError&gt;
               )}
             &lt;/Field&gt;
           )}
-          {[&quot;login&quot;, &quot;signup&quot;, &quot;reset&quot;].includes(mode) &amp;&amp; (
+          {["login", "signup", "reset"].includes(mode) &amp;&amp; (
             &lt;Field data-invalid={!!errors.email}&gt;
-              &lt;FieldLabel htmlFor={id + &quot;-email&quot;}&gt;이메일&lt;/FieldLabel&gt;
+              &lt;FieldLabel htmlFor={id + "-email"}&gt;이메일&lt;/FieldLabel&gt;
               &lt;Input
-                {...control(&quot;email&quot;)}
-                type=&quot;email&quot;
+                {...control("email")}
+                type="email"
                 value={fields.email}
-                onChange={(e) =&gt; update(&quot;email&quot;, e.target.value)}
+                onChange={(e) =&gt; update("email", e.target.value)}
                 autoComplete={
-                  demoMode ? &quot;off&quot; : mode === &quot;login&quot; ? &quot;username&quot; : &quot;email&quot;
+                  demoMode ? "off" : mode === "login" ? "username" : "email"
                 }
-                placeholder=&quot;demo@example.com&quot;
+                placeholder="demo@example.com"
                 maxLength={254}
                 disabled={disabled || busy}
               /&gt;
               {errors.email &amp;&amp; (
-                &lt;FieldError id={id + &quot;-email-error&quot;}&gt;{errors.email}&lt;/FieldError&gt;
+                &lt;FieldError id={id + "-email-error"}&gt;{errors.email}&lt;/FieldError&gt;
               )}
             &lt;/Field&gt;
           )}
-          {[&quot;login&quot;, &quot;signup&quot;].includes(mode) &amp;&amp; (
+          {["login", "signup"].includes(mode) &amp;&amp; (
             &lt;Field data-invalid={!!errors.password}&gt;
-              &lt;FieldLabel htmlFor={id + &quot;-password&quot;}&gt;
-                {demoMode ? &quot;예제 비밀번호&quot; : &quot;비밀번호&quot;}
+              &lt;FieldLabel htmlFor={id + "-password"}&gt;
+                {demoMode ? "예제 비밀번호" : "비밀번호"}
               &lt;/FieldLabel&gt;
               &lt;InputGroup
                 onBlur={(event) =&gt; {
@@ -621,43 +621,43 @@ function AuthScreen({
                 }}
               &gt;
                 &lt;InputGroupInput
-                  {...control(&quot;password&quot;)}
-                  type={show ? &quot;text&quot; : &quot;password&quot;}
+                  {...control("password")}
+                  type={show ? "text" : "password"}
                   value={fields.password}
-                  onChange={(e) =&gt; update(&quot;password&quot;, e.target.value)}
+                  onChange={(e) =&gt; update("password", e.target.value)}
                   autoComplete={
                     demoMode
-                      ? &quot;off&quot;
-                      : mode === &quot;signup&quot;
-                        ? &quot;new-password&quot;
-                        : &quot;current-password&quot;
+                      ? "off"
+                      : mode === "signup"
+                        ? "new-password"
+                        : "current-password"
                   }
                   maxLength={128}
                   disabled={disabled || busy}
                 /&gt;
-                &lt;InputGroupAddon align=&quot;inline-end&quot;&gt;
+                &lt;InputGroupAddon align="inline-end"&gt;
                   &lt;InputGroupButton
-                    type=&quot;button&quot;
-                    size=&quot;icon&quot;
-                    aria-label={show ? &quot;비밀번호 숨기기&quot; : &quot;비밀번호 보기&quot;}
+                    type="button"
+                    size="icon"
+                    aria-label={show ? "비밀번호 숨기기" : "비밀번호 보기"}
                     aria-pressed={show}
                     disabled={disabled || busy}
                     onClick={() =&gt; setShow((value) =&gt; !value)}
                   &gt;
                     {show ? (
-                      &lt;EyeOff aria-hidden=&quot;true&quot; /&gt;
+                      &lt;EyeOff aria-hidden="true" /&gt;
                     ) : (
-                      &lt;Eye aria-hidden=&quot;true&quot; /&gt;
+                      &lt;Eye aria-hidden="true" /&gt;
                     )}
                   &lt;/InputGroupButton&gt;
                 &lt;/InputGroupAddon&gt;
               &lt;/InputGroup&gt;
               {errors.password &amp;&amp; (
-                &lt;FieldError id={id + &quot;-password-error&quot;}&gt;
+                &lt;FieldError id={id + "-password-error"}&gt;
                   {errors.password}
                 &lt;/FieldError&gt;
               )}
-              {mode === &quot;signup&quot; &amp;&amp; (
+              {mode === "signup" &amp;&amp; (
                 &lt;FieldDescription&gt;
                   비밀번호 {passwordMinimum(minPasswordLength)}~128자 · 최종
                   정책은 인증 서비스에서 확인합니다.
@@ -665,114 +665,114 @@ function AuthScreen({
               )}
             &lt;/Field&gt;
           )}
-          {mode === &quot;verify&quot; &amp;&amp; (
+          {mode === "verify" &amp;&amp; (
             &lt;Field data-invalid={!!errors.code}&gt;
-              &lt;FieldLabel htmlFor={id + &quot;-code&quot;}&gt;인증 코드 6자리&lt;/FieldLabel&gt;
+              &lt;FieldLabel htmlFor={id + "-code"}&gt;인증 코드 6자리&lt;/FieldLabel&gt;
               &lt;Input
-                {...control(&quot;code&quot;)}
-                inputMode=&quot;numeric&quot;
-                className=&quot;auth-code-input&quot;
+                {...control("code")}
+                inputMode="numeric"
+                className="auth-code-input"
                 maxLength={6}
-                placeholder=&quot;000000&quot;
+                placeholder="000000"
                 value={fields.code}
                 onChange={(e) =&gt;
                   update(
-                    &quot;code&quot;,
+                    "code",
                     e.target.value
-                      .normalize(&quot;NFKC&quot;)
-                      .replace(/\D/g, &quot;&quot;)
+                      .normalize("NFKC")
+                      .replace(/\D/g, "")
                       .slice(0, 6),
                   )
                 }
                 onPaste={(event) =&gt; {
                   event.preventDefault()
                   update(
-                    &quot;code&quot;,
+                    "code",
                     event.clipboardData
-                      .getData(&quot;text&quot;)
-                      .normalize(&quot;NFKC&quot;)
-                      .replace(/\D/g, &quot;&quot;)
+                      .getData("text")
+                      .normalize("NFKC")
+                      .replace(/\D/g, "")
                       .slice(0, 6),
                   )
                 }}
-                autoComplete={demoMode ? &quot;off&quot; : &quot;one-time-code&quot;}
+                autoComplete={demoMode ? "off" : "one-time-code"}
                 disabled={disabled || busy}
               /&gt;
               {errors.code &amp;&amp; (
-                &lt;FieldError id={id + &quot;-code-error&quot;}&gt;{errors.code}&lt;/FieldError&gt;
+                &lt;FieldError id={id + "-code-error"}&gt;{errors.code}&lt;/FieldError&gt;
               )}
             &lt;/Field&gt;
           )}
-          {mode === &quot;signup&quot; &amp;&amp; (
+          {mode === "signup" &amp;&amp; (
             &lt;Field data-invalid={!!errors.consent}&gt;
-              &lt;div className=&quot;auth-consent&quot;&gt;
+              &lt;div className="auth-consent"&gt;
                 &lt;Checkbox
-                  {...control(&quot;consent&quot;)}
+                  {...control("consent")}
                   checked={fields.consent}
-                  onCheckedChange={(value) =&gt; update(&quot;consent&quot;, value === true)}
+                  onCheckedChange={(value) =&gt; update("consent", value === true)}
                   disabled={disabled || busy}
                 /&gt;
-                &lt;FieldLabel htmlFor={id + &quot;-consent&quot;}&gt;
+                &lt;FieldLabel htmlFor={id + "-consent"}&gt;
                   {consentLabel ??
                     (demoMode
-                      ? &quot;데모 이용 안내를 확인했습니다.&quot;
-                      : &quot;이용약관 및 개인정보 처리 안내에 동의합니다.&quot;)}
+                      ? "데모 이용 안내를 확인했습니다."
+                      : "이용약관 및 개인정보 처리 안내에 동의합니다.")}
                 &lt;/FieldLabel&gt;
               &lt;/div&gt;
               {errors.consent &amp;&amp; (
-                &lt;FieldError id={id + &quot;-consent-error&quot;}&gt;
+                &lt;FieldError id={id + "-consent-error"}&gt;
                   {errors.consent}
                 &lt;/FieldError&gt;
               )}
             &lt;/Field&gt;
           )}
           &lt;Button
-            className=&quot;auth-submit&quot;
-            type=&quot;submit&quot;
+            className="auth-submit"
+            type="submit"
             disabled={disabled || busy}
             aria-busy={busy}
           &gt;
             {busy ? (
               &lt;Loader2
-                className=&quot;animate-spin motion-reduce:animate-none&quot;
-                aria-hidden=&quot;true&quot;
+                className="animate-spin motion-reduce:animate-none"
+                aria-hidden="true"
               /&gt;
             ) : (
-              &lt;ArrowRight aria-hidden=&quot;true&quot; /&gt;
+              &lt;ArrowRight aria-hidden="true" /&gt;
             )}
-            {busy ? &quot;처리 중…&quot; : buttons[mode] + (demoMode ? &quot; 미리보기&quot; : &quot;&quot;)}
+            {busy ? "처리 중…" : buttons[mode] + (demoMode ? " 미리보기" : "")}
           &lt;/Button&gt;
-          {mode === &quot;verify&quot; &amp;&amp; onResend &amp;&amp; (
+          {mode === "verify" &amp;&amp; onResend &amp;&amp; (
             &lt;Button
-              type=&quot;button&quot;
-              variant=&quot;ghost&quot;
+              type="button"
+              variant="ghost"
               disabled={disabled || busy || remaining &gt; 0}
-              onClick={() =&gt; void run(&quot;resend&quot;)}
+              onClick={() =&gt; void run("resend")}
             &gt;
               {remaining &gt; 0
                 ? `${remaining}초 후 다시 요청`
                 : demoMode
-                  ? &quot;코드 다시 확인하기&quot;
-                  : &quot;인증 코드 다시 요청&quot;}
+                  ? "코드 다시 확인하기"
+                  : "인증 코드 다시 요청"}
             &lt;/Button&gt;
           )}
         &lt;/form&gt;
       )}
       {(busy || requestError || message) &amp;&amp; (
         &lt;div
-          className=&quot;auth-feedback&quot;
+          className="auth-feedback"
           ref={failure}
           tabIndex={-1}
         &gt;
           {busy &amp;&amp; (
             &lt;FormFeedback
-              tone=&quot;info&quot;
-              title=&quot;처리 중입니다. 잠시 기다려 주세요.&quot;
+              tone="info"
+              title="처리 중입니다. 잠시 기다려 주세요."
             /&gt;
           )}
           {requestError &amp;&amp; (
             &lt;FormFeedback
-              tone=&quot;error&quot;
+              tone="error"
               title={requestError}
             &gt;
               입력은 유지됩니다. 내용을 확인한 뒤 다시 요청해 주세요.
@@ -780,7 +780,7 @@ function AuthScreen({
           )}
           {message &amp;&amp; (
             &lt;FormFeedback
-              tone=&quot;success&quot;
+              tone="success"
               title={message}
             /&gt;
           )}
@@ -788,8 +788,8 @@ function AuthScreen({
       )}
       &lt;InputExampleNote&gt;
         {demoMode
-          ? &quot;실제 인증·계정 생성·메일 발송은 없습니다. 예제 정보로 체험하세요.&quot;
-          : &quot;인증·권한 검사·메일 발송·외부 로그인 연결은 서비스 콜백에서 처리합니다.&quot;}
+          ? "실제 인증·계정 생성·메일 발송은 없습니다. 예제 정보로 체험하세요."
+          : "인증·권한 검사·메일 발송·외부 로그인 연결은 서비스 콜백에서 처리합니다."}
       &lt;/InputExampleNote&gt;
     &lt;/InputExampleFrame&gt;
   )
@@ -803,14 +803,14 @@ function AuthScreen({
 설치 위치: @components/nfunction/example-auth-4/InputExampleFrame.tsx
 
 ```
-&quot;use client&quot;
+"use client"
 
 /** 공통 화면 틀 TSX와 전용 CSS를 함께 제공합니다.
  * 선택별 진입 TSX / 공통 구현, 이 파일, input-example.css, 샘플 JSON을 같은 폴더에 두세요.
  * 이 화면 틀이 CSS를 import합니다. 사이트 전체 CSS나 내부 데모는 필요하지 않습니다.
  */
-import type { ReactNode } from &quot;react&quot;
-import &quot;./input-example.css&quot;
+import type { ReactNode } from "react"
+import "./input-example.css"
 
 export function InputExampleFrame({
   title,
@@ -824,18 +824,18 @@ export function InputExampleFrame({
   children: ReactNode
 }) {
   return (
-    &lt;section className=&quot;sul-input-example&quot;&gt;
-      &lt;header className=&quot;input-example-heading&quot;&gt;
-        &lt;div className=&quot;input-example-icon&quot;&gt;{icon}&lt;/div&gt;
+    &lt;section className="sul-input-example"&gt;
+      &lt;header className="input-example-heading"&gt;
+        &lt;div className="input-example-icon"&gt;{icon}&lt;/div&gt;
         &lt;h3&gt;{title}&lt;/h3&gt;
         &lt;p&gt;{description}&lt;/p&gt;
       &lt;/header&gt;
-      &lt;div className=&quot;input-example-content&quot;&gt;{children}&lt;/div&gt;
+      &lt;div className="input-example-content"&gt;{children}&lt;/div&gt;
     &lt;/section&gt;
   )
 }
 export function InputExampleNote({ children }: { children: ReactNode }) {
-  return &lt;p className=&quot;input-example-note&quot;&gt;{children}&lt;/p&gt;
+  return &lt;p className="input-example-note"&gt;{children}&lt;/p&gt;
 }
 
 ```
@@ -911,8 +911,8 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
   padding: 0 var(--space-26) var(--space-12);
 }
 
-.sul-input-example [data-slot=&quot;button&quot;],
-.sul-input-example [data-slot=&quot;select-trigger&quot;] {
+.sul-input-example [data-slot="button"],
+.sul-input-example [data-slot="select-trigger"] {
   height: auto;
   min-height: calc(var(--theme-control-height) * 44 / 36);
   font-size: var(--font-14);
@@ -920,7 +920,7 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
   overflow-wrap: anywhere;
 }
 
-.sul-input-example [data-slot=&quot;select-trigger&quot;] {
+.sul-input-example [data-slot="select-trigger"] {
   width: 100%;
 }
 
@@ -1032,7 +1032,7 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
   font-size: var(--font-14);
 }
 
-.sul-input-example .input-example-calendar [data-slot=&quot;button&quot;] {
+.sul-input-example .input-example-calendar [data-slot="button"] {
   min-height: var(--cell-size);
   height: var(--cell-size);
 }
@@ -1085,30 +1085,30 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
   min-width: 0;
 }
 
-.sul-input-example .auth-form [data-slot=&quot;field&quot;] {
+.sul-input-example .auth-form [data-slot="field"] {
   min-width: 0;
   gap: var(--space-8);
 }
 
-.sul-input-example .auth-form [data-slot=&quot;input&quot;],
-.sul-input-example .auth-form [data-slot=&quot;input-group-control&quot;] {
+.sul-input-example .auth-form [data-slot="input"],
+.sul-input-example .auth-form [data-slot="input-group-control"] {
   min-height: calc(var(--theme-control-height) * 44 / 36);
   font-size: var(--font-16);
 }
 
-.sul-input-example .auth-form [data-slot=&quot;input-group&quot;] {
+.sul-input-example .auth-form [data-slot="input-group"] {
   flex-wrap: nowrap;
   min-height: calc(var(--theme-control-height) * 46 / 36);
 }
 
-.sul-input-example .auth-form [data-slot=&quot;input-group-button&quot;] {
+.sul-input-example .auth-form [data-slot="input-group-button"] {
   width: calc(var(--theme-control-height) * 44 / 36);
   height: calc(var(--theme-control-height) * 44 / 36);
   flex-shrink: 0;
 }
 
-.sul-input-example .auth-form [data-slot=&quot;field-error&quot;],
-.sul-input-example .auth-form [data-slot=&quot;field-description&quot;] {
+.sul-input-example .auth-form [data-slot="field-error"],
+.sul-input-example .auth-form [data-slot="field-description"] {
   font-size: var(--font-12);
   line-height: 1.8;
 }
@@ -1123,12 +1123,12 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
   gap: var(--space-10);
 }
 
-.sul-input-example .auth-consent [data-slot=&quot;checkbox&quot;] {
+.sul-input-example .auth-consent [data-slot="checkbox"] {
   flex-shrink: 0;
   margin-top: var(--space-5);
 }
 
-.sul-input-example .auth-consent [data-slot=&quot;field-label&quot;] {
+.sul-input-example .auth-consent [data-slot="field-label"] {
   min-height: calc(var(--theme-control-height) * 44 / 36);
   align-items: flex-start;
   padding-block: var(--space-2);
@@ -1225,20 +1225,20 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
   gap: var(--space-20);
 }
 
-.sul-input-example .business-form [data-slot=&quot;input&quot;],
-.sul-input-example .business-form [data-slot=&quot;input-group&quot;] {
+.sul-input-example .business-form [data-slot="input"],
+.sul-input-example .business-form [data-slot="input-group"] {
   min-height: calc(var(--theme-control-height) * 44 / 36);
   font-size: var(--font-14);
 }
 
 .sul-input-example
   .business-form
-  [data-slot=&quot;input-group&quot;]
-  [data-slot=&quot;input&quot;] {
+  [data-slot="input-group"]
+  [data-slot="input"] {
   min-height: calc(var(--theme-control-height) * 42 / 36);
 }
 
-.sul-input-example .business-form [data-slot=&quot;input-group-button&quot;] {
+.sul-input-example .business-form [data-slot="input-group-button"] {
   min-width: var(--space-44);
   min-height: calc(var(--theme-control-height) * 44 / 36);
 }
@@ -1273,24 +1273,24 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
 
 ```
 {
-  &quot;providers&quot;: [
+  "providers": [
     {
-      &quot;id&quot;: &quot;google&quot;,
-      &quot;label&quot;: &quot;Google&quot;,
-      &quot;symbol&quot;: &quot;G&quot;
+      "id": "google",
+      "label": "Google",
+      "symbol": "G"
     },
     {
-      &quot;id&quot;: &quot;github&quot;,
-      &quot;label&quot;: &quot;GitHub&quot;,
-      &quot;symbol&quot;: &quot;⌘&quot;
+      "id": "github",
+      "label": "GitHub",
+      "symbol": "⌘"
     },
     {
-      &quot;id&quot;: &quot;apple&quot;,
-      &quot;label&quot;: &quot;Apple&quot;,
-      &quot;symbol&quot;: &quot;A&quot;
+      "id": "apple",
+      "label": "Apple",
+      "symbol": "A"
     }
   ],
-  &quot;demoVerificationCode&quot;: &quot;123456&quot;
+  "demoVerificationCode": "123456"
 }
 
 ```
@@ -1301,45 +1301,45 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
 
 ```
 {
-  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
-  &quot;title&quot;: &quot;Auth example sample data (not production credentials)&quot;,
-  &quot;type&quot;: &quot;object&quot;,
-  &quot;additionalProperties&quot;: false,
-  &quot;required&quot;: [
-    &quot;providers&quot;,
-    &quot;demoVerificationCode&quot;
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Auth example sample data (not production credentials)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "providers",
+    "demoVerificationCode"
   ],
-  &quot;properties&quot;: {
-    &quot;providers&quot;: {
-      &quot;type&quot;: &quot;array&quot;,
-      &quot;items&quot;: {
-        &quot;type&quot;: &quot;object&quot;,
-        &quot;additionalProperties&quot;: false,
-        &quot;required&quot;: [
-          &quot;id&quot;,
-          &quot;label&quot;
+  "properties": {
+    "providers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label"
         ],
-        &quot;properties&quot;: {
-          &quot;id&quot;: {
-            &quot;type&quot;: &quot;string&quot;,
-            &quot;minLength&quot;: 1
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
           },
-          &quot;label&quot;: {
-            &quot;type&quot;: &quot;string&quot;,
-            &quot;minLength&quot;: 1
+          "label": {
+            "type": "string",
+            "minLength": 1
           },
-          &quot;symbol&quot;: {
-            &quot;type&quot;: &quot;string&quot;
+          "symbol": {
+            "type": "string"
           },
-          &quot;disabled&quot;: {
-            &quot;type&quot;: &quot;boolean&quot;
+          "disabled": {
+            "type": "boolean"
           }
         }
       }
     },
-    &quot;demoVerificationCode&quot;: {
-      &quot;type&quot;: &quot;string&quot;,
-      &quot;pattern&quot;: &quot;^[0-9]{6}$&quot;
+    "demoVerificationCode": {
+      "type": "string",
+      "pattern": "^[0-9]{6}$"
     }
   }
 }
@@ -1349,7 +1349,7 @@ export function InputExampleNote({ children }: { children: ReactNode }) {
 ## Props 및 사용 계약
 
 ```
-export type AuthMode = &quot;login&quot; | &quot;signup&quot; | &quot;reset&quot; | &quot;verify&quot; | &quot;social&quot;
+export type AuthMode = "login" | "signup" | "reset" | "verify" | "social"
 
 export type AuthProvider = {
   id: string
@@ -1369,17 +1369,17 @@ export type AuthFields = {
 export type AuthFieldErrors = Partial&lt;Record&lt;keyof AuthFields, string&gt;&gt;
 
 export type AuthAction =
-  | { kind: &quot;login&quot;; email: string; password: string }
+  | { kind: "login"; email: string; password: string }
   | {
-      kind: &quot;signup&quot;
+      kind: "signup"
       name: string
       email: string
       password: string
       consent: true
     }
-  | { kind: &quot;reset&quot;; email: string }
-  | { kind: &quot;verify&quot;; code: string }
-  | { kind: &quot;social&quot;; providerId: string }
+  | { kind: "reset"; email: string }
+  | { kind: "verify"; code: string }
+  | { kind: "social"; providerId: string }
 
 export type AuthRequestContext = { signal: AbortSignal }
 
@@ -1402,7 +1402,7 @@ export type AuthViewProps = {
 }
 ```
 
-## 설치 파일
+## 원본 파일
 
 - @components/nfunction/example-auth-4/SocialLoginExample.tsx
 - @components/nfunction/example-auth-4/auth-shared.tsx
@@ -1411,7 +1411,5 @@ export type AuthViewProps = {
 - @components/nfunction/example-auth-4/auth-demo.samples.json
 - @components/nfunction/example-auth-4/auth-demo.schema.json
 
-MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
-
-원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).
-</pre></article></html>
+MCP는 선택 사항입니다. MCP가 없어도 위 설치 명령과 예제로 사용할 수 있습니다. 네트워크나 프로젝트 파일 접근이 없으면 적용했다고 주장하지 말고 필요한 작업을 안내하세요.
+</pre>
