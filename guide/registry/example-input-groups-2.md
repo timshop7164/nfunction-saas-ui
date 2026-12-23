@@ -1,0 +1,140 @@
+# NFunction — 입력 그룹 · 메모와 글자 수
+
+ID: example-input-groups-2
+
+Input Group 아이콘·버튼·도움말을 하나의 입력으로 조합합니다. Input Group 조합 입력 버튼 범위 선택 검증 알림
+
+## 설치
+
+React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+
+```
+npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-input-groups-2.json
+```
+
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-input-groups-2.json
+
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+
+## 사용 예제
+
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+
+### MemoInputGroupExample.tsx
+
+설치 위치: @components/nfunction/example-input-groups-2/MemoInputGroupExample.tsx
+
+```
+"use client"
+
+/** 입력 그룹 · 메모와 글자 수
+ * MemoInputGroupExample.tsx는 선택한 예제 하나의 진입 파일입니다.
+ * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
+ */
+
+import sampleData from "./input-group-example.samples.json"
+import { useId, useState } from "react"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupText,
+  InputGroupTextarea,
+} from "@/components/ui/input-group"
+import { Field, FieldLabel, FieldDescription } from "@/components/ui/field"
+export default function MemoInputGroupExample() {
+  const id = useId()
+  const [value, setValue] = useState(""),
+    [visible, setVisible] = useState(false)
+  const projects = structuredClone(sampleData.projects)
+  const results = projects.filter((name) => name.includes(value.trim()))
+  return (
+    <section className="mx-auto grid w-full max-w-lg gap-5 p-4">
+      <Field>
+        <FieldLabel htmlFor={id}>{"팀 메모"}</FieldLabel>
+        <InputGroup
+          aria-label={"메모 입력"}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget))
+              setVisible(false)
+          }}
+        >
+          {
+            <InputGroupTextarea
+              id={id}
+              value={value}
+              maxLength={280}
+              aria-describedby={id + "-hint"}
+              onChange={(event) => setValue(event.target.value)}
+              placeholder="팀에 공유할 메모를 입력하세요."
+            />
+          }
+
+          <InputGroupAddon align={"block-end"}>
+            {<InputGroupText>{value.length}/280자</InputGroupText>}
+          </InputGroupAddon>
+        </InputGroup>
+        <FieldDescription id={id + "-hint"}>
+          {"최대 280자입니다. 이 예제는 화면 메모리에만 보관합니다."}
+        </FieldDescription>
+      </Field>
+    </section>
+  )
+}
+
+```
+
+### input-group-example.samples.json
+
+설치 위치: @components/nfunction/example-input-groups-2/input-group-example.samples.json
+
+```
+{
+  "projects": [
+    "고객 대시보드",
+    "브랜드 가이드",
+    "모바일 앱"
+  ]
+}
+
+```
+
+### input-group-example.schema.json
+
+설치 위치: @components/nfunction/example-input-groups-2/input-group-example.schema.json
+
+```
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "input-group-example preview samples",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "projects"
+  ],
+  "properties": {
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
+
+```
+
+## Props 및 사용 계약
+
+```
+
+```
+
+## 설치 파일
+
+- @components/nfunction/example-input-groups-2/MemoInputGroupExample.tsx
+- @components/nfunction/example-input-groups-2/input-group-example.samples.json
+- @components/nfunction/example-input-groups-2/input-group-example.schema.json
+
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).

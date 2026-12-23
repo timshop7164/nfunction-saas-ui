@@ -1,0 +1,101 @@
+# NFunction — 버튼 그룹 · 페이지 이동
+
+ID: example-button-groups-0
+
+Button Group 관련 동작의 경계와 간격을 한 번에 정리합니다. Button Group 조합 입력 버튼 범위 선택 검증 알림
+
+## 설치
+
+React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+
+```
+npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-button-groups-0.json
+```
+
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-button-groups-0.json
+
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+
+## 사용 예제
+
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+
+### PaginationButtonsExample.tsx
+
+설치 위치: @components/nfunction/example-button-groups-0/PaginationButtonsExample.tsx
+
+```
+"use client"
+
+/** 버튼 그룹 · 페이지 이동
+ * PaginationButtonsExample.tsx는 선택한 예제 하나의 진입 파일입니다.
+ * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
+ */
+
+import { useState } from "react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { ButtonGroup, ButtonGroupText } from "@/components/ui/button-group"
+export default function PaginationButtonsExample() {
+  const [page, setPage] = useState(1)
+  return (
+    <section className="mx-auto grid w-full max-w-lg gap-5 p-4">
+      <h2 className="text-lg font-semibold">{"페이지 이동"}</h2>
+      {
+        <>
+          <ul className="grid gap-2">
+            {Array.from({ length: 4 }, (_, index) => (
+              <li
+                key={index}
+                className="rounded-lg border p-3"
+              >
+                샘플 프로젝트 {(page - 1) * 4 + index + 1}
+              </li>
+            ))}
+          </ul>
+          <ButtonGroup aria-label="샘플 목록 페이지 이동">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={page === 1}
+              aria-label="이전 페이지"
+              onClick={() => setPage(page - 1)}
+            >
+              <ChevronLeft aria-hidden="true" />
+            </Button>
+            <ButtonGroupText aria-live="polite">{page} / 3</ButtonGroupText>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={page === 3}
+              aria-label="다음 페이지"
+              onClick={() => setPage(page + 1)}
+            >
+              <ChevronRight aria-hidden="true" />
+            </Button>
+          </ButtonGroup>
+        </>
+      }
+      <p className="text-sm text-muted-foreground">
+        Tab으로 각 버튼에 이동합니다. 실제 데이터 변경은 호스트의 콜백에
+        연결하세요.
+      </p>
+    </section>
+  )
+}
+
+```
+
+## Props 및 사용 계약
+
+```
+
+```
+
+## 설치 파일
+
+- @components/nfunction/example-button-groups-0/PaginationButtonsExample.tsx
+
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).

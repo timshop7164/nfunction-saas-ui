@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "example-toggle-groups-0",
+  "title": "토글 그룹 · 단일 선택",
+  "description": "Toggle Group 단일·다중 선택 상태를 명확하게 표현합니다. Toggle Group 조합 입력 버튼 범위 선택 검증 알림",
+  "type": "registry:block",
+  "dependencies": [
+    "react",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://timshop7164.github.io/nfunction-saas-ui/r/toggle-group.json",
+    "https://timshop7164.github.io/nfunction-saas-ui/r/saas-ui-theme.json"
+  ],
+  "files": [
+    {
+      "path": "examples/example-toggle-groups-0/SingleViewToggleExample.tsx",
+      "target": "@components/nfunction/example-toggle-groups-0/SingleViewToggleExample.tsx",
+      "type": "registry:component",
+      "content": "\"use client\"\n\n/** 토글 그룹 · 단일 선택\n * SingleViewToggleExample.tsx는 선택한 예제 하나의 진입 파일입니다.\n * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.\n */\n\nimport { useState } from \"react\"\nimport { AlignCenter, AlignLeft, AlignRight } from \"lucide-react\"\nimport { ToggleGroup, ToggleGroupItem } from \"@/components/ui/toggle-group\"\nexport default function SingleViewToggleExample() {\n  const [align, setAlign] = useState(\"left\"),\n    [format, setFormat] = useState<string[]>([])\n  const labels = {\n    left: \"왼쪽 정렬\",\n    center: \"가운데 정렬\",\n    right: \"오른쪽 정렬\",\n  }\n  return (\n    <section className=\"mx-auto grid w-full max-w-lg gap-5 p-4\">\n      <h2 className=\"text-lg font-semibold\">{\"단일 정렬 선택\"}</h2>\n      {\n        <ToggleGroup\n          type=\"single\"\n          value={align}\n          onValueChange={(next) => {\n            if (next) setAlign(next)\n          }}\n          orientation={\"horizontal\"}\n          spacing={2}\n          variant=\"outline\"\n          aria-label=\"문단 정렬\"\n        >\n          <ToggleGroupItem\n            value=\"left\"\n            aria-label={labels.left}\n          >\n            <AlignLeft aria-hidden=\"true\" />\n          </ToggleGroupItem>\n          <ToggleGroupItem\n            value=\"center\"\n            aria-label={labels.center}\n          >\n            <AlignCenter aria-hidden=\"true\" />\n          </ToggleGroupItem>\n          <ToggleGroupItem\n            value=\"right\"\n            disabled={false}\n            aria-label={labels.right}\n          >\n            <AlignRight aria-hidden=\"true\" />\n          </ToggleGroupItem>\n        </ToggleGroup>\n      }\n      <p\n        className=\"rounded-lg border p-4\"\n        style={{\n          textAlign: align as \"left\" | \"center\" | \"right\",\n          fontWeight: format.includes(\"bold\") ? 700 : 400,\n          fontStyle: format.includes(\"italic\") ? \"italic\" : \"normal\",\n          textDecoration: format.includes(\"underline\") ? \"underline\" : \"none\",\n        }}\n      >\n        팀의 다음 아이디어를 함께 만듭니다.\n      </p>\n      <p role=\"status\">{labels[align as keyof typeof labels]}</p>\n      <p className=\"text-sm text-muted-foreground\">\n        방향키로 이동하고 Space로 선택합니다. 단일 정렬은 항상 한 항목을\n        유지합니다.\n      </p>\n    </section>\n  )\n}\n"
+    }
+  ]
+}

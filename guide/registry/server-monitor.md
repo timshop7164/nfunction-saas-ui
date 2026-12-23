@@ -1,0 +1,309 @@
+# NFunction — 서버 모니터링
+
+ID: server-monitor
+
+서버 상태와 CPU·메모리·디스크·추이를 확인합니다.
+
+## 설치
+
+React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+
+```
+npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/server-monitor.json
+```
+
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/server-monitor.json
+
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+
+## 사용 예제
+
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+
+### Example.tsx
+
+설치 위치: @components/nfunction/server-monitor/Example.tsx
+
+```
+"use client"
+
+import sampleData from "./server-monitor.samples.json"
+
+import { useState } from 'react'
+import { SaasServerMonitor, type SaasServer } from '@/components/saas-ui-lab/server-monitor'
+
+export default function ServerExample() {
+  const [servers,setServers]=useState<SaasServer[]>(structuredClone(sampleData.servers) as SaasServer[])
+  return <SaasServerMonitor title={"서버 모니터링"} servers={servers} onRefresh={async()=>{
+    // Replace with an authorized monitoring API. No server commands run here.
+    setServers(previous=>previous.map(server=>({...server,updatedAt:new Date().toISOString()})))
+  }}/>
+}
+
+```
+
+### server-monitor.samples.json
+
+설치 위치: @components/nfunction/server-monitor/server-monitor.samples.json
+
+```
+{
+  "servers": [
+    {
+      "id": "srv-api-01",
+      "name": "API production",
+      "region": "ap-northeast-2",
+      "status": "online",
+      "cpu": 35,
+      "memory": 62,
+      "disk": 43,
+      "updatedAt": "2026-11-11T09:00:00Z",
+      "series": [
+        {
+          "time": "09:00",
+          "cpu": 25,
+          "memory": 57
+        },
+        {
+          "time": "09:02",
+          "cpu": 26.4,
+          "memory": 57.7
+        },
+        {
+          "time": "09:04",
+          "cpu": 27.8,
+          "memory": 58.4
+        },
+        {
+          "time": "09:06",
+          "cpu": 29.2,
+          "memory": 59.1
+        },
+        {
+          "time": "09:08",
+          "cpu": 30.6,
+          "memory": 59.8
+        },
+        {
+          "time": "09:10",
+          "cpu": 32,
+          "memory": 60.5
+        },
+        {
+          "time": "09:12",
+          "cpu": 33.4,
+          "memory": 61.2
+        },
+        {
+          "time": "09:14",
+          "cpu": 34.8,
+          "memory": 61.9
+        }
+      ]
+    },
+    {
+      "id": "srv-worker-01",
+      "name": "Background worker",
+      "region": "ap-northeast-2",
+      "status": "degraded",
+      "cpu": 94,
+      "memory": 88,
+      "disk": 91,
+      "updatedAt": "2026-11-11T09:00:00Z",
+      "series": [
+        {
+          "time": "09:00",
+          "cpu": 70,
+          "memory": 70
+        },
+        {
+          "time": "09:02",
+          "cpu": 73.4,
+          "memory": 72.5
+        },
+        {
+          "time": "09:04",
+          "cpu": 76.8,
+          "memory": 75
+        },
+        {
+          "time": "09:06",
+          "cpu": 80.2,
+          "memory": 77.5
+        },
+        {
+          "time": "09:08",
+          "cpu": 83.6,
+          "memory": 80
+        },
+        {
+          "time": "09:10",
+          "cpu": 87,
+          "memory": 82.5
+        },
+        {
+          "time": "09:12",
+          "cpu": 90.4,
+          "memory": 85
+        },
+        {
+          "time": "09:14",
+          "cpu": 93.8,
+          "memory": 87.5
+        }
+      ]
+    },
+    {
+      "id": "srv-backup-01",
+      "name": "Backup replica",
+      "region": "ap-northeast-1",
+      "status": "offline",
+      "cpu": null,
+      "memory": null,
+      "disk": null,
+      "updatedAt": "2026-11-11T08:42:00Z",
+      "series": []
+    }
+  ]
+}
+
+```
+
+### server-monitor.schema.json
+
+설치 위치: @components/nfunction/server-monitor/server-monitor.schema.json
+
+```
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "server-monitor sample data",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "servers"
+  ],
+  "properties": {
+    "servers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "region",
+          "status",
+          "cpu",
+          "memory",
+          "disk",
+          "updatedAt",
+          "series"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "online",
+              "degraded",
+              "offline"
+            ]
+          },
+          "cpu": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "memory": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "disk": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "time",
+                "cpu",
+                "memory"
+              ],
+              "properties": {
+                "time": {
+                  "type": "string"
+                },
+                "cpu": {
+                  "type": "number"
+                },
+                "memory": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+```
+
+## Props 및 사용 계약
+
+```
+export type SaasServer = {
+  id: string
+  name: string
+  region: string
+  status: 'online' | 'degraded' | 'offline'
+  cpu: number | null
+  memory: number | null
+  disk: number | null
+  updatedAt: string
+  series: readonly { time: string; cpu: number; memory: number }[]
+}
+
+export type SaasServerMonitorProps = {
+  servers: readonly SaasServer[]
+  onRefresh?: () => Promise<void> | void
+  refreshIntervalMs?: number
+  loading?: boolean
+  error?: string
+  onRetry?: () => void
+  title?: string
+  className?: string
+}
+```
+
+## 설치 파일
+
+- @components/saas-ui-lab/server-monitor.tsx
+- @components/saas-ui-lab/server-monitor.css
+- @components/nfunction/server-monitor/Example.tsx
+- @components/nfunction/server-monitor/server-monitor.samples.json
+- @components/nfunction/server-monitor/server-monitor.schema.json
+
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).

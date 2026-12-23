@@ -1,0 +1,846 @@
+# NFunction — 시트·드로어 · 모바일 드로어
+
+ID: example-panels-3
+
+Sheet & Drawer 지금 화면을 유지하며 한 단계 더 깊이. sheet drawer panel 상세 편집 패널 사이드 필터 바텀시트
+
+## 설치
+
+React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+
+```
+npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-panels-3.json
+```
+
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-panels-3.json
+
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+
+## 사용 예제
+
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+
+### MobileDrawerExample.tsx
+
+설치 위치: @components/nfunction/example-panels-3/MobileDrawerExample.tsx
+
+```
+"use client"
+
+/** 시트·드로어 · 모바일 드로어
+ * MobileDrawerExample.tsx는 선택한 예제 하나의 진입 파일입니다.
+ * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
+ */
+
+import { useEffect, useRef, useState } from "react"
+import { Minus, Plus } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import {
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerDescription,
+  DrawerFooter,
+} from "@/components/ui/drawer"
+import { PanelExampleFrame } from "./PanelExampleFrame"
+import {
+  panelFocusTarget,
+  usePanelScopeReset,
+  PanelResult,
+  usePanelOpen,
+  usePanelRequest,
+  validPanelGoal,
+  type PanelOpenProps,
+  type PanelRequestContext,
+} from "./panel-shared"
+import sampleData from "./mobile-drawer.samples.json"
+export { PanelActionError } from "./panel-shared"
+export type MobileDrawerProps = PanelOpenProps & {
+  value?: number
+  onValueChange?: (goal: number) => void
+  onSave?: (goal: number, context: PanelRequestContext) => Promise<void> | void
+}
+export default function MobileDrawerExample({
+  value,
+  onValueChange,
+  onSave,
+  open,
+  onOpenChange,
+  accountKey = "demo",
+  resetKey = "",
+  disabled = false,
+}: MobileDrawerProps = {}) {
+  const trigger = useRef<HTMLButtonElement>(null),
+    summary = useRef<HTMLElement>(null)
+  const [localValue, setLocalValue] = useState(sampleData.goal)
+  const goal = value ?? localValue
+  const [draft, setDraft] = useState(goal)
+  const [shown, change] = usePanelOpen(open, onOpenChange)
+  const scope = JSON.stringify([accountKey, resetKey])
+  const request = usePanelRequest(disabled, scope)
+  usePanelScopeReset(scope, () => {
+    change(false)
+    setLocalValue(sampleData.goal)
+  })
+  useEffect(() => {
+    if (disabled) change(false)
+  }, [disabled])
+  useEffect(() => {
+    if (!shown) request.cancel()
+    else setDraft(goal)
+  }, [shown, request.cancel])
+  useEffect(() => {
+    if (!validPanelGoal(goal)) {
+      request.cancel()
+      change(false)
+    }
+  }, [goal, request.cancel])
+  function show(next: boolean) {
+    if (request.busy) return
+    if (next) {
+      setDraft(goal)
+      request.cancel()
+    }
+    change(next)
+  }
+  function save() {
+    if (!validPanelGoal(draft)) return
+    void request.run(
+      (context) => onSave?.(draft, context),
+      () => {
+        if (value === undefined) setLocalValue(draft)
+        onValueChange?.(draft)
+        change(false)
+      },
+    )
+  }
+  return (
+    <PanelExampleFrame
+      title="작은 화면에서도 편안하게."
+      description="하단 패널에서 목표를 조정하고 저장·취소를 비교해 보세요."
+    >
+      <div
+        className="sul-panel-summary"
+        ref={(element) => {
+          summary.current = element
+        }}
+        tabIndex={-1}
+      >
+        <span>주간 작업 목표</span>
+        <strong>
+          {validPanelGoal(goal) ? goal + "건" : "목표 범위를 확인해 주세요."}
+        </strong>
+      </div>
+      <Button
+        ref={trigger}
+        type="button"
+        disabled={disabled || !validPanelGoal(goal)}
+        onClick={() => show(true)}
+      >
+        목표 조정하기
+      </Button>
+      <Drawer
+        autoFocus
+        open={shown && validPanelGoal(goal)}
+        onOpenChange={show}
+        dismissible={!request.busy}
+      >
+        <DrawerContent
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            panelFocusTarget(trigger.current, summary.current)
+          }}
+          className="sul-panel-drawer"
+          onEscapeKeyDown={(event) => {
+            if (request.busy) event.preventDefault()
+          }}
+        >
+          <div className="sul-panel-drawer-inner">
+            <DrawerHeader>
+              <DrawerTitle>이번 주의 목표</DrawerTitle>
+              <DrawerDescription>
+                20~200건 사이에서 10건 단위로 조정할 수 있어요.
+              </DrawerDescription>
+            </DrawerHeader>
+            <div className="sul-panel-body">
+              <div className="sul-panel-goal">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  aria-label="목표 10건 줄이기"
+                  disabled={
+                    disabled ||
+                    request.busy ||
+                    !validPanelGoal(draft) ||
+                    draft <= 20
+                  }
+                  onClick={() => {
+                    setDraft((current) => Math.max(20, current - 10))
+                    request.cancel()
+                  }}
+                >
+                  <Minus aria-hidden="true" />
+                </Button>
+                <output
+                  aria-live="polite"
+                  aria-atomic="true"
+                >
+                  {draft}
+                  <small>건 / 주</small>
+                </output>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  aria-label="목표 10건 늘리기"
+                  disabled={
+                    disabled ||
+                    request.busy ||
+                    !validPanelGoal(draft) ||
+                    draft >= 200
+                  }
+                  onClick={() => {
+                    setDraft((current) => Math.min(200, current + 10))
+                    request.cancel()
+                  }}
+                >
+                  <Plus aria-hidden="true" />
+                </Button>
+              </div>
+              <div
+                className="sul-panel-goal-bars"
+                aria-hidden="true"
+              >
+                {sampleData.bars.map((height, index) => (
+                  <i
+                    key={index}
+                    style={{ height: (height * draft) / 200 + "%" }}
+                  />
+                ))}
+              </div>
+              <PanelResult
+                request={request}
+                retry={save}
+                disabled={disabled}
+              />
+            </div>
+            <DrawerFooter>
+              <Button
+                type="button"
+                disabled={disabled || request.busy || !validPanelGoal(draft)}
+                onClick={save}
+              >
+                {request.busy ? "저장 중…" : "목표 저장"}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={request.busy}
+                onClick={() => show(false)}
+              >
+                취소
+              </Button>
+            </DrawerFooter>
+          </div>
+        </DrawerContent>
+      </Drawer>
+    </PanelExampleFrame>
+  )
+}
+
+```
+
+### panel-shared.tsx
+
+설치 위치: @components/nfunction/example-panels-3/panel-shared.tsx
+
+```
+"use client"
+
+import { FormFeedback } from "@/components/ui/form-feedback"
+import { useCallback, useEffect, useRef, useState } from "react"
+
+export type PanelRequestContext = { signal: AbortSignal }
+/** 사용자에게 공개해도 되는 오류만 이 타입으로 전달하세요. */
+export class PanelActionError extends Error {}
+
+/** 중복 실행을 막고 취소·화면 해제 후 도착한 결과를 무시합니다. */
+export function usePanelRequest(disabled = false, resourceKey = "") {
+  const active = useRef<AbortController | null>(null)
+  const mounted = useRef(false)
+  const [status, setStatus] = useState<
+    "idle" | "loading" | "error" | "success"
+  >("idle")
+  const [error, setError] = useState("")
+  const cancel = useCallback(() => {
+    active.current?.abort()
+    active.current = null
+    if (mounted.current) {
+      setStatus("idle")
+      setError("")
+    }
+  }, [])
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+      active.current?.abort()
+      active.current = null
+    }
+  }, [])
+  useEffect(() => {
+    cancel()
+  }, [disabled, resourceKey, cancel])
+  async function run(
+    task: (context: PanelRequestContext) => Promise<void> | void,
+    success?: () => void,
+  ) {
+    if (disabled || active.current || !mounted.current) return
+    const controller = new AbortController()
+    active.current = controller
+    setStatus("loading")
+    setError("")
+    try {
+      await task({ signal: controller.signal })
+      if (
+        controller.signal.aborted ||
+        !mounted.current ||
+        active.current !== controller
+      )
+        return
+      active.current = null
+      setStatus("success")
+      success?.()
+    } catch (failure) {
+      if (
+        controller.signal.aborted ||
+        !mounted.current ||
+        active.current !== controller
+      )
+        return
+      active.current = null
+      setError(
+        failure instanceof PanelActionError
+          ? failure.message
+          : "처리하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+      )
+      setStatus("error")
+    }
+  }
+  return { status, error, busy: status === "loading", run, cancel }
+}
+
+export function panelRecords<T extends { id: string }>(
+  records: readonly T[],
+): T[] {
+  const seen = new Set<string>()
+  return records.filter((record) => {
+    if (
+      !record ||
+      typeof record.id !== "string" ||
+      !record.id.trim() ||
+      seen.has(record.id)
+    )
+      return false
+    seen.add(record.id)
+    return true
+  })
+}
+
+export type PanelChoice = { id: string; label: string }
+export type PanelProject = {
+  id: string
+  name: string
+  ownerId: string
+  statusId: string
+  dueDate: string
+  completed: number
+  total: number
+  description: string
+}
+export type PanelFilters = { statusId: string | null; mineOnly: boolean }
+export type PanelOpenProps = {
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  accountKey?: string
+  resetKey?: string
+  disabled?: boolean
+}
+export function panelChoices(choices: readonly PanelChoice[]) {
+  return panelRecords(choices).filter(
+    (choice) => typeof choice.label === "string" && choice.label.trim(),
+  )
+}
+export function validPanelProject(
+  project: PanelProject | null | undefined,
+): project is PanelProject {
+  return (
+    !!project &&
+    typeof project.id === "string" &&
+    !!project.id.trim() &&
+    typeof project.name === "string" &&
+    typeof project.ownerId === "string" &&
+    typeof project.statusId === "string" &&
+    typeof project.dueDate === "string" &&
+    typeof project.description === "string" &&
+    Number.isSafeInteger(project.completed) &&
+    project.completed >= 0 &&
+    Number.isSafeInteger(project.total) &&
+    project.total >= 0
+  )
+}
+export function usePanelOpen(
+  open: boolean | undefined,
+  onOpenChange?: (open: boolean) => void,
+) {
+  const [localOpen, setLocalOpen] = useState(false)
+  function change(value: boolean) {
+    if (open === undefined) setLocalOpen(value)
+    onOpenChange?.(value)
+  }
+  return [open ?? localOpen, change] as const
+}
+export function validPanelGoal(value: number) {
+  return (
+    Number.isSafeInteger(value) &&
+    value >= 20 &&
+    value <= 200 &&
+    (value - 20) % 10 === 0
+  )
+}
+export function PanelResult({
+  request,
+  retry,
+  disabled = false,
+}: {
+  request: { busy: boolean; error: string }
+  retry?: () => void
+  disabled?: boolean
+}) {
+  if (request.busy)
+    return (
+      <p
+        role="status"
+        className="sul-panel-quiet"
+      >
+        저장 중입니다…
+      </p>
+    )
+  return request.error ? (
+    <FormFeedback
+      tone="error"
+      title="처리하지 못했습니다."
+      onRetry={retry}
+      busy={disabled}
+    >
+      {request.error}
+    </FormFeedback>
+  ) : null
+}
+
+/** 처음부터 제어된 open 값을 보존하고 이후 대상 변경에만 반응합니다. */
+export function usePanelScopeReset(scope: string, reset: () => void) {
+  const previous = useRef(scope)
+  useEffect(() => {
+    if (previous.current !== scope) {
+      previous.current = scope
+      reset()
+    }
+  }, [scope])
+}
+export function panelFocusTarget(
+  trigger: HTMLButtonElement | null,
+  fallback: HTMLElement | null,
+) {
+  ;(trigger && !trigger.disabled ? trigger : fallback)?.focus()
+}
+
+```
+
+### PanelExampleFrame.tsx
+
+설치 위치: @components/nfunction/example-panels-3/PanelExampleFrame.tsx
+
+```
+"use client"
+import { useId, type ReactNode } from "react"
+import { PanelRight } from "lucide-react"
+import "./panel-example.css"
+export function PanelExampleFrame({
+  title,
+  description,
+  children,
+}: {
+  title: string
+  description: string
+  children: ReactNode
+}) {
+  const id = useId()
+  return (
+    <section
+      className="sul-panel-example"
+      aria-labelledby={id}
+    >
+      <header className="sul-panel-heading">
+        <PanelRight aria-hidden="true" />
+        <h3 id={id}>{title}</h3>
+        <p>{description}</p>
+      </header>
+      <div className="sul-panel-content">{children}</div>
+      <p className="sul-panel-note">
+        기본 예제는 화면 메모리에서 동작합니다. 저장·조회 결과는 사용하는
+        서비스에서 연결할 수 있습니다.
+      </p>
+    </section>
+  )
+}
+
+```
+
+### panel-example.css
+
+설치 위치: @components/nfunction/example-panels-3/panel-example.css
+
+```
+.sul-panel-example {
+  width: min(100%, var(--space-640));
+  margin: 0 auto;
+  min-width: 0;
+  padding: var(--space-28);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius);
+  color: var(--foreground);
+  background: var(--card);
+}
+.sul-panel-heading {
+  margin-bottom: var(--space-24);
+}
+.sul-panel-heading > svg {
+  width: var(--space-40);
+  height: var(--space-40);
+  padding: var(--space-10);
+  margin-bottom: var(--space-18);
+  background: var(--muted);
+  border-radius: var(--radius);
+}
+.sul-panel-heading h3 {
+  margin: 0 0 var(--space-10);
+  font-size: var(--font-23);
+  font-weight: 600;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.sul-panel-heading p,
+.sul-panel-quiet,
+.sul-panel-note {
+  color: var(--muted-foreground);
+  font-size: var(--font-14);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.sul-panel-content {
+  display: grid;
+  gap: var(--space-20);
+  min-width: 0;
+  justify-items: start;
+}
+.sul-panel-summary {
+  display: grid;
+  gap: var(--space-10);
+  padding: var(--space-20);
+  min-width: 0;
+  width: 100%;
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.sul-panel-summary p {
+  color: var(--muted-foreground);
+}
+.sul-panel-summary:focus-visible {
+  outline: var(--space-2) solid var(--ring);
+  outline-offset: var(--space-4);
+}
+.sul-panel-note {
+  margin-top: var(--space-24);
+  padding-top: var(--space-20);
+  border-top: var(--theme-border-width) solid var(--border);
+  font-size: var(--font-12);
+}
+.sul-panel-projects {
+  display: grid;
+  gap: var(--space-10);
+  margin: 0;
+  padding-left: var(--space-20);
+  overflow-wrap: anywhere;
+}
+.sul-panel-sheet {
+  width: min(100%, var(--space-440));
+  max-width: 100%;
+  height: 100dvh;
+  padding: 0;
+  gap: 0;
+  color: var(--foreground);
+}
+.sul-panel-sheet [data-slot="sheet-header"] {
+  padding: var(--space-28) var(--space-24) var(--space-20);
+  border-bottom: var(--theme-border-width) solid var(--border);
+  flex-shrink: 0;
+}
+.sul-panel-form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+}
+.sul-panel-body {
+  display: grid;
+  align-content: start;
+  gap: var(--space-22);
+  padding: var(--space-24);
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.sul-panel-body h3 {
+  font-size: var(--font-22);
+  font-weight: 600;
+  line-height: 1.6;
+}
+.sul-panel-details {
+  display: grid;
+  gap: var(--space-18);
+}
+.sul-panel-details > div {
+  display: grid;
+  grid-template-columns: var(--space-90) minmax(0, 1fr);
+  gap: var(--space-16);
+  line-height: 1.8;
+}
+.sul-panel-details dt {
+  color: var(--muted-foreground);
+}
+.sul-panel-description {
+  line-height: 1.9;
+}
+.sul-panel-field {
+  display: grid;
+  gap: var(--space-10);
+  min-width: 0;
+}
+.sul-panel-field [data-slot="select-trigger"] {
+  width: 100%;
+}
+.sul-panel-field > [role="alert"] {
+  color: var(--foreground);
+  font-size: var(--font-13);
+  line-height: 1.8;
+}
+.sul-panel-check {
+  display: flex;
+  gap: var(--space-12);
+  align-items: center;
+  min-height: var(--space-44);
+}
+.sul-panel-check label {
+  min-height: var(--space-44);
+  display: inline-flex;
+  align-items: center;
+  line-height: 1.8;
+}
+.sul-panel-sheet [data-slot="sheet-footer"] {
+  padding: var(--space-20) var(--space-24);
+  border-top: var(--theme-border-width) solid var(--border);
+  background: var(--background);
+}
+.sul-panel-example [data-slot="button"],
+.sul-panel-sheet [data-slot="button"],
+.sul-panel-drawer [data-slot="button"],
+.sul-panel-sheet [data-slot="input"],
+.sul-panel-sheet [data-slot="select-trigger"] {
+  min-height: calc(var(--theme-control-height) * 44 / 36);
+}
+.sul-panel-example [data-slot="button"],
+.sul-panel-sheet [data-slot="button"],
+.sul-panel-drawer [data-slot="button"] {
+  white-space: normal;
+  height: auto;
+  padding-block: var(--space-10);
+}
+.sul-panel-drawer {
+  max-height: 85dvh;
+  overflow-y: auto;
+  color: var(--foreground);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.sul-panel-drawer-inner {
+  width: min(100%, var(--space-540));
+  margin: 0 auto;
+  min-width: 0;
+}
+.sul-panel-drawer [data-slot="drawer-header"] {
+  padding: var(--space-24);
+}
+.sul-panel-drawer [data-slot="drawer-footer"] {
+  padding: var(--space-20) var(--space-24);
+}
+.sul-panel-goal {
+  display: grid;
+  grid-template-columns: var(--space-44) minmax(0, 1fr) var(--space-44);
+  align-items: center;
+  gap: var(--space-16);
+}
+.sul-panel-goal output {
+  display: grid;
+  justify-items: center;
+  font-size: var(--font-40);
+  font-weight: 600;
+}
+.sul-panel-goal small {
+  font-size: var(--font-14);
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+.sul-panel-goal-bars {
+  display: flex;
+  gap: var(--space-5);
+  align-items: end;
+  height: var(--space-120);
+  min-width: 0;
+}
+.sul-panel-goal-bars i {
+  flex: 1;
+  background: var(--primary);
+  min-width: 0;
+  border-radius: calc(var(--radius) * 3 / 8) calc(var(--radius) * 3 / 8) 0 0;
+}
+.sul-panel-sheet [data-slot="alert-title"],
+.sul-panel-drawer [data-slot="alert-title"] {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+@media (max-width: 600px) {
+  .sul-panel-example {
+    padding: var(--space-20);
+  }
+  .sul-panel-heading h3 {
+    font-size: var(--font-20);
+  }
+  .sul-panel-body {
+    padding: var(--space-20);
+  }
+}
+
+```
+
+### mobile-drawer.samples.json
+
+설치 위치: @components/nfunction/example-panels-3/mobile-drawer.samples.json
+
+```
+{
+  "goal": 100,
+  "bars": [
+    24,
+    38,
+    30,
+    60,
+    47,
+    74,
+    54,
+    86,
+    63,
+    96,
+    76,
+    100
+  ]
+}
+
+```
+
+### mobile-drawer.schema.json
+
+설치 위치: @components/nfunction/example-panels-3/mobile-drawer.schema.json
+
+```
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "goal",
+    "bars"
+  ],
+  "properties": {
+    "goal": {
+      "type": "integer",
+      "minimum": 20,
+      "maximum": 200,
+      "multipleOf": 10
+    },
+    "bars": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "mobile-drawer"
+}
+
+```
+
+## Props 및 사용 계약
+
+```
+export type MobileDrawerProps = PanelOpenProps & {
+  value?: number
+  onValueChange?: (goal: number) => void
+  onSave?: (goal: number, context: PanelRequestContext) => Promise<void> | void
+}
+
+export type PanelRequestContext = { signal: AbortSignal }
+
+export type PanelChoice = { id: string; label: string }
+
+export type PanelProject = {
+  id: string
+  name: string
+  ownerId: string
+  statusId: string
+  dueDate: string
+  completed: number
+  total: number
+  description: string
+}
+
+export type PanelFilters = { statusId: string | null; mineOnly: boolean }
+
+export type PanelOpenProps = {
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  accountKey?: string
+  resetKey?: string
+  disabled?: boolean
+}
+```
+
+## 설치 파일
+
+- @components/nfunction/example-panels-3/MobileDrawerExample.tsx
+- @components/nfunction/example-panels-3/panel-shared.tsx
+- @components/nfunction/example-panels-3/PanelExampleFrame.tsx
+- @components/nfunction/example-panels-3/panel-example.css
+- @components/nfunction/example-panels-3/mobile-drawer.samples.json
+- @components/nfunction/example-panels-3/mobile-drawer.schema.json
+
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).

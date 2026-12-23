@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "example-button-groups-1",
+  "title": "버튼 그룹 · 세로 확대·축소",
+  "description": "Button Group 관련 동작의 경계와 간격을 한 번에 정리합니다. Button Group 조합 입력 버튼 범위 선택 검증 알림",
+  "type": "registry:block",
+  "dependencies": [
+    "react",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://timshop7164.github.io/nfunction-saas-ui/r/button.json",
+    "https://timshop7164.github.io/nfunction-saas-ui/r/button-group.json",
+    "https://timshop7164.github.io/nfunction-saas-ui/r/saas-ui-theme.json"
+  ],
+  "files": [
+    {
+      "path": "examples/example-button-groups-1/ZoomButtonsExample.tsx",
+      "target": "@components/nfunction/example-button-groups-1/ZoomButtonsExample.tsx",
+      "type": "registry:component",
+      "content": "\"use client\"\n\n/** 버튼 그룹 · 세로 확대·축소\n * ZoomButtonsExample.tsx는 선택한 예제 하나의 진입 파일입니다.\n * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.\n */\n\nimport { useState } from \"react\"\nimport { Minus, Plus } from \"lucide-react\"\nimport { Button } from \"@/components/ui/button\"\nimport { ButtonGroup, ButtonGroupText } from \"@/components/ui/button-group\"\nexport default function ZoomButtonsExample() {\n  const [zoom, setZoom] = useState(100)\n  return (\n    <section className=\"mx-auto grid w-full max-w-lg gap-5 p-4\">\n      <h2 className=\"text-lg font-semibold\">{\"확대·축소\"}</h2>\n      {\n        <>\n          <ButtonGroup\n            orientation=\"vertical\"\n            aria-label=\"미리보기 확대·축소\"\n          >\n            <Button\n              type=\"button\"\n              variant=\"outline\"\n              disabled={zoom >= 150}\n              aria-label=\"확대\"\n              onClick={() => setZoom(zoom + 25)}\n            >\n              <Plus aria-hidden=\"true\" />\n            </Button>\n            <ButtonGroupText aria-live=\"polite\">{zoom}%</ButtonGroupText>\n            <Button\n              type=\"button\"\n              variant=\"outline\"\n              disabled={zoom <= 50}\n              aria-label=\"축소\"\n              onClick={() => setZoom(zoom - 25)}\n            >\n              <Minus aria-hidden=\"true\" />\n            </Button>\n          </ButtonGroup>\n          <p style={{ fontSize: \"calc(var(--font-16) * \" + zoom / 100 + \")\" }}>\n            작은 조합으로 만드는 작업 공간.\n          </p>\n        </>\n      }\n      <p className=\"text-sm text-muted-foreground\">\n        Tab으로 각 버튼에 이동합니다. 실제 데이터 변경은 호스트의 콜백에\n        연결하세요.\n      </p>\n    </section>\n  )\n}\n"
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+# NFunction — 알림 센터
+
+ID: notification-center
+
+검색·읽음 필터·선택·확인 후 삭제를 연결합니다.
+
+## 설치
+
+React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+
+```
+npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/notification-center.json
+```
+
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/notification-center.json
+
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+
+## 사용 예제
+
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+
+### Example.tsx
+
+설치 위치: @components/nfunction/notification-center/Example.tsx
+
+```
+"use client"
+
+import sampleData from "./notification-center.samples.json"
+
+import { useState } from 'react'
+import { SaasNotificationCenter, type SaasNotification } from '@/components/saas-ui-lab/notification-center'
+
+export default function NotificationExample() {
+  const [items, setItems] = useState<SaasNotification[]>(structuredClone(sampleData.items) as SaasNotification[])
+  return <SaasNotificationCenter title={"알림 센터"} readOnly={false} items={items} pageSize={5}
+    onMarkRead={async (ids, read) => {
+      // Await your notification API here. Update only after success; throw on failure.
+      setItems(previous => previous.map(item => ids.includes(item.id) ? {...item,read} : item))
+    }}
+    onDelete={async ids => {
+      // Server must check ownership of every id before deleting.
+      setItems(previous => previous.filter(item => !ids.includes(item.id)))
+    }}
+  />
+}
+
+```
+
+### notification-center.samples.json
+
+설치 위치: @components/nfunction/notification-center/notification-center.samples.json
+
+```
+{
+  "items": [
+    {
+      "id": "n1",
+      "title": "새 팀원이 합류했습니다",
+      "body": "디자인 팀의 초대가 수락되었습니다. 팀원 목록에서 확인하세요.",
+      "date": "2026-11-11 09:00",
+      "read": false,
+      "category": "team"
+    },
+    {
+      "id": "n2",
+      "title": "이번 달 청구서를 확인하세요",
+      "body": "Pro 요금제의 청구 내역이 준비되었습니다.",
+      "date": "2026-11-10 16:30",
+      "read": false,
+      "category": "billing"
+    },
+    {
+      "id": "n3",
+      "title": "프로젝트 검토 요청",
+      "body": "새 화면의 검토 의견을 기다리고 있습니다.",
+      "date": "2026-11-10 11:20",
+      "read": false,
+      "category": "team"
+    },
+    {
+      "id": "n4",
+      "title": "서비스 업데이트 안내",
+      "body": "검색과 파일 미리보기 기능이 개선되었습니다.",
+      "date": "2026-11-09 14:00",
+      "read": true,
+      "category": "system"
+    },
+    {
+      "id": "n5",
+      "title": "결제 완료 안내",
+      "body": "이번 기간의 요금제 결제가 완료되었습니다.",
+      "date": "2026-11-01 08:00",
+      "read": true,
+      "category": "billing"
+    },
+    {
+      "id": "n6",
+      "title": "팀 설정이 변경되었습니다",
+      "body": "워크스페이스 알림 설정을 확인하세요.",
+      "date": "2026-10-31 10:00",
+      "read": true,
+      "category": "system"
+    }
+  ]
+}
+
+```
+
+### notification-center.schema.json
+
+설치 위치: @components/nfunction/notification-center/notification-center.schema.json
+
+```
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "notification-center sample data",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "items"
+  ],
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "body",
+          "date",
+          "read",
+          "category"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "read": {
+            "type": "boolean"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "system",
+              "team",
+              "billing"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
+
+```
+
+## Props 및 사용 계약
+
+```
+export type SaasNotification = {
+  id: string
+  title: string
+  body: string
+  date: string
+  read: boolean
+  category: 'system' | 'team' | 'billing'
+}
+
+export type SaasNotificationCenterProps = {
+  items: readonly SaasNotification[]
+  onMarkRead?: (ids: readonly string[], read: boolean) => Promise<void> | void
+  onDelete?: (ids: readonly string[]) => Promise<void> | void
+  onOpen?: (item: SaasNotification) => void
+  pageSize?: number
+  readOnly?: boolean
+  loading?: boolean
+  error?: string
+  onRetry?: () => void
+  title?: string
+  className?: string
+}
+```
+
+## 설치 파일
+
+- @components/saas-ui-lab/notification-center.tsx
+- @components/saas-ui-lab/notification-center.css
+- @components/nfunction/notification-center/Example.tsx
+- @components/nfunction/notification-center/notification-center.samples.json
+- @components/nfunction/notification-center/notification-center.schema.json
+
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).

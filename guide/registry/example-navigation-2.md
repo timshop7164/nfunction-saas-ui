@@ -1,0 +1,917 @@
+# NFunction — 메뉴·탐색 · 탭 탐색
+
+ID: example-navigation-2
+
+Navigation 다음 목적지를 편안하게 찾는 방법. navigation sidebar breadcrumb command menu 헤더 내비게이션 검색
+
+## 설치
+
+React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+
+```
+npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-navigation-2.json
+```
+
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-navigation-2.json
+
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+
+## 사용 예제
+
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+
+### ProjectTabsExample.tsx
+
+설치 위치: @components/nfunction/example-navigation-2/ProjectTabsExample.tsx
+
+```
+"use client"
+
+/** 메뉴·탐색 · 탭 탐색
+ * ProjectTabsExample.tsx는 선택한 예제 하나의 진입 파일입니다.
+ * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
+ */
+
+/** 이 TSX와 navigation-shared.tsx, 공통 화면 틀 NavigationExampleFrame.tsx,
+ * navigation-example.css, project-tabs.samples.json을 함께 사용하세요.
+ */
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
+import { NavigationExampleFrame } from "./NavigationExampleFrame"
+import {
+  uniqueNavigationItems,
+  useNavigationSelection,
+  type NavigationStateProps,
+} from "./navigation-shared"
+import sampleData from "./project-tabs.samples.json"
+
+export type NavigationTab = {
+  id: string
+  label: string
+  title: string
+  description?: string
+  metric?: { label: string; value: string }
+  entries?: readonly { id: string; label: string; meta?: string }[]
+}
+export type ProjectTabsViewProps = NavigationStateProps & {
+  tabs: readonly NavigationTab[]
+  value?: string
+  onValueChange?: (value: string) => void
+}
+export function ProjectTabsView({
+  tabs,
+  value,
+  onValueChange,
+  ...state
+}: ProjectTabsViewProps) {
+  const list = uniqueNavigationItems(tabs),
+    [active, choose] = useNavigationSelection(list, value, onValueChange),
+    unavailable = state.disabled || state.loading || !!state.error
+  return (
+    <NavigationExampleFrame
+      {...state}
+      title="같은 맥락, 다른 정보."
+      description="탭을 클릭하거나 방향키로 이동할 수 있어요."
+    >
+      {list.length ? (
+        <Tabs
+          value={active}
+          onValueChange={(id) => {
+            if (!unavailable) choose(id)
+          }}
+        >
+          <div className="navigation-tabs-scroll">
+            <TabsList aria-label="프로젝트 정보">
+              {list.map((tab) => (
+                <TabsTrigger
+                  key={tab.id}
+                  value={tab.id}
+                  disabled={unavailable}
+                >
+                  {tab.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
+          {list.map((tab) => (
+            <TabsContent
+              key={tab.id}
+              value={tab.id}
+            >
+              <div className="navigation-tab-panel">
+                <h4>{tab.title}</h4>
+                {tab.description && <p>{tab.description}</p>}
+                {tab.metric && (
+                  <div className="navigation-inline-stat">
+                    <span>{tab.metric.label}</span>
+                    <strong>{tab.metric.value}</strong>
+                  </div>
+                )}
+                {tab.entries && (
+                  <ul className="navigation-records">
+                    {uniqueNavigationItems(tab.entries).map((entry) => (
+                      <li key={entry.id}>
+                        <span>{entry.label}</span>
+                        {entry.meta && <small>{entry.meta}</small>}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </TabsContent>
+          ))}
+        </Tabs>
+      ) : (
+        <p
+          role="status"
+          className="navigation-empty"
+        >
+          표시할 탭이 없습니다.
+        </p>
+      )}
+    </NavigationExampleFrame>
+  )
+}
+export default function ProjectTabsExample({
+  tabs = sampleData.tabs,
+  ...props
+}: Omit<ProjectTabsViewProps, "tabs"> & {
+  tabs?: readonly NavigationTab[]
+} = {}) {
+  return (
+    <ProjectTabsView
+      {...props}
+      tabs={tabs}
+    />
+  )
+}
+
+```
+
+### navigation-shared.tsx
+
+설치 위치: @components/nfunction/example-navigation-2/navigation-shared.tsx
+
+```
+"use client"
+
+import { useEffect, useState, type MouseEvent, type ReactNode } from "react"
+import { Folder, LayoutDashboard, Settings2, Users } from "lucide-react"
+import { Button } from "@/components/ui/button"
+
+export type NavigationItem = {
+  id: string
+  label: string
+  icon?: string
+  description?: string
+  value?: string
+  metricLabel?: string
+  href?: string
+}
+export type NavigationStateProps = {
+  disabled?: boolean
+  loading?: boolean
+  error?: string
+  onRetry?: () => void
+  onNotice?: (message: string) => void
+}
+export type NavigationSelectionProps = {
+  selectedId?: string
+  onSelectedIdChange?: (id: string) => void
+  onNavigate?: (item: NavigationItem, event: MouseEvent<HTMLElement>) => void
+  renderContent?: (item: NavigationItem) => ReactNode
+}
+/** IDs must be stable and unique. Blank IDs are omitted; the first duplicate wins. */
+export function uniqueNavigationItems<T extends { id: string }>(
+  items: readonly T[],
+): T[] {
+  const seen = new Set<string>()
+  return items.filter((item) => {
+    if (!item.id || seen.has(item.id)) return false
+    seen.add(item.id)
+    return true
+  })
+}
+/** Controlled values follow the host. Removing a locally selected item discards that draft. */
+export function useNavigationSelection<T extends { id: string }>(
+  items: readonly T[],
+  value?: string,
+  onChange?: (id: string) => void,
+  selectFirst = true,
+) {
+  const fallback = selectFirst ? (items[0]?.id ?? "") : ""
+  const [local, setLocal] = useState(fallback)
+  const signature = JSON.stringify(items.map((item) => item.id)),
+    candidate = value ?? local
+  const selected = items.some((item) => item.id === candidate)
+    ? candidate
+    : fallback
+  useEffect(() => {
+    if (value === undefined)
+      setLocal((previous) =>
+        JSON.parse(signature).includes(previous) ? previous : fallback,
+      )
+  }, [signature, value, fallback])
+  function choose(id: string) {
+    if (!items.some((item) => item.id === id)) return
+    if (value === undefined) setLocal(id)
+    onChange?.(id)
+  }
+  return [selected, choose] as const
+}
+export function NavigationIcon({ name }: { name?: string }) {
+  const Icon =
+    (
+      {
+        dashboard: LayoutDashboard,
+        projects: Folder,
+        team: Users,
+        settings: Settings2,
+      } as Record<string, typeof Folder>
+    )[name ?? ""] ?? Folder
+  return <Icon aria-hidden="true" />
+}
+export function NavigationItemButton({
+  item,
+  selected,
+  disabled,
+  collapsed = false,
+  onChoose,
+  onNavigate,
+}: {
+  item: NavigationItem
+  selected: boolean
+  disabled?: boolean
+  collapsed?: boolean
+  onChoose: (id: string) => void
+  onNavigate?: NavigationSelectionProps["onNavigate"]
+}) {
+  function click(event: MouseEvent<HTMLElement>) {
+    if (
+      disabled ||
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return
+    onNavigate?.(item, event)
+    onChoose(item.id)
+  }
+  const content = (
+    <>
+      <NavigationIcon name={item.icon} />
+      {!collapsed && <span>{item.label}</span>}
+    </>
+  )
+  return item.href && !disabled ? (
+    <Button
+      asChild
+      variant={selected ? "secondary" : "ghost"}
+    >
+      <a
+        href={item.href}
+        aria-label={item.label}
+        aria-current={selected ? "page" : undefined}
+        onClick={click}
+      >
+        {content}
+      </a>
+    </Button>
+  ) : (
+    <Button
+      type="button"
+      variant={selected ? "secondary" : "ghost"}
+      aria-label={item.label}
+      aria-current={selected ? "page" : undefined}
+      disabled={disabled}
+      onClick={click}
+    >
+      {content}
+    </Button>
+  )
+}
+export function NavigationContent({
+  item,
+  renderContent,
+}: {
+  item?: NavigationItem
+  renderContent?: NavigationSelectionProps["renderContent"]
+}) {
+  if (!item)
+    return (
+      <p
+        role="status"
+        className="navigation-empty"
+      >
+        표시할 메뉴가 없습니다.
+      </p>
+    )
+  return (
+    <div className="navigation-page">
+      {renderContent ? (
+        renderContent(item)
+      ) : (
+        <>
+          <NavigationIcon name={item.icon} />
+          <h4>{item.label}</h4>
+          {item.description && <p>{item.description}</p>}
+          {item.value !== undefined && (
+            <div className="navigation-metric">
+              <strong>{item.value}</strong>
+              <span>{item.metricLabel}</span>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
+
+```
+
+### NavigationExampleFrame.tsx
+
+설치 위치: @components/nfunction/example-navigation-2/NavigationExampleFrame.tsx
+
+```
+"use client"
+
+/** 공통 화면 틀과 navigation-example.css는 선택 예제에 필요한 파일입니다. */
+import { useId, type ReactNode } from "react"
+import { FormFeedback } from "@/components/ui/form-feedback"
+import type { NavigationStateProps } from "./navigation-shared"
+import "./navigation-example.css"
+
+export function NavigationExampleFrame({
+  title,
+  description,
+  children,
+  disabled,
+  loading,
+  error,
+  onRetry,
+}: NavigationStateProps & {
+  title: string
+  description: string
+  children: ReactNode
+}) {
+  const id = useId()
+  return (
+    <section
+      className="sul-navigation-example"
+      aria-labelledby={id}
+      aria-busy={loading || undefined}
+    >
+      <header className="navigation-heading">
+        <h3 id={id}>{title}</h3>
+        <p>{description}</p>
+      </header>
+      {(loading || error) && (
+        <div className="navigation-feedback">
+          <FormFeedback
+            tone={loading ? "info" : "error"}
+            title={loading ? "내비게이션 데이터를 불러오고 있습니다." : error}
+            onRetry={!loading && !disabled ? onRetry : undefined}
+          />
+        </div>
+      )}
+      {children}
+      <p className="navigation-note">
+        기본 예제의 선택은 화면 메모리에만 유지됩니다. 실제 경로와 데이터는
+        사용하는 서비스에서 연결하세요.
+      </p>
+    </section>
+  )
+}
+
+```
+
+### navigation-example.css
+
+설치 위치: @components/nfunction/example-navigation-2/navigation-example.css
+
+```
+.sul-navigation-example {
+  width: 100%;
+  max-width: var(--space-760);
+  min-width: 0;
+  margin-inline: auto;
+  padding: var(--space-24) var(--space-16);
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+
+.sul-navigation-example .navigation-heading {
+  margin-bottom: var(--space-24);
+}
+
+.sul-navigation-example .navigation-heading h3,
+.sul-navigation-example h4 {
+  margin: 0 0 var(--space-12);
+  font-size: var(--font-18);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.sul-navigation-example .navigation-heading p,
+.sul-navigation-example .navigation-page p,
+.sul-navigation-example .navigation-tab-panel p,
+.sul-navigation-example .navigation-note {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-14);
+  line-height: 1.7;
+}
+
+.sul-navigation-example .navigation-note {
+  margin-top: var(--space-24);
+}
+
+.sul-navigation-example .navigation-feedback {
+  margin-bottom: var(--space-20);
+}
+
+.sul-navigation-example [data-slot="button"] {
+  max-width: 100%;
+  min-width: var(--space-44);
+  min-height: calc(var(--theme-control-height) * 44 / 36);
+  height: auto;
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.sul-navigation-example .navigation-sidebar {
+  display: grid;
+  grid-template-columns: minmax(var(--space-104), var(--space-150)) minmax(
+      0,
+      1fr
+    );
+  gap: var(--space-16);
+  padding: var(--space-12);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  background: var(--card);
+}
+
+.sul-navigation-example .navigation-sidebar[data-collapsed="true"] {
+  grid-template-columns: var(--space-44) minmax(0, 1fr);
+}
+
+.sul-navigation-example .navigation-sidebar aside {
+  min-width: 0;
+}
+
+.sul-navigation-example .navigation-sidebar nav {
+  display: grid;
+  gap: var(--space-8);
+  margin-top: var(--space-12);
+}
+
+.sul-navigation-example .navigation-sidebar nav [data-slot="button"] {
+  justify-content: flex-start;
+  width: 100%;
+  padding: var(--space-10);
+}
+
+.sul-navigation-example .navigation-page {
+  min-width: 0;
+  padding: var(--space-12);
+}
+
+.sul-navigation-example .navigation-page > svg {
+  width: var(--space-24);
+  height: var(--space-24);
+  margin-bottom: var(--space-12);
+}
+
+.sul-navigation-example .navigation-metric {
+  display: grid;
+  gap: var(--space-8);
+  margin-top: var(--space-24);
+}
+
+.sul-navigation-example .navigation-metric strong {
+  font-size: var(--font-28);
+  font-variant-numeric: tabular-nums;
+}
+
+.sul-navigation-example .navigation-metric span {
+  color: var(--muted-foreground);
+  font-size: var(--font-14);
+}
+
+.sul-navigation-example .navigation-header-shell {
+  overflow: hidden;
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  background: var(--card);
+}
+
+.sul-navigation-example .navigation-header-shell > header {
+  padding: var(--space-16);
+  border-bottom: var(--theme-border-width) solid var(--border);
+}
+
+.sul-navigation-example .navigation-header-shell > nav,
+.sul-navigation-example .navigation-folder-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  padding: var(--space-12);
+}
+
+.sul-navigation-example .navigation-header-shell .navigation-page {
+  padding: var(--space-16);
+}
+
+.sul-navigation-example .navigation-workspace-label {
+  padding: var(--space-12) var(--space-16) 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-14);
+}
+
+.sul-navigation-example .navigation-tabs-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.sul-navigation-example [role="tablist"] {
+  height: auto;
+  min-height: var(--space-48);
+}
+
+.sul-navigation-example [role="tab"] {
+  min-height: var(--space-44);
+  padding: var(--space-10) var(--space-16);
+}
+
+.sul-navigation-example .navigation-tab-panel {
+  min-width: 0;
+  padding: var(--space-20) var(--space-4);
+}
+
+.sul-navigation-example .navigation-inline-stat {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-12);
+  margin-top: var(--space-24);
+  padding: var(--space-16);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  background: var(--card);
+  font-size: var(--font-14);
+}
+
+.sul-navigation-example .navigation-records {
+  display: grid;
+  gap: var(--space-12);
+  margin: var(--space-16) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sul-navigation-example .navigation-records li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+  padding: var(--space-16);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  background: var(--card);
+  font-size: var(--font-14);
+}
+
+.sul-navigation-example .navigation-records li > svg {
+  width: var(--space-16);
+  height: var(--space-16);
+  flex-shrink: 0;
+}
+
+.sul-navigation-example .navigation-records li > span {
+  flex: 1 1 var(--space-120);
+  min-width: 0;
+}
+
+.sul-navigation-example .navigation-records small {
+  color: var(--muted-foreground);
+  font-size: var(--font-14);
+}
+
+.sul-navigation-example .navigation-command-trigger {
+  width: 100%;
+  justify-content: flex-start;
+}
+
+.sul-navigation-example .navigation-command-result {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  margin-top: var(--space-20);
+  padding: var(--space-16);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  background: var(--card);
+  font-size: var(--font-14);
+}
+
+.sul-navigation-example .navigation-command-result svg {
+  width: var(--space-20);
+  height: var(--space-20);
+  flex-shrink: 0;
+}
+
+.sul-navigation-example .navigation-command-result strong {
+  display: block;
+  margin-top: var(--space-8);
+}
+
+.sul-navigation-example .navigation-breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sul-navigation-example .navigation-breadcrumb li {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.sul-navigation-example .navigation-breadcrumb svg {
+  width: var(--space-16);
+  height: var(--space-16);
+  flex-shrink: 0;
+}
+
+.sul-navigation-example .navigation-page-status,
+.sul-navigation-example .navigation-empty {
+  margin: var(--space-20) 0;
+  font-size: var(--font-14);
+  line-height: 1.7;
+}
+
+.sul-navigation-example .navigation-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+}
+
+.sul-navigation-popup {
+  max-width: calc(100vw - var(--space-32));
+}
+
+.sul-navigation-popup [role="menuitemradio"] {
+  min-height: var(--space-44);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.sul-navigation-command-dialog {
+  max-width: min(var(--space-560), calc(100vw - var(--space-32)));
+  padding: 0;
+  overflow: hidden;
+}
+
+.sul-navigation-command-dialog [data-slot="command-input-wrapper"] {
+  padding-right: var(--space-56);
+}
+
+.sul-navigation-command-dialog [cmdk-input] {
+  min-width: 0;
+  height: calc(var(--theme-control-height) * 56 / 36);
+}
+
+.sul-navigation-command-dialog [cmdk-item] {
+  min-height: var(--space-44);
+  padding: var(--space-12);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 420px) {
+  .sul-navigation-example .navigation-sidebar[data-collapsed="false"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sul-navigation-example .navigation-sidebar[data-collapsed="false"] nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+```
+
+### project-tabs.samples.json
+
+설치 위치: @components/nfunction/example-navigation-2/project-tabs.samples.json
+
+```
+{
+  "tabs": [
+    {
+      "id": "overview",
+      "label": "개요",
+      "title": "브랜드 리뉴얼",
+      "description": "새로운 브랜드의 모습을 함께 만들고 있습니다.",
+      "metric": {
+        "label": "완료한 작업",
+        "value": "12 / 18"
+      }
+    },
+    {
+      "id": "activity",
+      "label": "활동",
+      "title": "최근 활동",
+      "entries": [
+        {
+          "id": "activity-0",
+          "label": "김지우님이 시안을 올렸습니다."
+        },
+        {
+          "id": "activity-1",
+          "label": "서하린님이 작업을 완료했습니다."
+        },
+        {
+          "id": "activity-2",
+          "label": "민유진님이 피드백을 남겼습니다."
+        }
+      ]
+    },
+    {
+      "id": "files",
+      "label": "파일",
+      "title": "프로젝트 파일",
+      "entries": [
+        {
+          "id": "file-0",
+          "label": "brand-guide.pdf",
+          "meta": "최근 수정"
+        },
+        {
+          "id": "file-1",
+          "label": "wireframe.fig",
+          "meta": "최근 수정"
+        },
+        {
+          "id": "file-2",
+          "label": "meeting-notes.md",
+          "meta": "최근 수정"
+        }
+      ]
+    }
+  ]
+}
+
+```
+
+### project-tabs.schema.json
+
+설치 위치: @components/nfunction/example-navigation-2/project-tabs.schema.json
+
+```
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tabs"
+  ],
+  "properties": {
+    "tabs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "title"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "metric": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "value"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            }
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "label"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string"
+                },
+                "meta": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+```
+
+## Props 및 사용 계약
+
+```
+export type NavigationTab = {
+  id: string
+  label: string
+  title: string
+  description?: string
+  metric?: { label: string; value: string }
+  entries?: readonly { id: string; label: string; meta?: string }[]
+}
+
+export type ProjectTabsViewProps = NavigationStateProps & {
+  tabs: readonly NavigationTab[]
+  value?: string
+  onValueChange?: (value: string) => void
+}
+
+export type NavigationItem = {
+  id: string
+  label: string
+  icon?: string
+  description?: string
+  value?: string
+  metricLabel?: string
+  href?: string
+}
+
+export type NavigationStateProps = {
+  disabled?: boolean
+  loading?: boolean
+  error?: string
+  onRetry?: () => void
+  onNotice?: (message: string) => void
+}
+
+export type NavigationSelectionProps = {
+  selectedId?: string
+  onSelectedIdChange?: (id: string) => void
+  onNavigate?: (item: NavigationItem, event: MouseEvent<HTMLElement>) => void
+  renderContent?: (item: NavigationItem) => ReactNode
+}
+```
+
+## 설치 파일
+
+- @components/nfunction/example-navigation-2/ProjectTabsExample.tsx
+- @components/nfunction/example-navigation-2/navigation-shared.tsx
+- @components/nfunction/example-navigation-2/NavigationExampleFrame.tsx
+- @components/nfunction/example-navigation-2/navigation-example.css
+- @components/nfunction/example-navigation-2/project-tabs.samples.json
+- @components/nfunction/example-navigation-2/project-tabs.schema.json
+
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).

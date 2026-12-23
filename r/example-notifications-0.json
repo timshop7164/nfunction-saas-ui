@@ -1,0 +1,35 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "example-notifications-0",
+  "title": "공통 알림 · 성공·실패·재시도",
+  "description": "Notifications 공통 알림의 대기열·닫기·재시도·되돌리기를 연결합니다. notifications 공통 알림",
+  "type": "registry:block",
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "https://timshop7164.github.io/nfunction-saas-ui/r/button.json",
+    "https://timshop7164.github.io/nfunction-saas-ui/r/notification-toaster.json",
+    "https://timshop7164.github.io/nfunction-saas-ui/r/saas-ui-theme.json"
+  ],
+  "files": [
+    {
+      "path": "examples/example-notifications-0/NotificationActionsExample.tsx",
+      "target": "@components/nfunction/example-notifications-0/NotificationActionsExample.tsx",
+      "type": "registry:component",
+      "content": "\"use client\"\n\n/** 공통 알림 · 성공·실패·재시도\n * NotificationActionsExample.tsx는 선택한 예제 하나의 진입 파일입니다.\n * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.\n */\n\nimport { useEffect, useId, useState, useRef } from \"react\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  NotificationToaster,\n  toast,\n} from \"@/components/ui/notification-toaster\"\nimport sampleData from \"./notification-example.samples.json\"\nexport default function NotificationActionsExample() {\n  const alive = useRef(true)\n  const id = useId(),\n    [busy, setBusy] = useState(false),\n    [message, setMessage] = useState(\"\")\n  useEffect(() => {\n    alive.current = true\n    return () => {\n      alive.current = false\n      toast.dismiss(id + \"-success\")\n      toast.dismiss(id + \"-error\")\n      toast.dismiss(id + \"-save\")\n    }\n  }, [id])\n  async function save() {\n    if (busy) return\n    setBusy(true)\n    toast.loading(sampleData.saving, { id: id + \"-save\", toasterId: id })\n    try {\n      await new Promise((resolve) => window.setTimeout(resolve, 500))\n      if (!alive.current) return\n      setMessage(sampleData.saved)\n      toast.success(sampleData.saved, { id: id + \"-save\", toasterId: id })\n    } finally {\n      if (alive.current) setBusy(false)\n    }\n  }\n  return (\n    <div className=\"grid min-w-0 gap-4 p-4\">\n      <p className=\"text-sm leading-6\">\n        공통 알림의 대기열·닫기·동작을 확인합니다. 실제 저장은 호스트 콜백으로\n        연결하세요.\n      </p>\n      {\n        <div className=\"flex flex-wrap gap-3\">\n          <Button\n            onClick={() =>\n              toast.success(sampleData.saved, {\n                id: id + \"-success\",\n                toasterId: id,\n              })\n            }\n          >\n            성공 알림\n          </Button>\n          <Button\n            variant=\"outline\"\n            onClick={() =>\n              toast.error(sampleData.failed, {\n                id: id + \"-error\",\n                toasterId: id,\n                duration: Infinity,\n                action: { label: \"다시 시도\", onClick: () => void save() },\n              })\n            }\n          >\n            실패와 재시도\n          </Button>\n        </div>\n      }\n      <p\n        role=\"status\"\n        className=\"text-sm\"\n      >\n        {message}\n      </p>\n      <NotificationToaster\n        id={id}\n        theme=\"system\"\n        duration={4000}\n        containerAriaLabel=\"업무 알림\"\n      />\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "examples/example-notifications-0/notification-example.samples.json",
+      "target": "@components/nfunction/example-notifications-0/notification-example.samples.json",
+      "type": "registry:file",
+      "content": "{\n  \"saved\": \"저장했습니다.\",\n  \"failed\": \"저장하지 못했습니다. 다시 시도해 주세요.\",\n  \"saving\": \"저장 중입니다.\",\n  \"deleted\": \"샘플 항목을 삭제했습니다.\",\n  \"restored\": \"샘플 항목을 되돌렸습니다.\"\n}\n"
+    },
+    {
+      "path": "examples/example-notifications-0/notification-example.schema.json",
+      "target": "@components/nfunction/example-notifications-0/notification-example.schema.json",
+      "type": "registry:file",
+      "content": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"notification-example samples\",\n  \"type\": \"object\",\n  \"additionalProperties\": false,\n  \"required\": [\n    \"saved\",\n    \"failed\",\n    \"saving\",\n    \"deleted\",\n    \"restored\"\n  ],\n  \"properties\": {\n    \"saved\": {\n      \"type\": \"string\"\n    },\n    \"failed\": {\n      \"type\": \"string\"\n    },\n    \"saving\": {\n      \"type\": \"string\"\n    },\n    \"deleted\": {\n      \"type\": \"string\"\n    },\n    \"restored\": {\n      \"type\": \"string\"\n    }\n  }\n}\n"
+    }
+  ]
+}

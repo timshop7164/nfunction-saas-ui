@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "content-state",
+  "title": "Content State",
+  "description": "데이터 화면의 비어 있음·대기·실패를 공통으로 표현합니다.",
+  "type": "registry:ui",
+  "dependencies": [
+    "lucide-react",
+    "react"
+  ],
+  "registryDependencies": [
+    "https://timshop7164.github.io/nfunction-saas-ui/r/button.json",
+    "https://timshop7164.github.io/nfunction-saas-ui/r/skeleton.json",
+    "https://timshop7164.github.io/nfunction-saas-ui/r/form-feedback.json",
+    "https://timshop7164.github.io/nfunction-saas-ui/r/saas-ui-theme.json",
+    "https://timshop7164.github.io/nfunction-saas-ui/r/ui-utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/content-state.tsx",
+      "target": "@ui/content-state.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\"\n\nimport type { ReactNode } from \"react\"\nimport { Inbox } from \"lucide-react\"\nimport { Button } from \"@/components/ui/button\"\nimport { Skeleton } from \"@/components/ui/skeleton\"\nimport { FormFeedback } from \"@/components/ui/form-feedback\"\nimport { cn } from \"@/lib/utils\"\n\nexport type ContentStateProps = {\n  state: \"empty\" | \"loading\" | \"error\"\n  title: ReactNode\n  description?: ReactNode\n  actionLabel?: string\n  onAction?: () => void\n  busy?: boolean\n  className?: string\n}\n\nexport function ContentState({state,title,description,actionLabel,onAction,busy=false,className}:ContentStateProps) {\n  if (state === \"error\") return <FormFeedback data-slot=\"content-state\" className={className} tone=\"error\" title={title} onRetry={onAction} busy={busy}>{description}</FormFeedback>\n  return <section data-slot=\"content-state\" data-state={state} role=\"status\" aria-live=\"polite\" aria-atomic=\"true\" aria-busy={state === \"loading\"}\n    className={cn(\"grid min-w-0 justify-items-center gap-4 rounded-lg border p-6 text-center [overflow-wrap:anywhere]\",className)}>\n    {state === \"loading\" ? <div aria-hidden=\"true\" className=\"grid w-full max-w-sm gap-3\"><Skeleton className=\"h-5 w-2/3 motion-reduce:animate-none\"/><Skeleton className=\"h-4 w-full motion-reduce:animate-none\"/><Skeleton className=\"h-4 w-4/5 motion-reduce:animate-none\"/></div> : <Inbox className=\"size-8 text-muted-foreground\" aria-hidden=\"true\"/>}\n    <div className=\"grid min-w-0 gap-2\"><h3 className=\"text-base font-semibold\">{title}</h3>{description && <p className=\"text-sm leading-6 text-muted-foreground\">{description}</p>}</div>\n    {state === \"empty\" && onAction && <Button type=\"button\" disabled={busy} onClick={onAction}>{actionLabel ?? \"새로 만들기\"}</Button>}\n  </section>\n}\n"
+    }
+  ]
+}

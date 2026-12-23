@@ -1,0 +1,255 @@
+# NFunction — 폼 검증·알림 · 저장 실패·재시도
+
+ID: example-form-feedback-1
+
+Form Feedback 입력 오류부터 저장 실패와 재시도까지 연결합니다. Form Feedback 조합 입력 버튼 범위 선택 검증 알림
+
+## 설치
+
+React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+
+```
+npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-form-feedback-1.json
+```
+
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-form-feedback-1.json
+
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+
+## 사용 예제
+
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+
+### RetryableFormExample.tsx
+
+설치 위치: @components/nfunction/example-form-feedback-1/RetryableFormExample.tsx
+
+```
+"use client"
+
+/** 폼 검증·알림 · 저장 실패·재시도
+ * RetryableFormExample.tsx는 선택한 예제 하나의 진입 파일입니다.
+ * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
+ */
+
+import sampleData from "./form-feedback-example.samples.json"
+import { useId, useRef, useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import {
+  Field,
+  FieldGroup,
+  FieldLabel,
+  FieldDescription,
+  FieldError,
+} from "@/components/ui/field"
+import { FormFeedback } from "@/components/ui/form-feedback"
+type Draft = {
+  name: string
+  email: string
+}
+type Props = {
+  onSave?: (value: Draft) => Promise<void> | void
+}
+export default function RetryableFormExample({ onSave }: Props) {
+  const id = useId(),
+    form = useRef<HTMLFormElement>(null),
+    lock = useRef(false),
+    attempts = useRef(0)
+  const [draft, setDraft] = useState<Draft>(
+    structuredClone(sampleData.draft) as Draft,
+  )
+  const [errors, setErrors] = useState<Partial<Draft>>({}),
+    [busy, setBusy] = useState(false)
+  const [feedback, setFeedback] = useState<{
+    tone: "success" | "error"
+    title: string
+  } | null>(null)
+  const readOnly = false
+  async function save() {
+    if (lock.current || readOnly) return
+    const value = { name: draft.name.trim(), email: draft.email.trim() }
+    const next = {
+      name: value.name ? "" : "팀 이름을 입력하세요.",
+      email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email)
+        ? ""
+        : "올바른 이메일을 입력하세요.",
+    }
+    setErrors(next)
+    setFeedback(null)
+    if (next.name || next.email) {
+      requestAnimationFrame(() =>
+        form.current
+          ?.querySelector<HTMLElement>('[aria-invalid="true"]')
+          ?.focus(),
+      )
+      return
+    }
+    lock.current = true
+    setBusy(true)
+    try {
+      if (onSave) await onSave(value)
+      else {
+        await new Promise((resolve) => setTimeout(resolve, 450))
+        if (attempts.current++ === 0)
+          throw new Error("저장 연결에 실패했습니다. 입력을 유지했습니다.")
+      }
+      setFeedback({ tone: "success", title: "팀 설정을 저장했습니다." })
+    } catch (error) {
+      setFeedback({
+        tone: "error",
+        title:
+          error instanceof Error
+            ? error.message
+            : "저장하지 못했습니다. 다시 시도하세요.",
+      })
+    } finally {
+      lock.current = false
+      setBusy(false)
+    }
+  }
+  function update(key: keyof Draft, value: string) {
+    setDraft((previous) => ({ ...previous, [key]: value }))
+    setErrors((previous) => ({ ...previous, [key]: "" }))
+    setFeedback(null)
+  }
+  return (
+    <form
+      ref={form}
+      className="mx-auto grid w-full max-w-lg gap-5 p-4"
+      noValidate
+      aria-busy={busy}
+      onSubmit={(event) => {
+        event.preventDefault()
+        void save()
+      }}
+    >
+      <FieldGroup>
+        <Field data-invalid={!!errors.name}>
+          <FieldLabel htmlFor={id + "-name"}>팀 이름</FieldLabel>
+          <Input
+            id={id + "-name"}
+            required
+            maxLength={60}
+            readOnly={readOnly}
+            disabled={busy}
+            value={draft.name}
+            aria-invalid={!!errors.name}
+            aria-describedby={errors.name ? id + "-name-error" : undefined}
+            onChange={(event) => update("name", event.target.value)}
+          />
+          <FieldError id={id + "-name-error"}>{errors.name}</FieldError>
+        </Field>
+        <Field data-invalid={!!errors.email}>
+          <FieldLabel htmlFor={id + "-email"}>연락 이메일</FieldLabel>
+          <Input
+            id={id + "-email"}
+            type="email"
+            required
+            maxLength={254}
+            autoComplete="email"
+            readOnly={readOnly}
+            disabled={busy}
+            value={draft.email}
+            aria-invalid={!!errors.email}
+            aria-describedby={
+              id + "-hint" + (errors.email ? " " + id + "-email-error" : "")
+            }
+            onChange={(event) => update("email", event.target.value)}
+          />
+          <FieldDescription id={id + "-hint"}>
+            test@example.com 같은 샘플 주소로 확인하세요.
+          </FieldDescription>
+          <FieldError id={id + "-email-error"}>{errors.email}</FieldError>
+        </Field>
+      </FieldGroup>
+      <Button
+        type="submit"
+        disabled={busy || readOnly}
+      >
+        {busy ? "저장 중…" : "팀 설정 저장"}
+      </Button>
+      {feedback && (
+        <FormFeedback
+          tone={feedback.tone}
+          title={feedback.title}
+          busy={busy}
+          onDismiss={() => setFeedback(null)}
+          onRetry={feedback.tone === "error" ? () => void save() : undefined}
+        />
+      )}
+      <p className="text-sm text-muted-foreground">
+        {onSave
+          ? "호스트에서 전달한 저장 콜백을 실행합니다."
+          : "화면 메모리 예제입니다. 실제 저장은 onSave에 연결하세요."}
+      </p>
+    </form>
+  )
+}
+
+```
+
+### form-feedback-example.samples.json
+
+설치 위치: @components/nfunction/example-form-feedback-1/form-feedback-example.samples.json
+
+```
+{
+  "draft": {
+    "name": "",
+    "email": ""
+  }
+}
+
+```
+
+### form-feedback-example.schema.json
+
+설치 위치: @components/nfunction/example-form-feedback-1/form-feedback-example.schema.json
+
+```
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "form-feedback-example preview samples",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "draft"
+  ],
+  "properties": {
+    "draft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "email"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
+
+```
+
+## Props 및 사용 계약
+
+```
+
+```
+
+## 설치 파일
+
+- @components/nfunction/example-form-feedback-1/RetryableFormExample.tsx
+- @components/nfunction/example-form-feedback-1/form-feedback-example.samples.json
+- @components/nfunction/example-form-feedback-1/form-feedback-example.schema.json
+
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).

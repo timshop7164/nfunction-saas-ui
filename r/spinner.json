@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "spinner",
+  "title": "Spinner",
+  "description": "Accessible loading indicator that respects reduced motion.",
+  "type": "registry:ui",
+  "dependencies": [
+    "lucide-react",
+    "react"
+  ],
+  "registryDependencies": [
+    "https://timshop7164.github.io/nfunction-saas-ui/r/saas-ui-theme.json",
+    "https://timshop7164.github.io/nfunction-saas-ui/r/ui-utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/spinner.tsx",
+      "target": "@ui/spinner.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\nimport { LoaderCircle } from \"lucide-react\"\nimport { cn } from \"@/lib/utils\"\nfunction Spinner({ className, ...props }: React.ComponentProps<\"svg\">) {\n  return (\n    <LoaderCircle\n      data-slot=\"spinner\"\n      role=\"status\"\n      aria-label=\"처리 중\"\n      aria-hidden={false}\n      className={cn(\n        \"size-4 animate-spin motion-reduce:animate-none\",\n        className,\n      )}\n      {...props}\n    />\n  )\n}\nexport { Spinner }\n"
+    }
+  ]
+}

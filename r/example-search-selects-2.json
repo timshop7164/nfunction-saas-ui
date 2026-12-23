@@ -1,0 +1,36 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "example-search-selects-2",
+  "title": "검색·다중 선택 · 비동기 검색·재시도",
+  "description": "Search Select 검색·단일/다중 선택과 호스트의 비동기 검색을 연결합니다. search-selects 검색·다중 선택",
+  "type": "registry:block",
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "https://timshop7164.github.io/nfunction-saas-ui/r/search-select.json",
+    "https://timshop7164.github.io/nfunction-saas-ui/r/field.json",
+    "https://timshop7164.github.io/nfunction-saas-ui/r/button.json",
+    "https://timshop7164.github.io/nfunction-saas-ui/r/saas-ui-theme.json"
+  ],
+  "files": [
+    {
+      "path": "examples/example-search-selects-2/AsyncSearchSelectExample.tsx",
+      "target": "@components/nfunction/example-search-selects-2/AsyncSearchSelectExample.tsx",
+      "type": "registry:component",
+      "content": "\"use client\"\n\n/** 검색·다중 선택 · 비동기 검색·재시도\n * AsyncSearchSelectExample.tsx는 선택한 예제 하나의 진입 파일입니다.\n * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.\n */\n\nimport { useCallback, useId, useState } from \"react\"\nimport { SearchSelect, type SearchOption } from \"@/components/ui/search-select\"\nimport { Field, FieldLabel, FieldDescription } from \"@/components/ui/field\"\nimport { Button } from \"@/components/ui/button\"\nimport sampleData from \"./search-select-example.samples.json\"\nexport default function AsyncSearchSelectExample() {\n  const id = useId(),\n    [value, setValue] = useState<string | null>(null)\n  const [fail, setFail] = useState(false)\n  const loadOptions = useCallback(\n    async (query: string, signal: AbortSignal): Promise<SearchOption[]> => {\n      // Replace this memory demo with the host's authenticated API; forward signal to fetch.\n      await new Promise<void>((resolve, reject) => {\n        if (signal.aborted) {\n          reject(new DOMException(\"Aborted\", \"AbortError\"))\n          return\n        }\n        const timer = window.setTimeout(() => {\n          signal.removeEventListener(\"abort\", abort)\n          resolve()\n        }, 250)\n        function abort() {\n          window.clearTimeout(timer)\n          reject(new DOMException(\"Aborted\", \"AbortError\"))\n        }\n        signal.addEventListener(\"abort\", abort, { once: true })\n      })\n      if (fail) throw Error(\"Sample search failure\")\n      return sampleData.options.filter((option) =>\n        option.label.includes(query.trim()),\n      )\n    },\n    [fail],\n  )\n  return (\n    <div className=\"mx-auto grid w-full max-w-lg min-w-0 gap-4 p-4\">\n      {\n        <Button\n          variant=\"outline\"\n          aria-pressed={fail}\n          onClick={() => setFail((current) => !current)}\n        >\n          {fail ? \"실패 재현 끄기\" : \"검색 실패 재현\"}\n        </Button>\n      }\n      <Field>\n        <FieldLabel htmlFor={id}>{\"담당자\"}</FieldLabel>\n        {\n          <SearchSelect\n            id={id}\n            label=\"담당자\"\n            value={value}\n            onValueChange={setValue}\n            options={sampleData.options}\n            loadOptions={loadOptions}\n            aria-describedby={id + \"-hint\"}\n          />\n        }\n        <FieldDescription id={id + \"-hint\"}>\n          {\n            \"외부 API 대신 메모리에서 검색합니다. 새 검색은 이전 요청을 취소합니다.\"\n          }\n        </FieldDescription>\n      </Field>\n      <p\n        role=\"status\"\n        className=\"text-sm\"\n      >\n        선택 값: {value ?? \"없음\"}\n      </p>\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "examples/example-search-selects-2/search-select-example.samples.json",
+      "target": "@components/nfunction/example-search-selects-2/search-select-example.samples.json",
+      "type": "registry:file",
+      "content": "{\n  \"options\": [\n    {\n      \"value\": \"jiwoo\",\n      \"label\": \"김지우\",\n      \"disabled\": false\n    },\n    {\n      \"value\": \"harin\",\n      \"label\": \"서하린\",\n      \"disabled\": false\n    },\n    {\n      \"value\": \"minseo\",\n      \"label\": \"이민서\",\n      \"disabled\": false\n    },\n    {\n      \"value\": \"inactive\",\n      \"label\": \"비활성 담당자\",\n      \"disabled\": true\n    }\n  ]\n}\n"
+    },
+    {
+      "path": "examples/example-search-selects-2/search-select-example.schema.json",
+      "target": "@components/nfunction/example-search-selects-2/search-select-example.schema.json",
+      "type": "registry:file",
+      "content": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"search-select-example samples\",\n  \"type\": \"object\",\n  \"additionalProperties\": false,\n  \"required\": [\n    \"options\"\n  ],\n  \"properties\": {\n    \"options\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"additionalProperties\": false,\n        \"required\": [\n          \"value\",\n          \"label\",\n          \"disabled\"\n        ],\n        \"properties\": {\n          \"value\": {\n            \"type\": \"string\"\n          },\n          \"label\": {\n            \"type\": \"string\"\n          },\n          \"disabled\": {\n            \"type\": \"boolean\"\n          }\n        }\n      }\n    }\n  }\n}\n"
+    }
+  ]
+}

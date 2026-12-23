@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "skeleton",
+  "title": "로딩 자리 표시",
+  "description": "Skeleton 자료가 준비되는 동안 내용이 들어갈 위치를 미리 보여 줍니다.",
+  "type": "registry:ui",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://timshop7164.github.io/nfunction-saas-ui/r/ui-utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/skeleton.tsx",
+      "target": "@ui/skeleton.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\"\n\nimport { cn } from \"@/lib/utils\"\n\nfunction Skeleton({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"skeleton\"\n      className={cn(\"animate-pulse rounded-md bg-muted\", className)}\n      {...props}\n    />\n  )\n}\n\nexport { Skeleton }\n"
+    }
+  ]
+}

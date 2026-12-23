@@ -1,0 +1,409 @@
+# NFunction — 로그 뷰어
+
+ID: log-viewer
+
+로그 검색·등급 필터·일시 정지·상세·CSV를 제공합니다.
+
+## 설치
+
+React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+
+```
+npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/log-viewer.json
+```
+
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/log-viewer.json
+
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+
+## 사용 예제
+
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+
+### Example.tsx
+
+설치 위치: @components/nfunction/log-viewer/Example.tsx
+
+```
+"use client"
+
+import sampleData from "./log-viewer.samples.json"
+
+import { useState } from 'react'
+import { SaasLogViewer, type SaasLogEntry } from '@/components/saas-ui-lab/log-viewer'
+
+export default function LogsExample() {
+  const [entries,setEntries]=useState<SaasLogEntry[]>(structuredClone(sampleData.entries) as SaasLogEntry[])
+  return <SaasLogViewer title={"로그 뷰어"} entries={entries} onRefresh={async()=>{
+    // Demo only. Connect polling OR a host-managed stream, and mask secrets on the server.
+    setEntries(previous=>[...previous,{id:crypto.randomUUID(),time:new Date().toISOString(),level:'info',service:'api',message:'Preview refresh completed'}].slice(-1000) as SaasLogEntry[])
+  }}/>
+}
+
+```
+
+### log-viewer.samples.json
+
+설치 위치: @components/nfunction/log-viewer/log-viewer.samples.json
+
+```
+{
+  "entries": [
+    {
+      "id": "log-1",
+      "time": "2026-11-11 09:00:00",
+      "level": "info",
+      "service": "api",
+      "message": "Request completed successfully",
+      "details": "request_id=preview-1\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-2",
+      "time": "2026-11-11 09:00:30",
+      "level": "debug",
+      "service": "worker",
+      "message": "Cache lookup completed",
+      "details": "request_id=preview-2\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-3",
+      "time": "2026-11-11 09:01:00",
+      "level": "info",
+      "service": "database",
+      "message": "Background task accepted",
+      "details": "request_id=preview-3\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-4",
+      "time": "2026-11-11 09:01:30",
+      "level": "warn",
+      "service": "api",
+      "message": "Queue latency above threshold",
+      "details": "request_id=preview-4\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-5",
+      "time": "2026-11-11 09:02:00",
+      "level": "info",
+      "service": "worker",
+      "message": "Health probe completed",
+      "details": "request_id=preview-5\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-6",
+      "time": "2026-11-11 09:02:30",
+      "level": "error",
+      "service": "database",
+      "message": "Upstream request timed out",
+      "details": "request_id=preview-6\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-7",
+      "time": "2026-11-11 09:03:00",
+      "level": "info",
+      "service": "api",
+      "message": "Connection pool checked",
+      "details": "request_id=preview-7\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-8",
+      "time": "2026-11-11 09:03:30",
+      "level": "info",
+      "service": "worker",
+      "message": "Preview text: <script>alert(1)</script>",
+      "details": "request_id=preview-8\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-9",
+      "time": "2026-11-11 09:04:00",
+      "level": "info",
+      "service": "database",
+      "message": "Request completed successfully",
+      "details": "request_id=preview-9\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-10",
+      "time": "2026-11-11 09:04:30",
+      "level": "debug",
+      "service": "api",
+      "message": "Cache lookup completed",
+      "details": "request_id=preview-10\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-11",
+      "time": "2026-11-11 09:05:00",
+      "level": "info",
+      "service": "worker",
+      "message": "Background task accepted",
+      "details": "request_id=preview-11\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-12",
+      "time": "2026-11-11 09:05:30",
+      "level": "warn",
+      "service": "database",
+      "message": "Queue latency above threshold",
+      "details": "request_id=preview-12\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-13",
+      "time": "2026-11-11 09:06:00",
+      "level": "info",
+      "service": "api",
+      "message": "Health probe completed",
+      "details": "request_id=preview-13\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-14",
+      "time": "2026-11-11 09:06:30",
+      "level": "error",
+      "service": "worker",
+      "message": "Upstream request timed out",
+      "details": "request_id=preview-14\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-15",
+      "time": "2026-11-11 09:07:00",
+      "level": "info",
+      "service": "database",
+      "message": "Connection pool checked",
+      "details": "request_id=preview-15\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-16",
+      "time": "2026-11-11 09:07:30",
+      "level": "info",
+      "service": "api",
+      "message": "Preview text: <script>alert(1)</script>",
+      "details": "request_id=preview-16\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-17",
+      "time": "2026-11-11 09:08:00",
+      "level": "info",
+      "service": "worker",
+      "message": "Request completed successfully",
+      "details": "request_id=preview-17\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-18",
+      "time": "2026-11-11 09:08:30",
+      "level": "debug",
+      "service": "database",
+      "message": "Cache lookup completed",
+      "details": "request_id=preview-18\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-19",
+      "time": "2026-11-11 09:09:00",
+      "level": "info",
+      "service": "api",
+      "message": "Background task accepted",
+      "details": "request_id=preview-19\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-20",
+      "time": "2026-11-11 09:09:30",
+      "level": "warn",
+      "service": "worker",
+      "message": "Queue latency above threshold",
+      "details": "request_id=preview-20\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-21",
+      "time": "2026-11-11 09:10:00",
+      "level": "info",
+      "service": "database",
+      "message": "Health probe completed",
+      "details": "request_id=preview-21\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-22",
+      "time": "2026-11-11 09:10:30",
+      "level": "error",
+      "service": "api",
+      "message": "Upstream request timed out",
+      "details": "request_id=preview-22\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-23",
+      "time": "2026-11-11 09:11:00",
+      "level": "info",
+      "service": "worker",
+      "message": "Connection pool checked",
+      "details": "request_id=preview-23\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-24",
+      "time": "2026-11-11 09:11:30",
+      "level": "info",
+      "service": "database",
+      "message": "Preview text: <script>alert(1)</script>",
+      "details": "request_id=preview-24\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-25",
+      "time": "2026-11-11 09:12:00",
+      "level": "info",
+      "service": "api",
+      "message": "Request completed successfully",
+      "details": "request_id=preview-25\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-26",
+      "time": "2026-11-11 09:12:30",
+      "level": "debug",
+      "service": "worker",
+      "message": "Cache lookup completed",
+      "details": "request_id=preview-26\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-27",
+      "time": "2026-11-11 09:13:00",
+      "level": "info",
+      "service": "database",
+      "message": "Background task accepted",
+      "details": "request_id=preview-27\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-28",
+      "time": "2026-11-11 09:13:30",
+      "level": "warn",
+      "service": "api",
+      "message": "Queue latency above threshold",
+      "details": "request_id=preview-28\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-29",
+      "time": "2026-11-11 09:14:00",
+      "level": "info",
+      "service": "worker",
+      "message": "Health probe completed",
+      "details": "request_id=preview-29\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-30",
+      "time": "2026-11-11 09:14:30",
+      "level": "error",
+      "service": "database",
+      "message": "Upstream request timed out",
+      "details": "request_id=preview-30\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-31",
+      "time": "2026-11-11 09:15:00",
+      "level": "info",
+      "service": "api",
+      "message": "Connection pool checked",
+      "details": "request_id=preview-31\nregion=ap-northeast-2\nsource=sample-data"
+    },
+    {
+      "id": "log-32",
+      "time": "2026-11-11 09:15:30",
+      "level": "info",
+      "service": "worker",
+      "message": "Preview text: <script>alert(1)</script>",
+      "details": "request_id=preview-32\nregion=ap-northeast-2\nsource=sample-data"
+    }
+  ]
+}
+
+```
+
+### log-viewer.schema.json
+
+설치 위치: @components/nfunction/log-viewer/log-viewer.schema.json
+
+```
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "log-viewer sample data",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "entries"
+  ],
+  "properties": {
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "time",
+          "level",
+          "service",
+          "message",
+          "details"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "debug",
+              "info",
+              "warn",
+              "error"
+            ]
+          },
+          "service": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
+
+```
+
+## Props 및 사용 계약
+
+```
+export type SaasLogEntry = {
+  id: string
+  time: string
+  level: 'debug' | 'info' | 'warn' | 'error'
+  service: string
+  message: string
+  details?: string
+}
+
+export type SaasLogViewerProps = {
+  entries: readonly SaasLogEntry[]
+  onRefresh?: () => Promise<void> | void
+  onPauseChange?: (paused: boolean) => void
+  refreshIntervalMs?: number
+  maxEntries?: number
+  loading?: boolean
+  error?: string
+  onRetry?: () => void
+  title?: string
+  className?: string
+}
+```
+
+## 설치 파일
+
+- @components/saas-ui-lab/log-viewer.tsx
+- @components/saas-ui-lab/log-viewer.css
+- @components/nfunction/log-viewer/Example.tsx
+- @components/nfunction/log-viewer/log-viewer.samples.json
+- @components/nfunction/log-viewer/log-viewer.schema.json
+
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).

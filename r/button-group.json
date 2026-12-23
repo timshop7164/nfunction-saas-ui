@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "button-group",
+  "title": "button-group",
+  "description": "SaaS UI Lab reusable button-group",
+  "type": "registry:ui",
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "https://timshop7164.github.io/nfunction-saas-ui/r/saas-ui-theme.json",
+    "https://timshop7164.github.io/nfunction-saas-ui/r/ui-utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/button-group.tsx",
+      "target": "@ui/button-group.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\n\nfunction ButtonGroup({ className, orientation = \"horizontal\", ...props }: React.ComponentProps<\"div\"> & { orientation?: \"horizontal\" | \"vertical\" }) {\n  return <div role=\"group\" data-slot=\"button-group\" data-orientation={orientation} className={cn(\n    \"isolate inline-flex w-fit max-w-full items-stretch [&>*]:relative [&>*:focus-visible]:z-10\",\n    orientation === \"horizontal\"\n      ? \"[&>*:not(:first-child)]:-ms-px [&>*:not(:first-child)]:rounded-s-none [&>*:not(:last-child)]:rounded-e-none\"\n      : \"flex-col [&>*:not(:first-child)]:-mt-px [&>*:not(:first-child)]:rounded-t-none [&>*:not(:last-child)]:rounded-b-none\",\n    className\n  )} {...props}/>\n}\n\nfunction ButtonGroupText({ className, ...props }: React.ComponentProps<\"span\">) {\n  return <span data-slot=\"button-group-text\" className={cn(\"inline-flex min-h-9 items-center justify-center rounded-lg border border-input bg-muted px-3 text-sm\", className)} {...props}/>\n}\n\nfunction ButtonGroupSeparator({ className, orientation = \"vertical\", ...props }: React.ComponentProps<\"span\"> & { orientation?: \"horizontal\" | \"vertical\" }) {\n  return <span aria-hidden=\"true\" data-slot=\"button-group-separator\" className={cn(\n    \"z-10 shrink-0 bg-border\",\n    orientation === \"vertical\" ? \"my-1 w-px\" : \"mx-1 h-px\",\n    className\n  )} {...props}/>\n}\n\nexport { ButtonGroup, ButtonGroupText, ButtonGroupSeparator }\n"
+    }
+  ]
+}

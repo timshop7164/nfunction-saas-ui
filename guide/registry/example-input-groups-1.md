@@ -1,0 +1,157 @@
+# NFunction — 입력 그룹 · 비밀번호 보기
+
+ID: example-input-groups-1
+
+Input Group 아이콘·버튼·도움말을 하나의 입력으로 조합합니다. Input Group 조합 입력 버튼 범위 선택 검증 알림
+
+## 설치
+
+React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+
+```
+npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-input-groups-1.json
+```
+
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-input-groups-1.json
+
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+
+## 사용 예제
+
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+
+### PasswordInputGroupExample.tsx
+
+설치 위치: @components/nfunction/example-input-groups-1/PasswordInputGroupExample.tsx
+
+```
+"use client"
+
+/** 입력 그룹 · 비밀번호 보기
+ * PasswordInputGroupExample.tsx는 선택한 예제 하나의 진입 파일입니다.
+ * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
+ */
+
+import sampleData from "./input-group-example.samples.json"
+import { useId, useState } from "react"
+import { Eye, EyeOff } from "lucide-react"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group"
+import { Field, FieldLabel, FieldDescription } from "@/components/ui/field"
+export default function PasswordInputGroupExample() {
+  const id = useId()
+  const [value, setValue] = useState(""),
+    [visible, setVisible] = useState(false)
+  const projects = structuredClone(sampleData.projects)
+  const results = projects.filter((name) => name.includes(value.trim()))
+  return (
+    <section className="mx-auto grid w-full max-w-lg gap-5 p-4">
+      <Field>
+        <FieldLabel htmlFor={id}>{"예시 비밀번호"}</FieldLabel>
+        <InputGroup
+          aria-label={"비밀번호 입력"}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget))
+              setVisible(false)
+          }}
+        >
+          {
+            <InputGroupInput
+              id={id}
+              value={value}
+              type={!visible ? "password" : "text"}
+              autoComplete="off"
+              aria-describedby={id + "-hint"}
+              onChange={(event) => setValue(event.target.value)}
+              placeholder={"테스트용 문자열"}
+            />
+          }
+
+          <InputGroupAddon align={"inline-end"}>
+            {
+              <InputGroupButton
+                aria-label={visible ? "비밀번호 숨기기" : "비밀번호 보기"}
+                aria-pressed={visible}
+                aria-controls={id}
+                onClick={() => setVisible(!visible)}
+              >
+                {visible ? (
+                  <EyeOff aria-hidden="true" />
+                ) : (
+                  <Eye aria-hidden="true" />
+                )}
+              </InputGroupButton>
+            }
+          </InputGroupAddon>
+        </InputGroup>
+        <FieldDescription id={id + "-hint"}>
+          {
+            "입력 영역을 벗어나면 다시 숨깁니다. 실제 비밀번호 대신 테스트 문자열을 사용하세요."
+          }
+        </FieldDescription>
+      </Field>
+    </section>
+  )
+}
+
+```
+
+### input-group-example.samples.json
+
+설치 위치: @components/nfunction/example-input-groups-1/input-group-example.samples.json
+
+```
+{
+  "projects": [
+    "고객 대시보드",
+    "브랜드 가이드",
+    "모바일 앱"
+  ]
+}
+
+```
+
+### input-group-example.schema.json
+
+설치 위치: @components/nfunction/example-input-groups-1/input-group-example.schema.json
+
+```
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "input-group-example preview samples",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "projects"
+  ],
+  "properties": {
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
+
+```
+
+## Props 및 사용 계약
+
+```
+
+```
+
+## 설치 파일
+
+- @components/nfunction/example-input-groups-1/PasswordInputGroupExample.tsx
+- @components/nfunction/example-input-groups-1/input-group-example.samples.json
+- @components/nfunction/example-input-groups-1/input-group-example.schema.json
+
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).

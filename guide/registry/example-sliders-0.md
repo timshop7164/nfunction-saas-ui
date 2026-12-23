@@ -1,0 +1,102 @@
+# NFunction — 슬라이더 · 단일 값
+
+ID: example-sliders-0
+
+Slider 값과 범위를 키보드와 포인터로 조절합니다. Slider 조합 입력 버튼 범위 선택 검증 알림
+
+## 설치
+
+React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+
+```
+npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-sliders-0.json
+```
+
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-sliders-0.json
+
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+
+## 사용 예제
+
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+
+### VolumeSliderExample.tsx
+
+설치 위치: @components/nfunction/example-sliders-0/VolumeSliderExample.tsx
+
+```
+"use client"
+
+/** 슬라이더 · 단일 값
+ * VolumeSliderExample.tsx는 선택한 예제 하나의 진입 파일입니다.
+ * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
+ */
+
+import { useId, useState } from "react"
+import { Slider } from "@/components/ui/slider"
+import { Button } from "@/components/ui/button"
+export default function VolumeSliderExample() {
+  const id = useId()
+  const [value, setValue] = useState([40])
+  const [disabled, setDisabled] = useState(false),
+    [committed, setCommitted] = useState("")
+  const title = "알림 음량"
+  return (
+    <section className="mx-auto grid w-full max-w-lg gap-5 p-4">
+      <h2
+        id={id}
+        className="text-lg font-semibold"
+      >
+        {title}
+      </h2>
+      <Slider
+        value={value}
+        min={0}
+        max={100}
+        step={1}
+        minStepsBetweenThumbs={0}
+        orientation={"horizontal"}
+        disabled={disabled}
+        aria-labelledby={id}
+        thumbLabels={[title]}
+        onValueChange={setValue}
+        onValueCommit={(next) => setCommitted(next.join(" ~ "))}
+      />
+      <output aria-live="polite">
+        {value.join(" ~ ")}
+        {"%"}
+      </output>
+      <Button
+        type="button"
+        variant="outline"
+        aria-pressed={disabled}
+        onClick={() => setDisabled(!disabled)}
+      >
+        {disabled ? "조작 허용" : "조작 잠금"}
+      </Button>
+      <p className="text-sm text-muted-foreground">
+        방향키로 조절하고 Home/End로 최솟값·최댓값으로 이동합니다. 범위 손잡이는
+        서로 교차하지 않습니다.
+      </p>
+      <p role="status">
+        {committed ? "확정한 값: " + committed : "값을 조절해 보세요."}
+      </p>
+    </section>
+  )
+}
+
+```
+
+## Props 및 사용 계약
+
+```
+
+```
+
+## 설치 파일
+
+- @components/nfunction/example-sliders-0/VolumeSliderExample.tsx
+
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).

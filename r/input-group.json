@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "input-group",
+  "title": "input-group",
+  "description": "SaaS UI Lab reusable input-group",
+  "type": "registry:ui",
+  "dependencies": [
+    "class-variance-authority",
+    "react"
+  ],
+  "registryDependencies": [
+    "https://timshop7164.github.io/nfunction-saas-ui/r/input.json",
+    "https://timshop7164.github.io/nfunction-saas-ui/r/button.json",
+    "https://timshop7164.github.io/nfunction-saas-ui/r/textarea.json",
+    "https://timshop7164.github.io/nfunction-saas-ui/r/saas-ui-theme.json",
+    "https://timshop7164.github.io/nfunction-saas-ui/r/ui-utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/input-group.tsx",
+      "target": "@ui/input-group.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { cva, type VariantProps } from \"class-variance-authority\"\nimport { cn } from \"@/lib/utils\"\nimport { Input } from \"@/components/ui/input\"\nimport { Textarea } from \"@/components/ui/textarea\"\nimport { Button } from \"@/components/ui/button\"\n\nfunction InputGroup({ className, ...props }: React.ComponentProps<\"div\">) {\n  return <div role=\"group\" data-slot=\"input-group\" className={cn(\n    \"group/input-group relative flex min-h-11 w-full min-w-0 flex-wrap items-center rounded-lg border border-input bg-transparent shadow-xs transition-[border-color,box-shadow] dark:bg-input/30\",\n    \"has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:ring-[3px] has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50\",\n    \"has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:ring-destructive/20 has-[:disabled]:opacity-50\",\n    className\n  )} {...props}/>\n}\n\nconst addonVariants = cva(\"flex shrink-0 items-center gap-2 text-sm text-muted-foreground [&>svg]:size-4 [&>svg]:shrink-0\", {\n  variants: { align: {\n    \"inline-start\": \"order-first ps-3 pe-2\",\n    \"inline-end\": \"order-last ps-2 pe-1\",\n    \"block-start\": \"order-first w-full justify-between px-3 pt-3 pb-1\",\n    \"block-end\": \"order-last w-full justify-between px-3 pt-1 pb-3\",\n  }},\n  defaultVariants: { align: \"inline-start\" },\n})\n\nfunction InputGroupAddon({ className, align = \"inline-start\", onClick, ...props }: React.ComponentProps<\"div\"> & VariantProps<typeof addonVariants>) {\n  return <div data-slot=\"input-group-addon\" data-align={align} className={cn(addonVariants({ align }), className)} onClick={event => {\n    onClick?.(event)\n    if (event.defaultPrevented || (event.target as HTMLElement).closest(\"button,a,input,textarea,select\")) return\n    event.currentTarget.parentElement?.querySelector<HTMLInputElement | HTMLTextAreaElement>(\"[data-slot=input-group-control]\")?.focus()\n  }} {...props}/>\n}\n\nfunction InputGroupInput({ className, ...props }: React.ComponentProps<typeof Input>) {\n  return <Input {...props} data-slot=\"input-group-control\" className={cn(\"h-10 min-w-0 flex-1 basis-0 rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0 dark:bg-transparent\", className)}/>\n}\n\nfunction InputGroupTextarea({ className, ...props }: React.ComponentProps<\"textarea\">) {\n  return <Textarea {...props} data-slot=\"input-group-control\" className={cn(\"min-h-24 min-w-0 flex-1 basis-full resize-y rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0 dark:bg-transparent px-3 py-3 text-base outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-sm\", className)}/>\n}\n\nfunction InputGroupButton({ className, type = \"button\", variant = \"ghost\", size = \"icon-sm\", ...props }: React.ComponentProps<typeof Button>) {\n  return <Button {...props} type={type} variant={variant} size={size} className={cn(\"shrink-0\", className)} data-slot=\"input-group-button\"/>\n}\n\nfunction InputGroupText({ className, ...props }: React.ComponentProps<\"span\">) {\n  return <span data-slot=\"input-group-text\" className={cn(\"flex items-center gap-2 text-sm text-muted-foreground\", className)} {...props}/>\n}\n\nexport { InputGroup, InputGroupAddon, InputGroupInput, InputGroupTextarea, InputGroupButton, InputGroupText }\n"
+    }
+  ]
+}
