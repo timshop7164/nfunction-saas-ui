@@ -2,7 +2,7 @@ name: Publish public npm Registry
 on:
   push:
     branches: [main]
-    paths: [publish-registry.mjs, .github/workflows/registry.yml]
+    paths: [publish-registry.mjs, write-registry-bundles.mjs, .github/workflows/registry.yml]
   workflow_dispatch:
 permissions:
   contents: write

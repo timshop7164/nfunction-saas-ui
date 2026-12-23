@@ -2,6 +2,7 @@
 import { readFile, writeFile, mkdir, copyFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { writeRegistryBundles } from './write-registry-bundles.mjs'
 
 const [packagePath, outputPath] = process.argv.slice(2)
 if (!packagePath || !outputPath) throw Error('Usage: node build-registry-from-package.mjs <extracted-package> <output>')
@@ -93,15 +94,18 @@ for (const e of entries) {
   await writeFile(resolve(output,'r',e.name+'.json'),JSON.stringify(item,null,2)+'\n')
   const usage = e.usage.map(f=>'### '+f.path+'\n\n설치 위치: @components/nfunction/'+e.name+'/'+f.path+'\n\n'+fence(f.content)).join('\n\n')
   const docs = '# NFunction — '+e.title+'\n\nID: '+e.name+'\n\n'+e.description+'\n\n## 설치\n\nReact·TypeScript·Tailwind v4 프로젝트에서 NFunction 전용 도구로 설치하세요. 먼저 npx nfunction-saas-ui-mcp@0.1.0-beta.2 init 으로 nfunction-ui.json을 만들고 경로·별칭을 기존 프로젝트에 맞추세요. add 명령에 --dry-run을 붙이면 변경 파일만 확인합니다. 사용자 수정 파일은 보호하며 --overwrite를 명시할 때만 백업 후 교체합니다. update 명령은 선택한 패키지 버전을 재적용합니다. 유료 API 호출은 없습니다.\n\n'+fence('npx nfunction-saas-ui-mcp@0.1.0-beta.2 add '+e.name)+'\n\nRegistry: '+url(e.name)+'\n\nTSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 nfunction-ui.json의 경로·별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.\n\n## 사용 예제\n\n아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.\n\n'+(usage||'설치된 컴포넌트의 공개 API를 사용하세요.')+'\n\n## Props 및 사용 계약\n\n'+fence(e.api)+'\n\n## 설치 파일\n\n'+files.map(f=>'- '+f.target).join('\n')+'\n\nMCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.\n\n원본 버전: nfunction-saas-ui-mcp@'+pkg.version+' (MIT).\n'
-  await writeFile(resolve(output,'guide/registry',e.name+'.md'),docs)
-  await writeFile(resolve(output,'guide/registry',e.name+'.html'),'<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(e.title)+' — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre>'+escape(docs)+'</pre></article></html>')
+  const bundlePath = 'r/bundles/'+e.name+'.json'
+  const bundleGuide = `\n## 원본 묶음\n\n${origin}/${bundlePath}\n\nTSX·CSS·JSON·테마·공통 UI를 한 파일에서 받습니다. dependencies에 나열된 외부 런타임 패키지는 프로젝트에 준비되어 있어야 합니다.\n`
+  await writeFile(resolve(output,'guide/registry',e.name+'.md'),docs+bundleGuide)
+  await writeFile(resolve(output,'guide/registry',e.name+'.html'),'<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(e.title)+' — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><p><a href="../../'+bundlePath+'">원본·CSS·의존 파일 묶음</a></p><article><pre>'+escape(docs+bundleGuide)+'</pre></article></html>')
 }
+await writeRegistryBundles(output, origin, items, pkg.version)
 await writeFile(resolve(output,'r/registry.json'),JSON.stringify({$schema:'https://ui.shadcn.com/schema/registry.json',name:'nfunction-saas-ui',homepage:origin,items},null,2)+'\n')
 await writeFile(resolve(output,'.nojekyll'),'')
 await writeFile(resolve(output,'guide/local-mcp.html'),'<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>로컬 MCP 설치·연결 안내 — NFunction</title><style>body{font:16px/1.7 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 monospace}</style><p><a href="../">공개 UI Registry</a></p><pre>'+escape(mcpGuideText)+'</pre></html>')
 await writeFile(resolve(output,'index.html'),'<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFunction 공개 UI Registry</title><style>body{font:16px/1.7 system-ui;max-width:960px;margin:auto;padding:32px}li{margin:12px 0}code{overflow-wrap:anywhere}</style><h1>NFunction 공개 UI Registry</h1><p>NFunction 전용 설치·업데이트 도구 0.1.0-beta.2가 npm에 공개되었습니다. ZIP·직접 코드 복사 방식도 유지합니다.</p><p>MCP 없이 설치하는 UI 원본·스타일·사용 예제입니다. React·TypeScript·Tailwind v4 프로젝트에서 NFunction 자체 설치 도구로 사용하세요. 기존 shadcn Registry 호환 형식도 유지합니다.</p><p>설치: <code>npx nfunction-saas-ui-mcp@0.1.0-beta.2 add sidebar-layout</code></p><p>공개 npm 원본: nfunction-saas-ui-mcp@'+pkg.version+' · MIT</p><ul>'+entries.map(e=>'<li>'+escape(e.title)+' — <a href="r/'+e.name+'.json">Registry</a> · <a href="guide/registry/'+e.name+'.html">사용법</a></li>').join('')+'</ul></html>')
 const indexPath=resolve(output,'index.html')
-await writeFile(indexPath,(await readFile(indexPath,'utf8')).replace('<ul>','<p><a href="guide/local-mcp.html">로컬 MCP 설치·연결 안내 — Codex · Cursor · Claude Desktop · VS Code</a></p><ul>'))
+await writeFile(indexPath,(await readFile(indexPath,'utf8')).replace('<ul>','<p><a href="guide/local-mcp.html">로컬 MCP 설치·연결 안내 — Codex · Cursor · Claude Desktop · VS Code</a></p><ul>').replace(/(<a href="r\/)([a-z0-9-]+)(\.json">Registry<\/a>)/g, '$1$2$3 · <a href="r/bundles/$2.json">원본 묶음</a>'))
 for (const file of ['LICENSE','THIRD-PARTY-NOTICES.md','SHADCN-LICENSE.md']) await copyFile(resolve(packageRoot,file),resolve(output,file))
 if (items.length !== 173) throw Error('Unexpected registry item count')
 console.log(JSON.stringify({items:items.length,blocks:20,examples:108,source:'nfunction-saas-ui-mcp@0.1.0-beta.2'}))
