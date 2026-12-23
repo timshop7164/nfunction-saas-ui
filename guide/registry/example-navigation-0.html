@@ -1,0 +1,858 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>메뉴·탐색 · 접이식 사이드바 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 메뉴·탐색 · 접이식 사이드바
+
+ID: example-navigation-0
+
+Navigation 다음 목적지를 편안하게 찾는 방법. navigation sidebar breadcrumb command menu 헤더 내비게이션 검색
+
+## 설치
+
+React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+
+```
+npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-navigation-0.json
+```
+
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-navigation-0.json
+
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+
+## 사용 예제
+
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+
+### CollapsibleSidebarExample.tsx
+
+설치 위치: @components/nfunction/example-navigation-0/CollapsibleSidebarExample.tsx
+
+```
+&quot;use client&quot;
+
+/** 메뉴·탐색 · 접이식 사이드바
+ * CollapsibleSidebarExample.tsx는 선택한 예제 하나의 진입 파일입니다.
+ * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
+ */
+
+/** 이 TSX와 navigation-shared.tsx, NavigationExampleFrame.tsx, navigation-example.css,
+ * sidebar-navigation.samples.json을 함께 사용하세요. 공통 화면 틀과 스타일이 필요합니다.
+ */
+import { useId, useState } from &quot;react&quot;
+import { PanelLeft } from &quot;lucide-react&quot;
+import { Button } from &quot;@/components/ui/button&quot;
+import { NavigationExampleFrame } from &quot;./NavigationExampleFrame&quot;
+import {
+  NavigationContent,
+  NavigationItemButton,
+  uniqueNavigationItems,
+  useNavigationSelection,
+  type NavigationItem,
+  type NavigationSelectionProps,
+  type NavigationStateProps,
+} from &quot;./navigation-shared&quot;
+import sampleData from &quot;./sidebar-navigation.samples.json&quot;
+
+export type SidebarNavigationViewProps = NavigationStateProps &amp;
+  NavigationSelectionProps &amp; {
+    items: readonly NavigationItem[]
+    collapsed?: boolean
+    onCollapsedChange?: (collapsed: boolean) =&gt; void
+  }
+export function SidebarNavigationView({
+  items,
+  selectedId,
+  onSelectedIdChange,
+  onNavigate,
+  renderContent,
+  collapsed,
+  onCollapsedChange,
+  ...state
+}: SidebarNavigationViewProps) {
+  const id = useId(),
+    list = uniqueNavigationItems(items),
+    [active, choose] = useNavigationSelection(
+      list,
+      selectedId,
+      onSelectedIdChange,
+    ),
+    [localCollapsed, setLocalCollapsed] = useState(false)
+  const folded = collapsed ?? localCollapsed,
+    unavailable = state.disabled || state.loading || !!state.error
+  function toggle() {
+    if (unavailable) return
+    if (collapsed === undefined) setLocalCollapsed(!folded)
+    onCollapsedChange?.(!folded)
+  }
+  return (
+    &lt;NavigationExampleFrame
+      {...state}
+      title=&quot;모든 작업의 출발점.&quot;
+      description=&quot;사이드바를 접거나 메뉴를 선택해 보세요.&quot;
+    &gt;
+      &lt;div
+        className=&quot;navigation-sidebar&quot;
+        data-collapsed={folded}
+      &gt;
+        &lt;aside&gt;
+          &lt;Button
+            type=&quot;button&quot;
+            variant=&quot;outline&quot;
+            size=&quot;icon&quot;
+            aria-label={folded ? &quot;사이드바 펼치기&quot; : &quot;사이드바 접기&quot;}
+            aria-expanded={!folded}
+            aria-controls={id}
+            disabled={unavailable}
+            onClick={toggle}
+          &gt;
+            &lt;PanelLeft aria-hidden=&quot;true&quot; /&gt;
+          &lt;/Button&gt;
+          &lt;nav
+            id={id}
+            aria-label=&quot;워크스페이스 메뉴&quot;
+          &gt;
+            {list.map((item) =&gt; (
+              &lt;NavigationItemButton
+                key={item.id}
+                item={item}
+                selected={active === item.id}
+                disabled={unavailable}
+                collapsed={folded}
+                onChoose={choose}
+                onNavigate={onNavigate}
+              /&gt;
+            ))}
+          &lt;/nav&gt;
+        &lt;/aside&gt;
+        &lt;NavigationContent
+          item={list.find((item) =&gt; item.id === active)}
+          renderContent={renderContent}
+        /&gt;
+      &lt;/div&gt;
+    &lt;/NavigationExampleFrame&gt;
+  )
+}
+export default function CollapsibleSidebarExample({
+  items = sampleData.items,
+  ...props
+}: Omit&lt;SidebarNavigationViewProps, &quot;items&quot;&gt; &amp; {
+  items?: readonly NavigationItem[]
+} = {}) {
+  return (
+    &lt;SidebarNavigationView
+      {...props}
+      items={items}
+    /&gt;
+  )
+}
+
+```
+
+### navigation-shared.tsx
+
+설치 위치: @components/nfunction/example-navigation-0/navigation-shared.tsx
+
+```
+&quot;use client&quot;
+
+import { useEffect, useState, type MouseEvent, type ReactNode } from &quot;react&quot;
+import { Folder, LayoutDashboard, Settings2, Users } from &quot;lucide-react&quot;
+import { Button } from &quot;@/components/ui/button&quot;
+
+export type NavigationItem = {
+  id: string
+  label: string
+  icon?: string
+  description?: string
+  value?: string
+  metricLabel?: string
+  href?: string
+}
+export type NavigationStateProps = {
+  disabled?: boolean
+  loading?: boolean
+  error?: string
+  onRetry?: () =&gt; void
+  onNotice?: (message: string) =&gt; void
+}
+export type NavigationSelectionProps = {
+  selectedId?: string
+  onSelectedIdChange?: (id: string) =&gt; void
+  onNavigate?: (item: NavigationItem, event: MouseEvent&lt;HTMLElement&gt;) =&gt; void
+  renderContent?: (item: NavigationItem) =&gt; ReactNode
+}
+/** IDs must be stable and unique. Blank IDs are omitted; the first duplicate wins. */
+export function uniqueNavigationItems&lt;T extends { id: string }&gt;(
+  items: readonly T[],
+): T[] {
+  const seen = new Set&lt;string&gt;()
+  return items.filter((item) =&gt; {
+    if (!item.id || seen.has(item.id)) return false
+    seen.add(item.id)
+    return true
+  })
+}
+/** Controlled values follow the host. Removing a locally selected item discards that draft. */
+export function useNavigationSelection&lt;T extends { id: string }&gt;(
+  items: readonly T[],
+  value?: string,
+  onChange?: (id: string) =&gt; void,
+  selectFirst = true,
+) {
+  const fallback = selectFirst ? (items[0]?.id ?? &quot;&quot;) : &quot;&quot;
+  const [local, setLocal] = useState(fallback)
+  const signature = JSON.stringify(items.map((item) =&gt; item.id)),
+    candidate = value ?? local
+  const selected = items.some((item) =&gt; item.id === candidate)
+    ? candidate
+    : fallback
+  useEffect(() =&gt; {
+    if (value === undefined)
+      setLocal((previous) =&gt;
+        JSON.parse(signature).includes(previous) ? previous : fallback,
+      )
+  }, [signature, value, fallback])
+  function choose(id: string) {
+    if (!items.some((item) =&gt; item.id === id)) return
+    if (value === undefined) setLocal(id)
+    onChange?.(id)
+  }
+  return [selected, choose] as const
+}
+export function NavigationIcon({ name }: { name?: string }) {
+  const Icon =
+    (
+      {
+        dashboard: LayoutDashboard,
+        projects: Folder,
+        team: Users,
+        settings: Settings2,
+      } as Record&lt;string, typeof Folder&gt;
+    )[name ?? &quot;&quot;] ?? Folder
+  return &lt;Icon aria-hidden=&quot;true&quot; /&gt;
+}
+export function NavigationItemButton({
+  item,
+  selected,
+  disabled,
+  collapsed = false,
+  onChoose,
+  onNavigate,
+}: {
+  item: NavigationItem
+  selected: boolean
+  disabled?: boolean
+  collapsed?: boolean
+  onChoose: (id: string) =&gt; void
+  onNavigate?: NavigationSelectionProps[&quot;onNavigate&quot;]
+}) {
+  function click(event: MouseEvent&lt;HTMLElement&gt;) {
+    if (
+      disabled ||
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return
+    onNavigate?.(item, event)
+    onChoose(item.id)
+  }
+  const content = (
+    &lt;&gt;
+      &lt;NavigationIcon name={item.icon} /&gt;
+      {!collapsed &amp;&amp; &lt;span&gt;{item.label}&lt;/span&gt;}
+    &lt;/&gt;
+  )
+  return item.href &amp;&amp; !disabled ? (
+    &lt;Button
+      asChild
+      variant={selected ? &quot;secondary&quot; : &quot;ghost&quot;}
+    &gt;
+      &lt;a
+        href={item.href}
+        aria-label={item.label}
+        aria-current={selected ? &quot;page&quot; : undefined}
+        onClick={click}
+      &gt;
+        {content}
+      &lt;/a&gt;
+    &lt;/Button&gt;
+  ) : (
+    &lt;Button
+      type=&quot;button&quot;
+      variant={selected ? &quot;secondary&quot; : &quot;ghost&quot;}
+      aria-label={item.label}
+      aria-current={selected ? &quot;page&quot; : undefined}
+      disabled={disabled}
+      onClick={click}
+    &gt;
+      {content}
+    &lt;/Button&gt;
+  )
+}
+export function NavigationContent({
+  item,
+  renderContent,
+}: {
+  item?: NavigationItem
+  renderContent?: NavigationSelectionProps[&quot;renderContent&quot;]
+}) {
+  if (!item)
+    return (
+      &lt;p
+        role=&quot;status&quot;
+        className=&quot;navigation-empty&quot;
+      &gt;
+        표시할 메뉴가 없습니다.
+      &lt;/p&gt;
+    )
+  return (
+    &lt;div className=&quot;navigation-page&quot;&gt;
+      {renderContent ? (
+        renderContent(item)
+      ) : (
+        &lt;&gt;
+          &lt;NavigationIcon name={item.icon} /&gt;
+          &lt;h4&gt;{item.label}&lt;/h4&gt;
+          {item.description &amp;&amp; &lt;p&gt;{item.description}&lt;/p&gt;}
+          {item.value !== undefined &amp;&amp; (
+            &lt;div className=&quot;navigation-metric&quot;&gt;
+              &lt;strong&gt;{item.value}&lt;/strong&gt;
+              &lt;span&gt;{item.metricLabel}&lt;/span&gt;
+            &lt;/div&gt;
+          )}
+        &lt;/&gt;
+      )}
+    &lt;/div&gt;
+  )
+}
+
+```
+
+### NavigationExampleFrame.tsx
+
+설치 위치: @components/nfunction/example-navigation-0/NavigationExampleFrame.tsx
+
+```
+&quot;use client&quot;
+
+/** 공통 화면 틀과 navigation-example.css는 선택 예제에 필요한 파일입니다. */
+import { useId, type ReactNode } from &quot;react&quot;
+import { FormFeedback } from &quot;@/components/ui/form-feedback&quot;
+import type { NavigationStateProps } from &quot;./navigation-shared&quot;
+import &quot;./navigation-example.css&quot;
+
+export function NavigationExampleFrame({
+  title,
+  description,
+  children,
+  disabled,
+  loading,
+  error,
+  onRetry,
+}: NavigationStateProps &amp; {
+  title: string
+  description: string
+  children: ReactNode
+}) {
+  const id = useId()
+  return (
+    &lt;section
+      className=&quot;sul-navigation-example&quot;
+      aria-labelledby={id}
+      aria-busy={loading || undefined}
+    &gt;
+      &lt;header className=&quot;navigation-heading&quot;&gt;
+        &lt;h3 id={id}&gt;{title}&lt;/h3&gt;
+        &lt;p&gt;{description}&lt;/p&gt;
+      &lt;/header&gt;
+      {(loading || error) &amp;&amp; (
+        &lt;div className=&quot;navigation-feedback&quot;&gt;
+          &lt;FormFeedback
+            tone={loading ? &quot;info&quot; : &quot;error&quot;}
+            title={loading ? &quot;내비게이션 데이터를 불러오고 있습니다.&quot; : error}
+            onRetry={!loading &amp;&amp; !disabled ? onRetry : undefined}
+          /&gt;
+        &lt;/div&gt;
+      )}
+      {children}
+      &lt;p className=&quot;navigation-note&quot;&gt;
+        기본 예제의 선택은 화면 메모리에만 유지됩니다. 실제 경로와 데이터는
+        사용하는 서비스에서 연결하세요.
+      &lt;/p&gt;
+    &lt;/section&gt;
+  )
+}
+
+```
+
+### navigation-example.css
+
+설치 위치: @components/nfunction/example-navigation-0/navigation-example.css
+
+```
+.sul-navigation-example {
+  width: 100%;
+  max-width: var(--space-760);
+  min-width: 0;
+  margin-inline: auto;
+  padding: var(--space-24) var(--space-16);
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+
+.sul-navigation-example .navigation-heading {
+  margin-bottom: var(--space-24);
+}
+
+.sul-navigation-example .navigation-heading h3,
+.sul-navigation-example h4 {
+  margin: 0 0 var(--space-12);
+  font-size: var(--font-18);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.sul-navigation-example .navigation-heading p,
+.sul-navigation-example .navigation-page p,
+.sul-navigation-example .navigation-tab-panel p,
+.sul-navigation-example .navigation-note {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-14);
+  line-height: 1.7;
+}
+
+.sul-navigation-example .navigation-note {
+  margin-top: var(--space-24);
+}
+
+.sul-navigation-example .navigation-feedback {
+  margin-bottom: var(--space-20);
+}
+
+.sul-navigation-example [data-slot=&quot;button&quot;] {
+  max-width: 100%;
+  min-width: var(--space-44);
+  min-height: calc(var(--theme-control-height) * 44 / 36);
+  height: auto;
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.sul-navigation-example .navigation-sidebar {
+  display: grid;
+  grid-template-columns: minmax(var(--space-104), var(--space-150)) minmax(
+      0,
+      1fr
+    );
+  gap: var(--space-16);
+  padding: var(--space-12);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  background: var(--card);
+}
+
+.sul-navigation-example .navigation-sidebar[data-collapsed=&quot;true&quot;] {
+  grid-template-columns: var(--space-44) minmax(0, 1fr);
+}
+
+.sul-navigation-example .navigation-sidebar aside {
+  min-width: 0;
+}
+
+.sul-navigation-example .navigation-sidebar nav {
+  display: grid;
+  gap: var(--space-8);
+  margin-top: var(--space-12);
+}
+
+.sul-navigation-example .navigation-sidebar nav [data-slot=&quot;button&quot;] {
+  justify-content: flex-start;
+  width: 100%;
+  padding: var(--space-10);
+}
+
+.sul-navigation-example .navigation-page {
+  min-width: 0;
+  padding: var(--space-12);
+}
+
+.sul-navigation-example .navigation-page &gt; svg {
+  width: var(--space-24);
+  height: var(--space-24);
+  margin-bottom: var(--space-12);
+}
+
+.sul-navigation-example .navigation-metric {
+  display: grid;
+  gap: var(--space-8);
+  margin-top: var(--space-24);
+}
+
+.sul-navigation-example .navigation-metric strong {
+  font-size: var(--font-28);
+  font-variant-numeric: tabular-nums;
+}
+
+.sul-navigation-example .navigation-metric span {
+  color: var(--muted-foreground);
+  font-size: var(--font-14);
+}
+
+.sul-navigation-example .navigation-header-shell {
+  overflow: hidden;
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  background: var(--card);
+}
+
+.sul-navigation-example .navigation-header-shell &gt; header {
+  padding: var(--space-16);
+  border-bottom: var(--theme-border-width) solid var(--border);
+}
+
+.sul-navigation-example .navigation-header-shell &gt; nav,
+.sul-navigation-example .navigation-folder-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  padding: var(--space-12);
+}
+
+.sul-navigation-example .navigation-header-shell .navigation-page {
+  padding: var(--space-16);
+}
+
+.sul-navigation-example .navigation-workspace-label {
+  padding: var(--space-12) var(--space-16) 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-14);
+}
+
+.sul-navigation-example .navigation-tabs-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.sul-navigation-example [role=&quot;tablist&quot;] {
+  height: auto;
+  min-height: var(--space-48);
+}
+
+.sul-navigation-example [role=&quot;tab&quot;] {
+  min-height: var(--space-44);
+  padding: var(--space-10) var(--space-16);
+}
+
+.sul-navigation-example .navigation-tab-panel {
+  min-width: 0;
+  padding: var(--space-20) var(--space-4);
+}
+
+.sul-navigation-example .navigation-inline-stat {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-12);
+  margin-top: var(--space-24);
+  padding: var(--space-16);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  background: var(--card);
+  font-size: var(--font-14);
+}
+
+.sul-navigation-example .navigation-records {
+  display: grid;
+  gap: var(--space-12);
+  margin: var(--space-16) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sul-navigation-example .navigation-records li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+  padding: var(--space-16);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  background: var(--card);
+  font-size: var(--font-14);
+}
+
+.sul-navigation-example .navigation-records li &gt; svg {
+  width: var(--space-16);
+  height: var(--space-16);
+  flex-shrink: 0;
+}
+
+.sul-navigation-example .navigation-records li &gt; span {
+  flex: 1 1 var(--space-120);
+  min-width: 0;
+}
+
+.sul-navigation-example .navigation-records small {
+  color: var(--muted-foreground);
+  font-size: var(--font-14);
+}
+
+.sul-navigation-example .navigation-command-trigger {
+  width: 100%;
+  justify-content: flex-start;
+}
+
+.sul-navigation-example .navigation-command-result {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  margin-top: var(--space-20);
+  padding: var(--space-16);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  background: var(--card);
+  font-size: var(--font-14);
+}
+
+.sul-navigation-example .navigation-command-result svg {
+  width: var(--space-20);
+  height: var(--space-20);
+  flex-shrink: 0;
+}
+
+.sul-navigation-example .navigation-command-result strong {
+  display: block;
+  margin-top: var(--space-8);
+}
+
+.sul-navigation-example .navigation-breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sul-navigation-example .navigation-breadcrumb li {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.sul-navigation-example .navigation-breadcrumb svg {
+  width: var(--space-16);
+  height: var(--space-16);
+  flex-shrink: 0;
+}
+
+.sul-navigation-example .navigation-page-status,
+.sul-navigation-example .navigation-empty {
+  margin: var(--space-20) 0;
+  font-size: var(--font-14);
+  line-height: 1.7;
+}
+
+.sul-navigation-example .navigation-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+}
+
+.sul-navigation-popup {
+  max-width: calc(100vw - var(--space-32));
+}
+
+.sul-navigation-popup [role=&quot;menuitemradio&quot;] {
+  min-height: var(--space-44);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.sul-navigation-command-dialog {
+  max-width: min(var(--space-560), calc(100vw - var(--space-32)));
+  padding: 0;
+  overflow: hidden;
+}
+
+.sul-navigation-command-dialog [data-slot=&quot;command-input-wrapper&quot;] {
+  padding-right: var(--space-56);
+}
+
+.sul-navigation-command-dialog [cmdk-input] {
+  min-width: 0;
+  height: calc(var(--theme-control-height) * 56 / 36);
+}
+
+.sul-navigation-command-dialog [cmdk-item] {
+  min-height: var(--space-44);
+  padding: var(--space-12);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 420px) {
+  .sul-navigation-example .navigation-sidebar[data-collapsed=&quot;false&quot;] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sul-navigation-example .navigation-sidebar[data-collapsed=&quot;false&quot;] nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+```
+
+### sidebar-navigation.samples.json
+
+설치 위치: @components/nfunction/example-navigation-0/sidebar-navigation.samples.json
+
+```
+{
+  &quot;items&quot;: [
+    {
+      &quot;id&quot;: &quot;dashboard&quot;,
+      &quot;label&quot;: &quot;대시보드&quot;,
+      &quot;icon&quot;: &quot;dashboard&quot;,
+      &quot;description&quot;: &quot;이번 주 완료한 작업이 12개 늘었어요.&quot;,
+      &quot;value&quot;: &quot;24&quot;,
+      &quot;metricLabel&quot;: &quot;진행 중인 작업&quot;
+    },
+    {
+      &quot;id&quot;: &quot;projects&quot;,
+      &quot;label&quot;: &quot;프로젝트&quot;,
+      &quot;icon&quot;: &quot;projects&quot;,
+      &quot;description&quot;: &quot;팀의 다음 아이디어를 모으는 공간입니다.&quot;,
+      &quot;value&quot;: &quot;8&quot;,
+      &quot;metricLabel&quot;: &quot;진행 중인 프로젝트&quot;
+    },
+    {
+      &quot;id&quot;: &quot;team&quot;,
+      &quot;label&quot;: &quot;팀 멤버&quot;,
+      &quot;icon&quot;: &quot;team&quot;,
+      &quot;description&quot;: &quot;다양한 관점이 더 좋은 제품을 만듭니다.&quot;,
+      &quot;value&quot;: &quot;6&quot;,
+      &quot;metricLabel&quot;: &quot;함께하는 팀원&quot;
+    },
+    {
+      &quot;id&quot;: &quot;settings&quot;,
+      &quot;label&quot;: &quot;설정&quot;,
+      &quot;icon&quot;: &quot;settings&quot;,
+      &quot;description&quot;: &quot;워크스페이스를 우리 팀에 맞게 바꿔 보세요.&quot;,
+      &quot;value&quot;: &quot;3&quot;,
+      &quot;metricLabel&quot;: &quot;설정 가능한 항목&quot;
+    }
+  ]
+}
+
+```
+
+### sidebar-navigation.schema.json
+
+설치 위치: @components/nfunction/example-navigation-0/sidebar-navigation.schema.json
+
+```
+{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;items&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;items&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;additionalProperties&quot;: false,
+        &quot;required&quot;: [
+          &quot;id&quot;,
+          &quot;label&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;id&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1
+          },
+          &quot;label&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;icon&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;description&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;value&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;metricLabel&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;href&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          }
+        }
+      }
+    }
+  }
+}
+
+```
+
+## Props 및 사용 계약
+
+```
+export type SidebarNavigationViewProps = NavigationStateProps &amp;
+  NavigationSelectionProps &amp; {
+    items: readonly NavigationItem[]
+    collapsed?: boolean
+    onCollapsedChange?: (collapsed: boolean) =&gt; void
+  }
+
+export type NavigationItem = {
+  id: string
+  label: string
+  icon?: string
+  description?: string
+  value?: string
+  metricLabel?: string
+  href?: string
+}
+
+export type NavigationStateProps = {
+  disabled?: boolean
+  loading?: boolean
+  error?: string
+  onRetry?: () =&gt; void
+  onNotice?: (message: string) =&gt; void
+}
+
+export type NavigationSelectionProps = {
+  selectedId?: string
+  onSelectedIdChange?: (id: string) =&gt; void
+  onNavigate?: (item: NavigationItem, event: MouseEvent&lt;HTMLElement&gt;) =&gt; void
+  renderContent?: (item: NavigationItem) =&gt; ReactNode
+}
+```
+
+## 설치 파일
+
+- @components/nfunction/example-navigation-0/CollapsibleSidebarExample.tsx
+- @components/nfunction/example-navigation-0/navigation-shared.tsx
+- @components/nfunction/example-navigation-0/NavigationExampleFrame.tsx
+- @components/nfunction/example-navigation-0/navigation-example.css
+- @components/nfunction/example-navigation-0/sidebar-navigation.samples.json
+- @components/nfunction/example-navigation-0/sidebar-navigation.schema.json
+
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).
+</pre></article></html>

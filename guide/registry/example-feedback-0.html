@@ -1,0 +1,571 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>알림·팝업 · 알림 메시지 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 알림·팝업 · 알림 메시지
+
+ID: example-feedback-0
+
+Feedback 현재 상태와 다음 행동을 분명하게. feedback toast alert modal dialog empty skeleton 알림 삭제 확인 오류 로딩
+
+## 설치
+
+React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+
+```
+npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-feedback-0.json
+```
+
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-feedback-0.json
+
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+
+## 사용 예제
+
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+
+### InlineAlertExample.tsx
+
+설치 위치: @components/nfunction/example-feedback-0/InlineAlertExample.tsx
+
+```
+&quot;use client&quot;
+
+/** 알림·팝업 · 알림 메시지
+ * InlineAlertExample.tsx는 선택한 예제 하나의 진입 파일입니다.
+ * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
+ */
+
+/** 공통 화면 틀 FeedbackExampleFrame.tsx, feedback-example.css와 JSON/스키마를 함께 복사하세요. */
+import { useRef, useState } from &quot;react&quot;
+import { AlertCircle, CheckCircle2, Info, TriangleAlert, X } from &quot;lucide-react&quot;
+import { Alert, AlertDescription, AlertTitle } from &quot;@/components/ui/alert&quot;
+import { Button } from &quot;@/components/ui/button&quot;
+import { ToggleGroup, ToggleGroupItem } from &quot;@/components/ui/toggle-group&quot;
+import { FeedbackExampleFrame } from &quot;./FeedbackExampleFrame&quot;
+import sampleData from &quot;./inline-alert.samples.json&quot;
+
+export type InlineAlertMessage = {
+  id: string
+  label: string
+  title: string
+  description: string
+  tone: &quot;success&quot; | &quot;error&quot; | &quot;warning&quot; | &quot;info&quot;
+}
+export type InlineAlertViewProps = {
+  messages: readonly InlineAlertMessage[]
+  selectedId?: string
+  onSelectedIdChange?: (id: string) =&gt; void
+  visible?: boolean
+  onVisibleChange?: (visible: boolean) =&gt; void
+  disabled?: boolean
+}
+
+export function inlineAlertMessages(messages: readonly InlineAlertMessage[]) {
+  const ids = new Set&lt;string&gt;()
+  return messages.filter((message) =&gt; {
+    if (
+      !message ||
+      typeof message.id !== &quot;string&quot; ||
+      !message.id.trim() ||
+      ids.has(message.id)
+    )
+      return false
+    ids.add(message.id)
+    return true
+  })
+}
+
+export function InlineAlertView({
+  messages,
+  selectedId,
+  onSelectedIdChange,
+  visible,
+  onVisibleChange,
+  disabled = false,
+}: InlineAlertViewProps) {
+  const choices = inlineAlertMessages(messages)
+  const [localId, setLocalId] = useState(choices[0]?.id ?? &quot;&quot;)
+  const [localVisible, setLocalVisible] = useState(false)
+  const showButton = useRef&lt;HTMLButtonElement&gt;(null)
+  const selected =
+    choices.find((message) =&gt; message.id === (selectedId ?? localId)) ??
+    choices[0]
+  const shown = visible ?? localVisible
+  function show(value: boolean) {
+    if (visible === undefined) setLocalVisible(value)
+    onVisibleChange?.(value)
+  }
+  function choose(id: string) {
+    if (!id || !choices.some((message) =&gt; message.id === id)) return
+    if (selectedId === undefined) setLocalId(id)
+    onSelectedIdChange?.(id)
+  }
+  const Icon =
+    selected?.tone === &quot;success&quot;
+      ? CheckCircle2
+      : selected?.tone === &quot;error&quot;
+        ? AlertCircle
+        : selected?.tone === &quot;warning&quot;
+          ? TriangleAlert
+          : Info
+  return (
+    &lt;FeedbackExampleFrame
+      title=&quot;피드백에도 알맞은 표정이 있어요.&quot;
+      description=&quot;알림의 종류를 바꾸고 표시·닫기를 확인하세요.&quot;
+    &gt;
+      &lt;ToggleGroup
+        type=&quot;single&quot;
+        variant=&quot;outline&quot;
+        value={selected?.id ?? &quot;&quot;}
+        onValueChange={choose}
+        disabled={disabled}
+        aria-label=&quot;알림 종류&quot;
+        className=&quot;sul-feedback-alert-choices&quot;
+      &gt;
+        {choices.map((message) =&gt; (
+          &lt;ToggleGroupItem
+            key={message.id}
+            value={message.id}
+            onClick={() =&gt; show(true)}
+          &gt;
+            {message.label}
+          &lt;/ToggleGroupItem&gt;
+        ))}
+      &lt;/ToggleGroup&gt;
+      &lt;Button
+        ref={showButton}
+        type=&quot;button&quot;
+        disabled={disabled || !selected}
+        onClick={() =&gt; show(true)}
+      &gt;
+        알림 띄우기
+      &lt;/Button&gt;
+      &lt;div className=&quot;sul-feedback-alert-reserve&quot;&gt;
+        {shown &amp;&amp; selected ? (
+          &lt;Alert
+            variant={selected.tone === &quot;error&quot; ? &quot;destructive&quot; : &quot;default&quot;}
+            role={
+              selected.tone === &quot;error&quot; || selected.tone === &quot;warning&quot;
+                ? &quot;alert&quot;
+                : &quot;status&quot;
+            }
+            aria-atomic=&quot;true&quot;
+            className=&quot;sul-feedback-inline-alert&quot;
+            data-tone={selected.tone}
+          &gt;
+            &lt;Icon aria-hidden=&quot;true&quot; /&gt;
+            &lt;AlertTitle&gt;{selected.title}&lt;/AlertTitle&gt;
+            &lt;AlertDescription&gt;{selected.description}&lt;/AlertDescription&gt;
+            &lt;Button
+              type=&quot;button&quot;
+              variant=&quot;ghost&quot;
+              size=&quot;icon&quot;
+              className=&quot;sul-feedback-alert-dismiss&quot;
+              aria-label=&quot;현재 알림 닫기&quot;
+              disabled={disabled}
+              onClick={() =&gt; {
+                show(false)
+                showButton.current?.focus()
+              }}
+            &gt;
+              &lt;X aria-hidden=&quot;true&quot; /&gt;
+            &lt;/Button&gt;
+          &lt;/Alert&gt;
+        ) : (
+          &lt;p
+            className=&quot;sul-feedback-quiet&quot;
+            role={choices.length ? undefined : &quot;status&quot;}
+          &gt;
+            {choices.length
+              ? &quot;알림을 띄우면 여기에 표시됩니다.&quot;
+              : &quot;표시할 알림이 없습니다.&quot;}
+          &lt;/p&gt;
+        )}
+      &lt;/div&gt;
+    &lt;/FeedbackExampleFrame&gt;
+  )
+}
+
+export default function InlineAlertExample(
+  props: Partial&lt;InlineAlertViewProps&gt; = {},
+) {
+  return (
+    &lt;InlineAlertView
+      {...props}
+      messages={props.messages ?? (sampleData.messages as InlineAlertMessage[])}
+    /&gt;
+  )
+}
+
+```
+
+### FeedbackExampleFrame.tsx
+
+설치 위치: @components/nfunction/example-feedback-0/FeedbackExampleFrame.tsx
+
+```
+&quot;use client&quot;
+
+/** 공통 화면 틀과 feedback-example.css는 피드백 사용 예제의 필수 파일입니다. */
+import { useId, type ReactNode } from &quot;react&quot;
+import { Bell } from &quot;lucide-react&quot;
+import &quot;./feedback-example.css&quot;
+
+export function FeedbackExampleFrame({
+  title,
+  description,
+  children,
+}: {
+  title: string
+  description: string
+  children: ReactNode
+}) {
+  const id = useId()
+  return (
+    &lt;section
+      className=&quot;sul-feedback-example&quot;
+      aria-labelledby={id}
+    &gt;
+      &lt;header className=&quot;sul-feedback-heading&quot;&gt;
+        &lt;span className=&quot;sul-feedback-icon&quot;&gt;
+          &lt;Bell aria-hidden=&quot;true&quot; /&gt;
+        &lt;/span&gt;
+        &lt;h3 id={id}&gt;{title}&lt;/h3&gt;
+        &lt;p&gt;{description}&lt;/p&gt;
+      &lt;/header&gt;
+      &lt;div className=&quot;sul-feedback-content&quot;&gt;{children}&lt;/div&gt;
+      &lt;p className=&quot;sul-feedback-note&quot;&gt;
+        기본 예제의 알림 상태는 화면 메모리에서 유지됩니다. 실제 서비스의 알림
+        내용과 상태는 props·콜백으로 연결하세요.
+      &lt;/p&gt;
+    &lt;/section&gt;
+  )
+}
+
+```
+
+### feedback-example.css
+
+설치 위치: @components/nfunction/example-feedback-0/feedback-example.css
+
+```
+.sul-feedback-example {
+  width: min(100%, var(--space-620));
+  min-width: 0;
+  margin: 0 auto;
+  padding: var(--space-28);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  background: var(--card);
+  color: var(--foreground);
+}
+
+.sul-feedback-heading {
+  margin-bottom: var(--space-24);
+}
+
+.sul-feedback-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-40);
+  height: var(--space-40);
+  margin-bottom: var(--space-20);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  background: var(--muted);
+}
+
+.sul-feedback-icon svg {
+  width: var(--space-20);
+  height: var(--space-20);
+}
+
+.sul-feedback-heading h3 {
+  margin: 0 0 var(--space-10);
+  font-size: var(--font-22);
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: keep-all;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.sul-feedback-heading p,
+.sul-feedback-quiet,
+.sul-feedback-note {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-14);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.sul-feedback-content {
+  display: grid;
+  gap: var(--space-16);
+  min-width: 0;
+  justify-items: start;
+}
+
+.sul-feedback-alert-choices {
+  max-width: 100%;
+}
+
+.sul-feedback-example [data-slot=&quot;toggle-group-item&quot;],
+.sul-feedback-example [data-slot=&quot;button&quot;] {
+  min-height: calc(var(--theme-control-height) * 44 / 36);
+}
+
+.sul-feedback-alert-reserve {
+  display: grid;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--space-160);
+}
+
+.sul-feedback-inline-alert {
+  position: relative;
+  min-width: 0;
+  padding-inline-end: var(--space-64);
+  overflow-wrap: anywhere;
+}
+
+.sul-feedback-inline-alert [data-slot=&quot;alert-description&quot;] {
+  color: var(--foreground);
+}
+
+.sul-feedback-example .sul-feedback-alert-dismiss {
+  position: absolute;
+  top: var(--space-4);
+  inset-inline-end: var(--space-4);
+  min-width: var(--space-44);
+  color: var(--foreground);
+}
+
+.sul-feedback-note {
+  margin-top: var(--space-24);
+  padding-top: var(--space-20);
+  border-top: var(--theme-border-width) solid var(--border);
+  font-size: var(--font-12);
+}
+
+@media (max-width: 600px) {
+  .sul-feedback-example {
+    padding: var(--space-20);
+  }
+
+  .sul-feedback-heading h3 {
+    font-size: var(--font-20);
+  }
+}
+
+.sul-feedback-inline-alert [data-slot=&quot;alert-title&quot;] {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+
+.sul-feedback-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  max-width: 100%;
+}
+.sul-feedback-project {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-14);
+  min-width: 0;
+}
+.sul-feedback-project &gt; svg {
+  flex-shrink: 0;
+}
+.sul-feedback-project p {
+  margin-top: var(--space-8);
+  color: var(--muted-foreground);
+}
+.sul-feedback-project strong,
+.sul-feedback-project p {
+  overflow-wrap: anywhere;
+}
+.sul-feedback-state,
+.sul-feedback-notifications {
+  display: grid;
+  gap: var(--space-16);
+  width: 100%;
+  min-width: 0;
+}
+.sul-feedback-state:focus-visible {
+  outline: var(--space-2) solid var(--ring);
+  outline-offset: var(--space-4);
+}
+.sul-feedback-state h4 {
+  font-size: var(--font-18);
+  font-weight: 600;
+  line-height: 1.6;
+}
+.sul-feedback-notifications .sul-feedback-notification {
+  width: 100%;
+  height: auto;
+  padding: var(--space-16) var(--space-12);
+  justify-content: flex-start;
+  align-items: flex-start;
+  white-space: normal;
+  text-align: start;
+  gap: var(--space-12);
+  border: var(--theme-border-width) solid var(--border);
+}
+.sul-feedback-notification &gt; span:last-child {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-6);
+}
+.sul-feedback-notification strong,
+.sul-feedback-notification small {
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+.sul-feedback-notification small {
+  color: var(--muted-foreground);
+  font-size: var(--font-13);
+}
+.sul-feedback-dot {
+  flex-shrink: 0;
+  width: var(--space-8);
+  height: var(--space-8);
+  margin-top: var(--space-9);
+  border-radius: 50%;
+  background: var(--primary);
+}
+.sul-feedback-notification[data-read=&quot;true&quot;] .sul-feedback-dot {
+  background: var(--muted-foreground);
+}
+.sul-feedback-projects {
+  display: grid;
+  gap: var(--space-12);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sul-feedback-projects li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+  padding: var(--space-16);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius);
+}
+.sul-feedback-projects li &gt; svg {
+  flex-shrink: 0;
+}
+.sul-feedback-projects strong {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sul-feedback-example [data-slot=&quot;alert-title&quot;] {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+.sul-feedback-dialog {
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+  border-radius: var(--radius);
+}
+.sul-feedback-dialog button {
+  min-height: calc(var(--theme-control-height) * 44 / 36);
+  white-space: normal;
+}
+.sul-feedback-dialog .sul-feedback-danger {
+  background: var(--destructive);
+  color: var(--theme-white);
+}
+.sul-feedback-dialog [data-slot=&quot;alert-title&quot;] {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+
+```
+
+### inline-alert.samples.json
+
+설치 위치: @components/nfunction/example-feedback-0/inline-alert.samples.json
+
+```
+{
+  &quot;messages&quot;: [
+    { &quot;id&quot;: &quot;success&quot;, &quot;label&quot;: &quot;성공&quot;, &quot;title&quot;: &quot;변경 사항을 저장했어요.&quot;, &quot;description&quot;: &quot;새로운 설정을 반영했습니다.&quot;, &quot;tone&quot;: &quot;success&quot; },
+    { &quot;id&quot;: &quot;error&quot;, &quot;label&quot;: &quot;오류&quot;, &quot;title&quot;: &quot;저장하지 못했어요.&quot;, &quot;description&quot;: &quot;네트워크 연결 상태를 확인해 주세요.&quot;, &quot;tone&quot;: &quot;error&quot; },
+    { &quot;id&quot;: &quot;warning&quot;, &quot;label&quot;: &quot;주의&quot;, &quot;title&quot;: &quot;사용량이 한도에 가까워요.&quot;, &quot;description&quot;: &quot;플랜의 사용량을 미리 확인해 보세요.&quot;, &quot;tone&quot;: &quot;warning&quot; },
+    { &quot;id&quot;: &quot;info&quot;, &quot;label&quot;: &quot;안내&quot;, &quot;title&quot;: &quot;새로운 기능을 만나 보세요.&quot;, &quot;description&quot;: &quot;새 기능을 둘러보고 의견을 남겨 주세요.&quot;, &quot;tone&quot;: &quot;info&quot; }
+  ]
+}
+
+```
+
+### inline-alert.schema.json
+
+설치 위치: @components/nfunction/example-feedback-0/inline-alert.schema.json
+
+```
+{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;title&quot;: &quot;Inline alert example data&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [&quot;messages&quot;],
+  &quot;properties&quot;: {
+    &quot;messages&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;additionalProperties&quot;: false,
+        &quot;required&quot;: [&quot;id&quot;, &quot;label&quot;, &quot;title&quot;, &quot;description&quot;, &quot;tone&quot;],
+        &quot;properties&quot;: {
+          &quot;id&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;minLength&quot;: 1 },
+          &quot;label&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;minLength&quot;: 1 },
+          &quot;title&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;minLength&quot;: 1 },
+          &quot;description&quot;: { &quot;type&quot;: &quot;string&quot; },
+          &quot;tone&quot;: { &quot;enum&quot;: [&quot;success&quot;, &quot;error&quot;, &quot;warning&quot;, &quot;info&quot;] }
+        }
+      }
+    }
+  }
+}
+
+```
+
+## Props 및 사용 계약
+
+```
+export type InlineAlertMessage = {
+  id: string
+  label: string
+  title: string
+  description: string
+  tone: &quot;success&quot; | &quot;error&quot; | &quot;warning&quot; | &quot;info&quot;
+}
+
+export type InlineAlertViewProps = {
+  messages: readonly InlineAlertMessage[]
+  selectedId?: string
+  onSelectedIdChange?: (id: string) =&gt; void
+  visible?: boolean
+  onVisibleChange?: (visible: boolean) =&gt; void
+  disabled?: boolean
+}
+```
+
+## 설치 파일
+
+- @components/nfunction/example-feedback-0/InlineAlertExample.tsx
+- @components/nfunction/example-feedback-0/FeedbackExampleFrame.tsx
+- @components/nfunction/example-feedback-0/feedback-example.css
+- @components/nfunction/example-feedback-0/inline-alert.samples.json
+- @components/nfunction/example-feedback-0/inline-alert.schema.json
+
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).
+</pre></article></html>

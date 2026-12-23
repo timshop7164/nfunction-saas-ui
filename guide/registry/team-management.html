@@ -1,0 +1,176 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>팀원·권한 관리 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 팀원·권한 관리
+
+ID: team-management
+
+초대·역할 변경·내보내기와 권한 범위를 관리합니다.
+
+## 설치
+
+React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+
+```
+npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/team-management.json
+```
+
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/team-management.json
+
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+
+## 사용 예제
+
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+
+### Example.tsx
+
+설치 위치: @components/nfunction/team-management/Example.tsx
+
+```
+&quot;use client&quot;
+
+import sampleData from &quot;./team-management.samples.json&quot;
+
+import { useState } from 'react'
+import { Checkbox } from '@/components/ui/checkbox'
+import { SaasTeamManagement, type SaasTeamMember } from '@/components/saas-ui-lab/team-management'
+
+const initial:SaasTeamMember[]=structuredClone(sampleData.initial) as SaasTeamMember[]
+export default function TeamExample() {
+  const [members,setMembers]=useState(initial)
+  const [fail, setFail] = useState(false)
+  async function beforeWrite() {
+    // Replace this local simulation with your own awaited API.
+    if (fail) { setFail(false); throw Error('실패 예제입니다. 입력을 유지한 채 다시 시도하세요.') }
+    await Promise.resolve()
+  }
+  return &lt;div className=&quot;grid gap-4&quot;&gt;&lt;label className=&quot;flex items-center gap-2&quot;&gt;&lt;Checkbox checked={fail} onCheckedChange={checked =&gt; setFail(checked === true)}/&gt;다음 요청 실패 예제&lt;/label&gt;&lt;SaasTeamManagement
+    title={&quot;팀원·권한 관리&quot;}
+    members={members}
+    currentUserId=&quot;self&quot;
+    readOnly={false}
+    onInvite={async draft=&gt;{
+      await beforeWrite()
+      // The host sends invitations; this example only appends a local row.
+      setMembers(previous=&gt;[...previous,{id:crypto.randomUUID(),name:draft.email.split('@')[0],email:draft.email,role:draft.role,status:'invited'}])
+    }}
+    onChangeRole={async(id,role)=&gt;{await beforeWrite();setMembers(previous=&gt;previous.map(member=&gt;member.id===id?{...member,role}:member))}}
+    onRemove={async id=&gt;{await beforeWrite();setMembers(previous=&gt;previous.filter(member=&gt;member.id!==id))}}
+  /&gt;&lt;/div&gt;
+}
+
+```
+
+### team-management.samples.json
+
+설치 위치: @components/nfunction/team-management/team-management.samples.json
+
+```
+{
+  &quot;initial&quot;: [
+    {
+      &quot;id&quot;: &quot;self&quot;,
+      &quot;name&quot;: &quot;김지우&quot;,
+      &quot;email&quot;: &quot;jiwoo@example.com&quot;,
+      &quot;role&quot;: &quot;admin&quot;,
+      &quot;status&quot;: &quot;active&quot;
+    },
+    {
+      &quot;id&quot;: &quot;editor&quot;,
+      &quot;name&quot;: &quot;서하린&quot;,
+      &quot;email&quot;: &quot;harin@example.com&quot;,
+      &quot;role&quot;: &quot;editor&quot;,
+      &quot;status&quot;: &quot;active&quot;
+    }
+  ]
+}
+
+```
+
+### team-management.schema.json
+
+설치 위치: @components/nfunction/team-management/team-management.schema.json
+
+```
+{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;title&quot;: &quot;team-management sample data&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;initial&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;initial&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;additionalProperties&quot;: false,
+        &quot;required&quot;: [
+          &quot;id&quot;,
+          &quot;name&quot;,
+          &quot;email&quot;,
+          &quot;role&quot;,
+          &quot;status&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;id&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;name&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;email&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;role&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;status&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          }
+        }
+      }
+    }
+  }
+}
+
+```
+
+## Props 및 사용 계약
+
+```
+export type SaasTeamMember = { id: string; name: string; email: string; role: string; status: 'active'|'invited'|'disabled' }
+
+export type SaasTeamRole = { id: string; label: string; description?: string; permissions?: readonly string[] }
+
+export type SaasTeamInvite = { email: string; role: string }
+
+export type SaasTeamManagementProps = {
+  members: readonly SaasTeamMember[]
+  currentUserId?: string
+  roles?: readonly SaasTeamRole[]
+  adminRoleId?: string
+  onInvite?: (draft: SaasTeamInvite) =&gt; Promise&lt;void&gt; | void
+  onChangeRole?: (id: string, role: string) =&gt; Promise&lt;void&gt; | void
+  onRemove?: (id: string) =&gt; Promise&lt;void&gt; | void
+  onDirtyChange?: (dirty: boolean) =&gt; void
+  readOnly?: boolean
+  loading?: boolean
+  error?: string
+  onRetry?: () =&gt; void
+  title?: string
+  className?: string
+}
+```
+
+## 설치 파일
+
+- @components/saas-ui-lab/team-management.tsx
+- @components/saas-ui-lab/team-management.css
+- @components/nfunction/team-management/Example.tsx
+- @components/nfunction/team-management/team-management.samples.json
+- @components/nfunction/team-management/team-management.schema.json
+
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).
+</pre></article></html>

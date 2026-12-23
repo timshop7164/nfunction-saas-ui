@@ -1,0 +1,930 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>툴팁·팝오버 · 빠른 설정 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 툴팁·팝오버 · 빠른 설정
+
+ID: example-help-2
+
+Tooltip &amp; Popover 설명과 작은 작업을 가장 가까운 곳에. tooltip popover 도움말 설명 호버 카드 툴팁 팝오버
+
+## 설치
+
+React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+
+```
+npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-help-2.json
+```
+
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-help-2.json
+
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+
+## 사용 예제
+
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+
+### QuickSettingsExample.tsx
+
+설치 위치: @components/nfunction/example-help-2/QuickSettingsExample.tsx
+
+```
+&quot;use client&quot;
+
+/** 툴팁·팝오버 · 빠른 설정
+ * QuickSettingsExample.tsx는 선택한 예제 하나의 진입 파일입니다.
+ * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
+ */
+
+import { useEffect, useId, useRef, useState, type FormEvent } from &quot;react&quot;
+import { SlidersHorizontal } from &quot;lucide-react&quot;
+import { Button } from &quot;@/components/ui/button&quot;
+import { Label } from &quot;@/components/ui/label&quot;
+import { Switch } from &quot;@/components/ui/switch&quot;
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from &quot;@/components/ui/select&quot;
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from &quot;@/components/ui/popover&quot;
+import { HelpExampleFrame } from &quot;./HelpExampleFrame&quot;
+import {
+  HelpResult,
+  helpRecords,
+  useHelpOpen,
+  useHelpScopeReset,
+  useHelpRequest,
+  validHelpSettings,
+  type HelpOpenProps,
+  type HelpSettings,
+  type HelpRequestContext,
+} from &quot;./help-shared&quot;
+import sampleData from &quot;./quick-settings.samples.json&quot;
+export { HelpActionError } from &quot;./help-shared&quot;
+export type QuickSettingsProps = HelpOpenProps &amp; {
+  value?: HelpSettings
+  onValueChange?: (settings: HelpSettings) =&gt; void
+  rows?: readonly { id: string; label: string }[]
+  onApply?: (
+    settings: HelpSettings,
+    context: HelpRequestContext,
+  ) =&gt; Promise&lt;void&gt; | void
+}
+export default function QuickSettingsExample({
+  value,
+  onValueChange,
+  rows = sampleData.rows,
+  onApply,
+  open,
+  onOpenChange,
+  accountKey = &quot;demo&quot;,
+  resetKey = &quot;&quot;,
+  disabled = false,
+}: QuickSettingsProps = {}) {
+  const id = useId(),
+    trigger = useRef&lt;HTMLButtonElement&gt;(null),
+    summary = useRef&lt;HTMLDivElement&gt;(null)
+  const [localValue, setLocalValue] = useState&lt;HelpSettings&gt;(
+      sampleData.settings as HelpSettings,
+    ),
+    current = value ?? localValue
+  const [draft, setDraft] = useState&lt;HelpSettings&gt;(current)
+  const [shown, change] = useHelpOpen(open, onOpenChange),
+    scope = JSON.stringify([accountKey, resetKey]),
+    request = useHelpRequest(disabled, scope)
+  useHelpScopeReset(scope, () =&gt; {
+    change(false)
+    setLocalValue(sampleData.settings as HelpSettings)
+  })
+  useEffect(() =&gt; {
+    if (!shown) request.cancel()
+    else {
+      setDraft({ ...current })
+    }
+  }, [shown, request.cancel])
+  useEffect(() =&gt; {
+    if (disabled || !validHelpSettings(current)) {
+      request.cancel()
+      change(false)
+    }
+  }, [disabled, current, request.cancel])
+  function show(next: boolean) {
+    if (request.busy) return
+    if (next) {
+      setDraft({ ...current })
+      request.cancel()
+    }
+    change(next)
+  }
+  function apply(event?: FormEvent) {
+    event?.preventDefault()
+    if (!validHelpSettings(draft)) return
+    const next = { ...draft }
+    void request.run(
+      (context) =&gt; onApply?.(next, context),
+      () =&gt; {
+        if (value === undefined) setLocalValue(next)
+        onValueChange?.(next)
+        change(false)
+      },
+    )
+  }
+  return (
+    &lt;HelpExampleFrame
+      title=&quot;작은 설정은 그 자리에서.&quot;
+      description=&quot;설정을 바꾸고 적용·취소를 비교해 보세요.&quot;
+    &gt;
+      &lt;div
+        ref={summary}
+        tabIndex={-1}
+        className=&quot;sul-help-settings-preview&quot;
+        data-density={current.density}
+      &gt;
+        &lt;h4&gt;내 대시보드&lt;/h4&gt;
+        {validHelpSettings(current) ? (
+          &lt;&gt;
+            {current.charts &amp;&amp; (
+              &lt;div
+                className=&quot;sul-help-chart&quot;
+                aria-label=&quot;예제 차트&quot;
+              &gt;
+                {sampleData.bars.map((height, index) =&gt; (
+                  &lt;i
+                    key={index}
+                    style={{ height: height + &quot;%&quot; }}
+                  /&gt;
+                ))}
+              &lt;/div&gt;
+            )}
+            {helpRecords(rows).map((row) =&gt; (
+              &lt;p key={row.id}&gt;{row.label}&lt;/p&gt;
+            ))}
+          &lt;/&gt;
+        ) : (
+          &lt;p role=&quot;status&quot;&gt;표시 설정을 확인해 주세요.&lt;/p&gt;
+        )}
+      &lt;/div&gt;
+      &lt;Popover
+        open={shown &amp;&amp; validHelpSettings(current)}
+        onOpenChange={show}
+      &gt;
+        &lt;PopoverTrigger asChild&gt;
+          &lt;Button
+            ref={trigger}
+            type=&quot;button&quot;
+            variant=&quot;outline&quot;
+            disabled={disabled || request.busy || !validHelpSettings(current)}
+          &gt;
+            &lt;SlidersHorizontal aria-hidden=&quot;true&quot; /&gt;
+            빠른 설정
+          &lt;/Button&gt;
+        &lt;/PopoverTrigger&gt;
+        &lt;PopoverContent
+          className=&quot;sul-help-popover&quot;
+          aria-labelledby={id + &quot;-title&quot;}
+          aria-describedby={id + &quot;-description&quot;}
+          onEscapeKeyDown={(event) =&gt; {
+            if (request.busy) event.preventDefault()
+          }}
+          onInteractOutside={(event) =&gt; {
+            if (request.busy) event.preventDefault()
+          }}
+          onCloseAutoFocus={(event) =&gt; {
+            if (!trigger.current || trigger.current.disabled) {
+              event.preventDefault()
+              summary.current?.focus()
+            }
+          }}
+        &gt;
+          &lt;form onSubmit={apply}&gt;
+            &lt;h4 id={id + &quot;-title&quot;}&gt;대시보드 표시&lt;/h4&gt;
+            &lt;p id={id + &quot;-description&quot;}&gt;
+              설정을 적용하면 미리보기에 반영됩니다.
+            &lt;/p&gt;
+            &lt;div className=&quot;sul-help-field&quot;&gt;
+              &lt;Label htmlFor={id + &quot;-density&quot;}&gt;행 간격&lt;/Label&gt;
+              &lt;Select
+                value={draft.density}
+                disabled={disabled || request.busy}
+                onValueChange={(value) =&gt; {
+                  if (value === &quot;comfortable&quot; || value === &quot;compact&quot;) {
+                    setDraft((current) =&gt; ({ ...current, density: value }))
+                    request.cancel()
+                  }
+                }}
+              &gt;
+                &lt;SelectTrigger id={id + &quot;-density&quot;}&gt;
+                  &lt;SelectValue /&gt;
+                &lt;/SelectTrigger&gt;
+                &lt;SelectContent&gt;
+                  &lt;SelectItem value=&quot;comfortable&quot;&gt;기본&lt;/SelectItem&gt;
+                  &lt;SelectItem value=&quot;compact&quot;&gt;촘촘하게&lt;/SelectItem&gt;
+                &lt;/SelectContent&gt;
+              &lt;/Select&gt;
+            &lt;/div&gt;
+            &lt;div className=&quot;sul-help-switch&quot;&gt;
+              &lt;Label htmlFor={id + &quot;-charts&quot;}&gt;차트 표시&lt;/Label&gt;
+              &lt;Switch
+                id={id + &quot;-charts&quot;}
+                checked={draft.charts}
+                disabled={disabled || request.busy}
+                onCheckedChange={(charts) =&gt; {
+                  setDraft((current) =&gt; ({ ...current, charts }))
+                  request.cancel()
+                }}
+              /&gt;
+            &lt;/div&gt;
+            &lt;HelpResult
+              request={request}
+              retry={() =&gt; apply()}
+              disabled={disabled}
+            /&gt;
+            &lt;div className=&quot;sul-help-tools&quot;&gt;
+              &lt;Button
+                type=&quot;button&quot;
+                variant=&quot;outline&quot;
+                disabled={request.busy}
+                onClick={() =&gt; show(false)}
+              &gt;
+                취소
+              &lt;/Button&gt;
+              &lt;Button
+                type=&quot;submit&quot;
+                disabled={disabled || request.busy}
+              &gt;
+                설정 적용
+              &lt;/Button&gt;
+            &lt;/div&gt;
+          &lt;/form&gt;
+        &lt;/PopoverContent&gt;
+      &lt;/Popover&gt;
+      {validHelpSettings(current) &amp;&amp; (
+        &lt;p
+          role=&quot;status&quot;
+          className=&quot;sul-help-quiet&quot;
+        &gt;
+          {current.density === &quot;compact&quot; ? &quot;촘촘하게&quot; : &quot;기본&quot;} 간격 · 차트{&quot; &quot;}
+          {current.charts ? &quot;표시&quot; : &quot;숨김&quot;}
+        &lt;/p&gt;
+      )}
+    &lt;/HelpExampleFrame&gt;
+  )
+}
+
+```
+
+### help-shared.tsx
+
+설치 위치: @components/nfunction/example-help-2/help-shared.tsx
+
+```
+&quot;use client&quot;
+
+import { FormFeedback } from &quot;@/components/ui/form-feedback&quot;
+import { useCallback, useEffect, useRef, useState } from &quot;react&quot;
+
+export type HelpRequestContext = { signal: AbortSignal }
+/** 사용자에게 공개해도 되는 오류만 이 타입으로 전달하세요. */
+export class HelpActionError extends Error {}
+
+/** 중복 실행을 막고 취소·화면 해제 후 도착한 결과를 무시합니다. */
+export function useHelpRequest(disabled = false, resourceKey = &quot;&quot;) {
+  const active = useRef&lt;AbortController | null&gt;(null)
+  const mounted = useRef(false)
+  const [status, setStatus] = useState&lt;
+    &quot;idle&quot; | &quot;loading&quot; | &quot;error&quot; | &quot;success&quot;
+  &gt;(&quot;idle&quot;)
+  const [error, setError] = useState(&quot;&quot;)
+  const cancel = useCallback(() =&gt; {
+    active.current?.abort()
+    active.current = null
+    if (mounted.current) {
+      setStatus(&quot;idle&quot;)
+      setError(&quot;&quot;)
+    }
+  }, [])
+  useEffect(() =&gt; {
+    mounted.current = true
+    return () =&gt; {
+      mounted.current = false
+      active.current?.abort()
+      active.current = null
+    }
+  }, [])
+  useEffect(() =&gt; {
+    cancel()
+  }, [disabled, resourceKey, cancel])
+  async function run(
+    task: (context: HelpRequestContext) =&gt; Promise&lt;void&gt; | void,
+    success?: () =&gt; void,
+  ) {
+    if (disabled || active.current || !mounted.current) return
+    const controller = new AbortController()
+    active.current = controller
+    setStatus(&quot;loading&quot;)
+    setError(&quot;&quot;)
+    try {
+      await task({ signal: controller.signal })
+      if (
+        controller.signal.aborted ||
+        !mounted.current ||
+        active.current !== controller
+      )
+        return
+      active.current = null
+      setStatus(&quot;success&quot;)
+      success?.()
+    } catch (failure) {
+      if (
+        controller.signal.aborted ||
+        !mounted.current ||
+        active.current !== controller
+      )
+        return
+      active.current = null
+      setError(
+        failure instanceof HelpActionError
+          ? failure.message
+          : &quot;처리하지 못했습니다. 잠시 후 다시 시도해 주세요.&quot;,
+      )
+      setStatus(&quot;error&quot;)
+    }
+  }
+  return { status, error, busy: status === &quot;loading&quot;, run, cancel }
+}
+
+export function helpRecords&lt;T extends { id: string }&gt;(
+  records: readonly T[],
+): T[] {
+  const seen = new Set&lt;string&gt;()
+  return records.filter((record) =&gt; {
+    if (
+      !record ||
+      typeof record.id !== &quot;string&quot; ||
+      !record.id.trim() ||
+      seen.has(record.id)
+    )
+      return false
+    seen.add(record.id)
+    return true
+  })
+}
+
+export type HelpOpenProps = {
+  open?: boolean
+  onOpenChange?: (open: boolean) =&gt; void
+  accountKey?: string
+  resetKey?: string
+  disabled?: boolean
+}
+export function useHelpOpen(
+  open: boolean | undefined,
+  onOpenChange?: (open: boolean) =&gt; void,
+) {
+  const [local, setLocal] = useState(false)
+  function change(value: boolean) {
+    if (open === undefined) setLocal(value)
+    onOpenChange?.(value)
+  }
+  return [open ?? local, change] as const
+}
+export function useHelpScopeReset(scope: string, reset: () =&gt; void) {
+  const previous = useRef(scope)
+  useEffect(() =&gt; {
+    if (previous.current !== scope) {
+      previous.current = scope
+      reset()
+    }
+  }, [scope])
+}
+export function HelpResult({
+  request,
+  retry,
+  success,
+  disabled = false,
+}: {
+  request: { busy: boolean; error: string; status: string }
+  retry?: () =&gt; void
+  success?: string
+  disabled?: boolean
+}) {
+  if (request.busy)
+    return (
+      &lt;p
+        role=&quot;status&quot;
+        className=&quot;sul-help-quiet&quot;
+      &gt;
+        처리 중입니다…
+      &lt;/p&gt;
+    )
+  if (request.error)
+    return (
+      &lt;FormFeedback
+        tone=&quot;error&quot;
+        title=&quot;처리하지 못했습니다.&quot;
+        onRetry={retry}
+        busy={disabled}
+      &gt;
+        {request.error}
+      &lt;/FormFeedback&gt;
+    )
+  return request.status === &quot;success&quot; &amp;&amp; success ? (
+    &lt;p
+      role=&quot;status&quot;
+      className=&quot;sul-help-quiet&quot;
+    &gt;
+      {success}
+    &lt;/p&gt;
+  ) : null
+}
+export type HelpSettings = {
+  density: &quot;comfortable&quot; | &quot;compact&quot;
+  charts: boolean
+}
+export function validHelpSettings(value: HelpSettings) {
+  return (
+    !!value &amp;&amp;
+    [&quot;comfortable&quot;, &quot;compact&quot;].includes(value.density) &amp;&amp;
+    typeof value.charts === &quot;boolean&quot;
+  )
+}
+export type HelpMember = {
+  id: string
+  name: string
+  role: string
+  team: string
+  status: string
+  bio: string
+  initials: string
+}
+export function validHelpMember(
+  value: HelpMember | null | undefined,
+): value is HelpMember {
+  return (
+    !!value &amp;&amp;
+    [&quot;id&quot;, &quot;name&quot;, &quot;role&quot;, &quot;team&quot;, &quot;status&quot;, &quot;bio&quot;, &quot;initials&quot;].every(
+      (key) =&gt; typeof value[key as keyof HelpMember] === &quot;string&quot;,
+    ) &amp;&amp;
+    !!value.id.trim() &amp;&amp;
+    !!value.name.trim()
+  )
+}
+
+```
+
+### HelpExampleFrame.tsx
+
+설치 위치: @components/nfunction/example-help-2/HelpExampleFrame.tsx
+
+```
+&quot;use client&quot;
+import { useId, type ReactNode } from &quot;react&quot;
+import { HelpCircle } from &quot;lucide-react&quot;
+import &quot;./help-example.css&quot;
+export function HelpExampleFrame({
+  title,
+  description,
+  children,
+}: {
+  title: string
+  description: string
+  children: ReactNode
+}) {
+  const id = useId()
+  return (
+    &lt;section
+      className=&quot;sul-help-example&quot;
+      aria-labelledby={id}
+    &gt;
+      &lt;header className=&quot;sul-help-heading&quot;&gt;
+        &lt;HelpCircle aria-hidden=&quot;true&quot; /&gt;
+        &lt;h3 id={id}&gt;{title}&lt;/h3&gt;
+        &lt;p&gt;{description}&lt;/p&gt;
+      &lt;/header&gt;
+      &lt;div className=&quot;sul-help-content&quot;&gt;{children}&lt;/div&gt;
+      &lt;p className=&quot;sul-help-note&quot;&gt;
+        아이콘의 이름과 주요 상태는 설명을 열지 않아도 확인할 수 있습니다.
+      &lt;/p&gt;
+    &lt;/section&gt;
+  )
+}
+
+```
+
+### help-example.css
+
+설치 위치: @components/nfunction/example-help-2/help-example.css
+
+```
+.sul-help-example {
+  width: min(100%, var(--space-640));
+  min-width: 0;
+  margin: 0 auto;
+  padding: var(--space-28);
+  color: var(--foreground);
+  background: var(--card);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius);
+}
+.sul-help-heading {
+  margin-bottom: var(--space-24);
+}
+.sul-help-heading &gt; svg {
+  width: var(--space-40);
+  height: var(--space-40);
+  padding: var(--space-10);
+  margin-bottom: var(--space-18);
+  background: var(--muted);
+  border-radius: var(--radius);
+}
+.sul-help-heading h3 {
+  margin: 0 0 var(--space-10);
+  font-size: var(--font-23);
+  font-weight: 600;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.sul-help-heading p,
+.sul-help-quiet,
+.sul-help-note {
+  color: var(--muted-foreground);
+  font-size: var(--font-14);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.sul-help-content {
+  display: grid;
+  gap: var(--space-20);
+  min-width: 0;
+  justify-items: start;
+}
+.sul-help-tools {
+  display: flex;
+  gap: var(--space-12);
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+}
+.sul-help-example button:not([role=&quot;switch&quot;]),
+.sul-help-popover button:not([role=&quot;switch&quot;]),
+.sul-help-popover [data-slot=&quot;select-trigger&quot;] {
+  min-height: calc(var(--theme-control-height) * 44 / 36);
+}
+.sul-help-example button:not([role=&quot;switch&quot;]),
+.sul-help-popover button:not([role=&quot;switch&quot;]) {
+  height: auto;
+  white-space: normal;
+  padding-block: var(--space-10);
+}
+.sul-help-tooltip {
+  max-width: min(var(--space-320), calc(100vw - var(--space-32)));
+  font-size: var(--font-13);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.sul-help-popover {
+  width: min(var(--space-340), calc(100vw - var(--space-32)));
+  max-height: calc(100dvh - var(--space-48));
+  overflow-y: auto;
+  display: grid;
+  gap: var(--space-16);
+  padding: var(--space-22);
+  border-radius: var(--radius);
+  color: var(--foreground);
+}
+.sul-help-popover h4 {
+  font-weight: 600;
+  font-size: var(--font-17);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.sul-help-popover p {
+  line-height: 1.8;
+  font-size: var(--font-14);
+  overflow-wrap: anywhere;
+}
+.sul-help-popover small {
+  color: var(--muted-foreground);
+  font-size: var(--font-12);
+  line-height: 1.8;
+}
+.sul-help-popover form {
+  display: grid;
+  gap: var(--space-20);
+  min-width: 0;
+}
+.sul-help-formula {
+  padding: var(--space-14);
+  background: var(--muted);
+  border-radius: var(--radius);
+}
+.sul-help-metric {
+  display: grid;
+  gap: var(--space-12);
+  min-width: 0;
+  width: 100%;
+  padding: var(--space-24);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius);
+}
+.sul-help-metric &gt; strong {
+  font-size: clamp(var(--font-25), 4vw, var(--font-36));
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.sul-help-metric &gt; p {
+  color: var(--muted-foreground);
+  font-size: var(--font-14);
+  line-height: 1.8;
+}
+.sul-help-settings-preview {
+  display: grid;
+  gap: var(--space-18);
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-22);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius);
+}
+.sul-help-settings-preview h4 {
+  font-weight: 600;
+  line-height: 1.7;
+}
+.sul-help-settings-preview &gt; p {
+  padding-block: var(--space-12);
+  border-bottom: var(--theme-border-width) solid var(--border);
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+.sul-help-settings-preview[data-density=&quot;compact&quot;] {
+  gap: var(--space-10);
+}
+.sul-help-settings-preview[data-density=&quot;compact&quot;] &gt; p {
+  padding-block: var(--space-6);
+}
+.sul-help-chart {
+  display: flex;
+  align-items: end;
+  gap: var(--space-8);
+  height: var(--space-90);
+  min-width: 0;
+}
+.sul-help-chart i {
+  flex: 1;
+  min-width: 0;
+  background: var(--primary);
+  border-radius: calc(var(--radius) * 3 / 8) calc(var(--radius) * 3 / 8) 0 0;
+}
+.sul-help-field {
+  display: grid;
+  gap: var(--space-10);
+  min-width: 0;
+}
+.sul-help-field [data-slot=&quot;select-trigger&quot;] {
+  width: 100%;
+}
+.sul-help-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  min-height: var(--space-44);
+}
+.sul-help-switch label {
+  min-height: var(--space-44);
+  display: flex;
+  align-items: center;
+}
+.sul-help-example .sul-help-member-trigger {
+  min-height: var(--space-72);
+  height: auto;
+  max-width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-14);
+  padding: var(--space-16);
+}
+.sul-help-member-trigger &gt; span:not([data-slot=&quot;avatar&quot;]) {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.sul-help-member-trigger small {
+  font-size: var(--font-12);
+  color: var(--muted-foreground);
+  line-height: 1.7;
+}
+.sul-help-member-card {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-16);
+  min-width: 0;
+  text-align: center;
+}
+.sul-help-member-card &gt; span:not([data-slot=&quot;avatar&quot;]) {
+  color: var(--muted-foreground);
+  font-size: var(--font-13);
+  line-height: 1.8;
+}
+.sul-help-member-card [data-slot=&quot;button&quot;] {
+  width: 100%;
+}
+.sul-help-note {
+  margin-top: var(--space-24);
+  padding-top: var(--space-20);
+  border-top: var(--theme-border-width) solid var(--border);
+  font-size: var(--font-12);
+}
+.sul-help-metric:focus-visible,
+.sul-help-settings-preview:focus-visible {
+  outline: var(--space-2) solid var(--ring);
+  outline-offset: var(--space-4);
+}
+.sul-help-popover [data-slot=&quot;alert-title&quot;] {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+@media (max-width: 600px) {
+  .sul-help-example {
+    padding: var(--space-20);
+  }
+  .sul-help-heading h3 {
+    font-size: var(--font-20);
+  }
+  .sul-help-metric {
+    padding: var(--space-18);
+  }
+}
+
+.sul-help-example button[data-size=&quot;icon&quot;],
+.sul-help-popover button[data-size=&quot;icon&quot;] {
+  min-width: var(--space-44);
+}
+
+```
+
+### quick-settings.samples.json
+
+설치 위치: @components/nfunction/example-help-2/quick-settings.samples.json
+
+```
+{
+  &quot;settings&quot;: {
+    &quot;density&quot;: &quot;comfortable&quot;,
+    &quot;charts&quot;: true
+  },
+  &quot;rows&quot;: [
+    {
+      &quot;id&quot;: &quot;report&quot;,
+      &quot;label&quot;: &quot;월간 리포트&quot;
+    },
+    {
+      &quot;id&quot;: &quot;activity&quot;,
+      &quot;label&quot;: &quot;고객 활동&quot;
+    },
+    {
+      &quot;id&quot;: &quot;projects&quot;,
+      &quot;label&quot;: &quot;팀 프로젝트&quot;
+    }
+  ],
+  &quot;bars&quot;: [
+    30,
+    55,
+    40,
+    75,
+    60,
+    90,
+    72
+  ]
+}
+
+```
+
+### quick-settings.schema.json
+
+설치 위치: @components/nfunction/example-help-2/quick-settings.schema.json
+
+```
+{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;settings&quot;,
+    &quot;rows&quot;,
+    &quot;bars&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;settings&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;additionalProperties&quot;: false,
+      &quot;required&quot;: [
+        &quot;density&quot;,
+        &quot;charts&quot;
+      ],
+      &quot;properties&quot;: {
+        &quot;density&quot;: {
+          &quot;enum&quot;: [
+            &quot;comfortable&quot;,
+            &quot;compact&quot;
+          ]
+        },
+        &quot;charts&quot;: {
+          &quot;type&quot;: &quot;boolean&quot;
+        }
+      }
+    },
+    &quot;rows&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;additionalProperties&quot;: false,
+        &quot;required&quot;: [
+          &quot;id&quot;,
+          &quot;label&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;id&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1
+          },
+          &quot;label&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1
+          }
+        }
+      }
+    },
+    &quot;bars&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;number&quot;,
+        &quot;minimum&quot;: 0
+      }
+    }
+  },
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;title&quot;: &quot;quick-settings&quot;
+}
+
+```
+
+## Props 및 사용 계약
+
+```
+export type QuickSettingsProps = HelpOpenProps &amp; {
+  value?: HelpSettings
+  onValueChange?: (settings: HelpSettings) =&gt; void
+  rows?: readonly { id: string; label: string }[]
+  onApply?: (
+    settings: HelpSettings,
+    context: HelpRequestContext,
+  ) =&gt; Promise&lt;void&gt; | void
+}
+
+export type HelpRequestContext = { signal: AbortSignal }
+
+export type HelpOpenProps = {
+  open?: boolean
+  onOpenChange?: (open: boolean) =&gt; void
+  accountKey?: string
+  resetKey?: string
+  disabled?: boolean
+}
+
+export type HelpSettings = {
+  density: &quot;comfortable&quot; | &quot;compact&quot;
+  charts: boolean
+}
+
+export type HelpMember = {
+  id: string
+  name: string
+  role: string
+  team: string
+  status: string
+  bio: string
+  initials: string
+}
+```
+
+## 설치 파일
+
+- @components/nfunction/example-help-2/QuickSettingsExample.tsx
+- @components/nfunction/example-help-2/help-shared.tsx
+- @components/nfunction/example-help-2/HelpExampleFrame.tsx
+- @components/nfunction/example-help-2/help-example.css
+- @components/nfunction/example-help-2/quick-settings.samples.json
+- @components/nfunction/example-help-2/quick-settings.schema.json
+
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).
+</pre></article></html>

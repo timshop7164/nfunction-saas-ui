@@ -1,0 +1,1378 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>대시보드 · 유입 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 대시보드 · 유입
+
+ID: example-dashboards-1
+
+Dashboards 숫자 너머의 흐름을 발견하는 화면. dashboard analytics 통계 그래프 차트
+
+## 설치
+
+React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+
+```
+npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-dashboards-1.json
+```
+
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-dashboards-1.json
+
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+
+## 사용 예제
+
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+
+### AcquisitionDashboardExample.tsx
+
+설치 위치: @components/nfunction/example-dashboards-1/AcquisitionDashboardExample.tsx
+
+```
+&quot;use client&quot;
+
+/** 대시보드 · 유입
+ * AcquisitionDashboardExample.tsx는 선택한 예제 하나의 진입 파일입니다.
+ * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
+ */
+
+import { useState } from &quot;react&quot;
+import { DashboardView } from &quot;./dashboard-shared&quot;
+import dashboardSamples from &quot;./dashboard-samples.json&quot;
+
+export default function AcquisitionDashboardExample() {
+  const [period,setPeriod] = useState(&quot;30d&quot;)
+  const [selectedMetricId,setSelectedMetricId] = useState(&quot;&quot;)
+  const report = dashboardSamples.acquisition
+  const data = report[period as keyof typeof report] ?? report[&quot;30d&quot;]
+  return (
+    &lt;DashboardView
+      data={data}
+      selectedMetricId={selectedMetricId}
+      onMetricSelect={setSelectedMetricId}
+      onPeriodChange={setPeriod}
+    /&gt;
+  )
+}
+export * from &quot;./dashboard-shared&quot;
+
+```
+
+### dashboard-shared.tsx
+
+설치 위치: @components/nfunction/example-dashboards-1/dashboard-shared.tsx
+
+```
+&quot;use client&quot;
+
+import {
+  SaasOverviewDashboard,
+  type SaasOverviewDashboardProps,
+  type SaasDashboardPoint,
+} from &quot;@/components/saas-ui-lab/overview-dashboard&quot;
+
+export type DashboardMetricData = {
+  id: string
+  label: string
+  value: number
+  currency?: string
+  suffix?: string
+  decimals?: number
+  change?: string
+  series: readonly SaasDashboardPoint[]
+}
+export type DashboardData = {
+  title: string
+  description: string
+  period: string
+  periods: readonly { id: string; label: string }[]
+  seriesLabel: string
+  metrics: readonly DashboardMetricData[]
+}
+type DashboardViewProps = {
+  data: DashboardData
+  selectedMetricId?: string
+  onMetricSelect?: (id: string) =&gt; void
+  onPeriodChange?: (id: string) =&gt; void
+  loading?: boolean
+  error?: string
+  onRetry?: () =&gt; void
+  onRefresh?: () =&gt; Promise&lt;void&gt; | void
+  locale?: string
+  layout?: SaasOverviewDashboardProps[&quot;layout&quot;]
+}
+
+function formatMetric(metric: DashboardMetricData, locale: string) {
+  if (!Number.isFinite(metric.value)) return &quot;값 없음&quot;
+  const decimals = Number.isInteger(metric.decimals)
+    ? Math.max(0, Math.min(6, metric.decimals!))
+    : 0
+  try {
+    return (
+      new Intl.NumberFormat(locale, {
+        style: metric.currency ? &quot;currency&quot; : &quot;decimal&quot;,
+        currency: metric.currency,
+        maximumFractionDigits: decimals,
+      }).format(metric.value) + (metric.suffix ?? &quot;&quot;)
+    )
+  } catch {
+    return metric.value.toLocaleString(&quot;ko-KR&quot;) + (metric.suffix ?? &quot;&quot;)
+  }
+}
+
+/** Pass your validated JSON response as data; the host owns requests and storage. */
+export function DashboardView({
+  data,
+  selectedMetricId,
+  onMetricSelect,
+  onPeriodChange,
+  loading,
+  error,
+  onRetry,
+  onRefresh,
+  locale = &quot;ko-KR&quot;,
+  layout = &quot;overview&quot;,
+}: DashboardViewProps) {
+  const selected =
+    data.metrics.find((metric) =&gt; metric.id === selectedMetricId) ??
+    data.metrics[0]
+  return (
+    &lt;SaasOverviewDashboard
+      title={data.title}
+      description={data.description}
+      period={data.period}
+      periods={data.periods}
+      onPeriodChange={onPeriodChange}
+      selectedMetricId={onMetricSelect ? selected?.id : undefined}
+      onMetricSelect={onMetricSelect}
+      metrics={data.metrics.map((metric) =&gt; ({
+        id: metric.id,
+        label: metric.label,
+        value: formatMetric(metric, locale),
+        change: metric.change,
+      }))}
+      chartTitle={
+        selected ? `${selected.label} · ${data.seriesLabel}` : data.seriesLabel
+      }
+      series={selected?.series ?? []}
+      showActivities={false}
+      layout={layout}
+      loading={loading}
+      error={error}
+      onRetry={onRetry}
+      onRefresh={onRefresh}
+    /&gt;
+  )
+}
+
+
+```
+
+### dashboard-samples.json
+
+설치 위치: @components/nfunction/example-dashboards-1/dashboard-samples.json
+
+```
+{
+  &quot;revenue&quot;: {
+    &quot;7d&quot;: {
+      &quot;title&quot;: &quot;작은 성장이 모이는 곳.&quot;,
+      &quot;description&quot;: &quot;샘플 데이터 · 차트는 실제 금액이 아닌 상대 추이 지수입니다.&quot;,
+      &quot;period&quot;: &quot;7d&quot;,
+      &quot;periods&quot;: [
+        {
+          &quot;id&quot;: &quot;7d&quot;,
+          &quot;label&quot;: &quot;최근 7일&quot;
+        },
+        {
+          &quot;id&quot;: &quot;30d&quot;,
+          &quot;label&quot;: &quot;최근 30일&quot;
+        },
+        {
+          &quot;id&quot;: &quot;90d&quot;,
+          &quot;label&quot;: &quot;최근 90일&quot;
+        }
+      ],
+      &quot;seriesLabel&quot;: &quot;상대 추이 지수&quot;,
+      &quot;metrics&quot;: [
+        {
+          &quot;id&quot;: &quot;primary&quot;,
+          &quot;label&quot;: &quot;기간 매출&quot;,
+          &quot;value&quot;: 6463600,
+          &quot;currency&quot;: &quot;KRW&quot;,
+          &quot;change&quot;: &quot;↗ 18.6% · 이전 기간 대비&quot;,
+          &quot;series&quot;: [
+            {
+              &quot;label&quot;: &quot;월&quot;,
+              &quot;value&quot;: 35
+            },
+            {
+              &quot;label&quot;: &quot;화&quot;,
+              &quot;value&quot;: 52
+            },
+            {
+              &quot;label&quot;: &quot;수&quot;,
+              &quot;value&quot;: 51
+            },
+            {
+              &quot;label&quot;: &quot;목&quot;,
+              &quot;value&quot;: 67
+            },
+            {
+              &quot;label&quot;: &quot;금&quot;,
+              &quot;value&quot;: 66
+            },
+            {
+              &quot;label&quot;: &quot;토&quot;,
+              &quot;value&quot;: 83
+            },
+            {
+              &quot;label&quot;: &quot;일&quot;,
+              &quot;value&quot;: 82
+            }
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;secondary&quot;,
+          &quot;label&quot;: &quot;유료 고객&quot;,
+          &quot;value&quot;: 334,
+          &quot;change&quot;: &quot;↗ 12.8% · 이전 기간 대비&quot;,
+          &quot;series&quot;: [
+            {
+              &quot;label&quot;: &quot;월&quot;,
+              &quot;value&quot;: 38
+            },
+            {
+              &quot;label&quot;: &quot;화&quot;,
+              &quot;value&quot;: 55
+            },
+            {
+              &quot;label&quot;: &quot;수&quot;,
+              &quot;value&quot;: 54
+            },
+            {
+              &quot;label&quot;: &quot;목&quot;,
+              &quot;value&quot;: 70
+            },
+            {
+              &quot;label&quot;: &quot;금&quot;,
+              &quot;value&quot;: 69
+            },
+            {
+              &quot;label&quot;: &quot;토&quot;,
+              &quot;value&quot;: 86
+            },
+            {
+              &quot;label&quot;: &quot;일&quot;,
+              &quot;value&quot;: 85
+            }
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;average&quot;,
+          &quot;label&quot;: &quot;평균 고객 매출&quot;,
+          &quot;value&quot;: 19361,
+          &quot;currency&quot;: &quot;KRW&quot;,
+          &quot;change&quot;: &quot;↗ 8.2% · 이전 기간 대비&quot;,
+          &quot;series&quot;: [
+            {
+              &quot;label&quot;: &quot;월&quot;,
+              &quot;value&quot;: 41
+            },
+            {
+              &quot;label&quot;: &quot;화&quot;,
+              &quot;value&quot;: 58
+            },
+            {
+              &quot;label&quot;: &quot;수&quot;,
+              &quot;value&quot;: 57
+            },
+            {
+              &quot;label&quot;: &quot;목&quot;,
+              &quot;value&quot;: 73
+            },
+            {
+              &quot;label&quot;: &quot;금&quot;,
+              &quot;value&quot;: 72
+            },
+            {
+              &quot;label&quot;: &quot;토&quot;,
+              &quot;value&quot;: 89
+            },
+            {
+              &quot;label&quot;: &quot;일&quot;,
+              &quot;value&quot;: 88
+            }
+          ]
+        }
+      ]
+    },
+    &quot;30d&quot;: {
+      &quot;title&quot;: &quot;작은 성장이 모이는 곳.&quot;,
+      &quot;description&quot;: &quot;샘플 데이터 · 차트는 실제 금액이 아닌 상대 추이 지수입니다.&quot;,
+      &quot;period&quot;: &quot;30d&quot;,
+      &quot;periods&quot;: [
+        {
+          &quot;id&quot;: &quot;7d&quot;,
+          &quot;label&quot;: &quot;최근 7일&quot;
+        },
+        {
+          &quot;id&quot;: &quot;30d&quot;,
+          &quot;label&quot;: &quot;최근 30일&quot;
+        },
+        {
+          &quot;id&quot;: &quot;90d&quot;,
+          &quot;label&quot;: &quot;최근 90일&quot;
+        }
+      ],
+      &quot;seriesLabel&quot;: &quot;상대 추이 지수&quot;,
+      &quot;metrics&quot;: [
+        {
+          &quot;id&quot;: &quot;primary&quot;,
+          &quot;label&quot;: &quot;기간 매출&quot;,
+          &quot;value&quot;: 24860000,
+          &quot;currency&quot;: &quot;KRW&quot;,
+          &quot;change&quot;: &quot;↗ 18.6% · 이전 기간 대비&quot;,
+          &quot;series&quot;: [
+            {
+              &quot;label&quot;: &quot;1일&quot;,
+              &quot;value&quot;: 39
+            },
+            {
+              &quot;label&quot;: &quot;5일&quot;,
+              &quot;value&quot;: 56
+            },
+            {
+              &quot;label&quot;: &quot;10일&quot;,
+              &quot;value&quot;: 55
+            },
+            {
+              &quot;label&quot;: &quot;15일&quot;,
+              &quot;value&quot;: 71
+            },
+            {
+              &quot;label&quot;: &quot;20일&quot;,
+              &quot;value&quot;: 70
+            },
+            {
+              &quot;label&quot;: &quot;25일&quot;,
+              &quot;value&quot;: 87
+            },
+            {
+              &quot;label&quot;: &quot;30일&quot;,
+              &quot;value&quot;: 86
+            }
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;secondary&quot;,
+          &quot;label&quot;: &quot;유료 고객&quot;,
+          &quot;value&quot;: 1284,
+          &quot;change&quot;: &quot;↗ 12.8% · 이전 기간 대비&quot;,
+          &quot;series&quot;: [
+            {
+              &quot;label&quot;: &quot;1일&quot;,
+              &quot;value&quot;: 42
+            },
+            {
+              &quot;label&quot;: &quot;5일&quot;,
+              &quot;value&quot;: 59
+            },
+            {
+              &quot;label&quot;: &quot;10일&quot;,
+              &quot;value&quot;: 58
+            },
+            {
+              &quot;label&quot;: &quot;15일&quot;,
+              &quot;value&quot;: 74
+            },
+            {
+              &quot;label&quot;: &quot;20일&quot;,
+              &quot;value&quot;: 73
+            },
+            {
+              &quot;label&quot;: &quot;25일&quot;,
+              &quot;value&quot;: 90
+            },
+            {
+              &quot;label&quot;: &quot;30일&quot;,
+              &quot;value&quot;: 89
+            }
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;average&quot;,
+          &quot;label&quot;: &quot;평균 고객 매출&quot;,
+          &quot;value&quot;: 19361,
+          &quot;currency&quot;: &quot;KRW&quot;,
+          &quot;change&quot;: &quot;↗ 8.2% · 이전 기간 대비&quot;,
+          &quot;series&quot;: [
+            {
+              &quot;label&quot;: &quot;1일&quot;,
+              &quot;value&quot;: 45
+            },
+            {
+              &quot;label&quot;: &quot;5일&quot;,
+              &quot;value&quot;: 62
+            },
+            {
+              &quot;label&quot;: &quot;10일&quot;,
+              &quot;value&quot;: 61
+            },
+            {
+              &quot;label&quot;: &quot;15일&quot;,
+              &quot;value&quot;: 77
+            },
+            {
+              &quot;label&quot;: &quot;20일&quot;,
+              &quot;value&quot;: 76
+            },
+            {
+              &quot;label&quot;: &quot;25일&quot;,
+              &quot;value&quot;: 93
+            },
+            {
+              &quot;label&quot;: &quot;30일&quot;,
+              &quot;value&quot;: 92
+            }
+          ]
+        }
+      ]
+    },
+    &quot;90d&quot;: {
+      &quot;title&quot;: &quot;작은 성장이 모이는 곳.&quot;,
+      &quot;description&quot;: &quot;샘플 데이터 · 차트는 실제 금액이 아닌 상대 추이 지수입니다.&quot;,
+      &quot;period&quot;: &quot;90d&quot;,
+      &quot;periods&quot;: [
+        {
+          &quot;id&quot;: &quot;7d&quot;,
+          &quot;label&quot;: &quot;최근 7일&quot;
+        },
+        {
+          &quot;id&quot;: &quot;30d&quot;,
+          &quot;label&quot;: &quot;최근 30일&quot;
+        },
+        {
+          &quot;id&quot;: &quot;90d&quot;,
+          &quot;label&quot;: &quot;최근 90일&quot;
+        }
+      ],
+      &quot;seriesLabel&quot;: &quot;상대 추이 지수&quot;,
+      &quot;metrics&quot;: [
+        {
+          &quot;id&quot;: &quot;primary&quot;,
+          &quot;label&quot;: &quot;기간 매출&quot;,
+          &quot;value&quot;: 70105200,
+          &quot;currency&quot;: &quot;KRW&quot;,
+          &quot;change&quot;: &quot;↗ 18.6% · 이전 기간 대비&quot;,
+          &quot;series&quot;: [
+            {
+              &quot;label&quot;: &quot;8월&quot;,
+              &quot;value&quot;: 53
+            },
+            {
+              &quot;label&quot;: &quot;9월&quot;,
+              &quot;value&quot;: 81
+            },
+            {
+              &quot;label&quot;: &quot;10월&quot;,
+              &quot;value&quot;: 90
+            }
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;secondary&quot;,
+          &quot;label&quot;: &quot;유료 고객&quot;,
+          &quot;value&quot;: 3621,
+          &quot;change&quot;: &quot;↗ 12.8% · 이전 기간 대비&quot;,
+          &quot;series&quot;: [
+            {
+              &quot;label&quot;: &quot;8월&quot;,
+              &quot;value&quot;: 56
+            },
+            {
+              &quot;label&quot;: &quot;9월&quot;,
+              &quot;value&quot;: 84
+            },
+            {
+              &quot;label&quot;: &quot;10월&quot;,
+              &quot;value&quot;: 93
+            }
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;average&quot;,
+          &quot;label&quot;: &quot;평균 고객 매출&quot;,
+          &quot;value&quot;: 19361,
+          &quot;currency&quot;: &quot;KRW&quot;,
+          &quot;change&quot;: &quot;↗ 8.2% · 이전 기간 대비&quot;,
+          &quot;series&quot;: [
+            {
+              &quot;label&quot;: &quot;8월&quot;,
+              &quot;value&quot;: 59
+            },
+            {
+              &quot;label&quot;: &quot;9월&quot;,
+              &quot;value&quot;: 87
+            },
+            {
+              &quot;label&quot;: &quot;10월&quot;,
+              &quot;value&quot;: 96
+            }
+          ]
+        }
+      ]
+    }
+  },
+  &quot;acquisition&quot;: {
+    &quot;7d&quot;: {
+      &quot;title&quot;: &quot;작은 성장이 모이는 곳.&quot;,
+      &quot;description&quot;: &quot;샘플 데이터 · 차트는 실제 금액이 아닌 상대 추이 지수입니다.&quot;,
+      &quot;period&quot;: &quot;7d&quot;,
+      &quot;periods&quot;: [
+        {
+          &quot;id&quot;: &quot;7d&quot;,
+          &quot;label&quot;: &quot;최근 7일&quot;
+        },
+        {
+          &quot;id&quot;: &quot;30d&quot;,
+          &quot;label&quot;: &quot;최근 30일&quot;
+        },
+        {
+          &quot;id&quot;: &quot;90d&quot;,
+          &quot;label&quot;: &quot;최근 90일&quot;
+        }
+      ],
+      &quot;seriesLabel&quot;: &quot;상대 추이 지수&quot;,
+      &quot;metrics&quot;: [
+        {
+          &quot;id&quot;: &quot;primary&quot;,
+          &quot;label&quot;: &quot;총 방문자&quot;,
+          &quot;value&quot;: 4846,
+          &quot;change&quot;: &quot;↗ 18.6% · 이전 기간 대비&quot;,
+          &quot;series&quot;: [
+            {
+              &quot;label&quot;: &quot;월&quot;,
+              &quot;value&quot;: 35
+            },
+            {
+              &quot;label&quot;: &quot;화&quot;,
+              &quot;value&quot;: 52
+            },
+            {
+              &quot;label&quot;: &quot;수&quot;,
+              &quot;value&quot;: 51
+            },
+            {
+              &quot;label&quot;: &quot;목&quot;,
+              &quot;value&quot;: 67
+            },
+            {
+              &quot;label&quot;: &quot;금&quot;,
+              &quot;value&quot;: 66
+            },
+            {
+              &quot;label&quot;: &quot;토&quot;,
+              &quot;value&quot;: 83
+            },
+            {
+              &quot;label&quot;: &quot;일&quot;,
+              &quot;value&quot;: 82
+            }
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;secondary&quot;,
+          &quot;label&quot;: &quot;신규 가입&quot;,
+          &quot;value&quot;: 324,
+          &quot;change&quot;: &quot;↗ 12.8% · 이전 기간 대비&quot;,
+          &quot;series&quot;: [
+            {
+              &quot;label&quot;: &quot;월&quot;,
+              &quot;value&quot;: 38
+            },
+            {
+              &quot;label&quot;: &quot;화&quot;,
+              &quot;value&quot;: 55
+            },
+            {
+              &quot;label&quot;: &quot;수&quot;,
+              &quot;value&quot;: 54
+            },
+            {
+              &quot;label&quot;: &quot;목&quot;,
+              &quot;value&quot;: 70
+            },
+            {
+              &quot;label&quot;: &quot;금&quot;,
+              &quot;value&quot;: 69
+            },
+            {
+              &quot;label&quot;: &quot;토&quot;,
+              &quot;value&quot;: 86
+            },
+            {
+              &quot;label&quot;: &quot;일&quot;,
+              &quot;value&quot;: 85
+            }
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;average&quot;,
+          &quot;label&quot;: &quot;전환율&quot;,
+          &quot;value&quot;: 6.7,
+          &quot;suffix&quot;: &quot;%&quot;,
+          &quot;decimals&quot;: 1,
+          &quot;change&quot;: &quot;↗ 8.2% · 이전 기간 대비&quot;,
+          &quot;series&quot;: [
+            {
+              &quot;label&quot;: &quot;월&quot;,
+              &quot;value&quot;: 41
+            },
+            {
+              &quot;label&quot;: &quot;화&quot;,
+              &quot;value&quot;: 58
+            },
+            {
+              &quot;label&quot;: &quot;수&quot;,
+              &quot;value&quot;: 57
+            },
+            {
+              &quot;label&quot;: &quot;목&quot;,
+              &quot;value&quot;: 73
+            },
+            {
+              &quot;label&quot;: &quot;금&quot;,
+              &quot;value&quot;: 72
+            },
+            {
+              &quot;label&quot;: &quot;토&quot;,
+              &quot;value&quot;: 89
+            },
+            {
+              &quot;label&quot;: &quot;일&quot;,
+              &quot;value&quot;: 88
+            }
+          ]
+        }
+      ]
+    },
+    &quot;30d&quot;: {
+      &quot;title&quot;: &quot;작은 성장이 모이는 곳.&quot;,
+      &quot;description&quot;: &quot;샘플 데이터 · 차트는 실제 금액이 아닌 상대 추이 지수입니다.&quot;,
+      &quot;period&quot;: &quot;30d&quot;,
+      &quot;periods&quot;: [
+        {
+          &quot;id&quot;: &quot;7d&quot;,
+          &quot;label&quot;: &quot;최근 7일&quot;
+        },
+        {
+          &quot;id&quot;: &quot;30d&quot;,
+          &quot;label&quot;: &quot;최근 30일&quot;
+        },
+        {
+          &quot;id&quot;: &quot;90d&quot;,
+          &quot;label&quot;: &quot;최근 90일&quot;
+        }
+      ],
+      &quot;seriesLabel&quot;: &quot;상대 추이 지수&quot;,
+      &quot;metrics&quot;: [
+        {
+          &quot;id&quot;: &quot;primary&quot;,
+          &quot;label&quot;: &quot;총 방문자&quot;,
+          &quot;value&quot;: 18640,
+          &quot;change&quot;: &quot;↗ 18.6% · 이전 기간 대비&quot;,
+          &quot;series&quot;: [
+            {
+              &quot;label&quot;: &quot;1일&quot;,
+              &quot;value&quot;: 39
+            },
+            {
+              &quot;label&quot;: &quot;5일&quot;,
+              &quot;value&quot;: 56
+            },
+            {
+              &quot;label&quot;: &quot;10일&quot;,
+              &quot;value&quot;: 55
+            },
+            {
+              &quot;label&quot;: &quot;15일&quot;,
+              &quot;value&quot;: 71
+            },
+            {
+              &quot;label&quot;: &quot;20일&quot;,
+              &quot;value&quot;: 70
+            },
+            {
+              &quot;label&quot;: &quot;25일&quot;,
+              &quot;value&quot;: 87
+            },
+            {
+              &quot;label&quot;: &quot;30일&quot;,
+              &quot;value&quot;: 86
+            }
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;secondary&quot;,
+          &quot;label&quot;: &quot;신규 가입&quot;,
+          &quot;value&quot;: 1248,
+          &quot;change&quot;: &quot;↗ 12.8% · 이전 기간 대비&quot;,
+          &quot;series&quot;: [
+            {
+              &quot;label&quot;: &quot;1일&quot;,
+              &quot;value&quot;: 42
+            },
+            {
+              &quot;label&quot;: &quot;5일&quot;,
+              &quot;value&quot;: 59
+            },
+            {
+              &quot;label&quot;: &quot;10일&quot;,
+              &quot;value&quot;: 58
+            },
+            {
+              &quot;label&quot;: &quot;15일&quot;,
+              &quot;value&quot;: 74
+            },
+            {
+              &quot;label&quot;: &quot;20일&quot;,
+              &quot;value&quot;: 73
+            },
+            {
+              &quot;label&quot;: &quot;25일&quot;,
+              &quot;value&quot;: 90
+            },
+            {
+              &quot;label&quot;: &quot;30일&quot;,
+              &quot;value&quot;: 89
+            }
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;average&quot;,
+          &quot;label&quot;: &quot;전환율&quot;,
+          &quot;value&quot;: 6.7,
+          &quot;suffix&quot;: &quot;%&quot;,
+          &quot;decimals&quot;: 1,
+          &quot;change&quot;: &quot;↗ 8.2% · 이전 기간 대비&quot;,
+          &quot;series&quot;: [
+            {
+              &quot;label&quot;: &quot;1일&quot;,
+              &quot;value&quot;: 45
+            },
+            {
+              &quot;label&quot;: &quot;5일&quot;,
+              &quot;value&quot;: 62
+            },
+            {
+              &quot;label&quot;: &quot;10일&quot;,
+              &quot;value&quot;: 61
+            },
+            {
+              &quot;label&quot;: &quot;15일&quot;,
+              &quot;value&quot;: 77
+            },
+            {
+              &quot;label&quot;: &quot;20일&quot;,
+              &quot;value&quot;: 76
+            },
+            {
+              &quot;label&quot;: &quot;25일&quot;,
+              &quot;value&quot;: 93
+            },
+            {
+              &quot;label&quot;: &quot;30일&quot;,
+              &quot;value&quot;: 92
+            }
+          ]
+        }
+      ]
+    },
+    &quot;90d&quot;: {
+      &quot;title&quot;: &quot;작은 성장이 모이는 곳.&quot;,
+      &quot;description&quot;: &quot;샘플 데이터 · 차트는 실제 금액이 아닌 상대 추이 지수입니다.&quot;,
+      &quot;period&quot;: &quot;90d&quot;,
+      &quot;periods&quot;: [
+        {
+          &quot;id&quot;: &quot;7d&quot;,
+          &quot;label&quot;: &quot;최근 7일&quot;
+        },
+        {
+          &quot;id&quot;: &quot;30d&quot;,
+          &quot;label&quot;: &quot;최근 30일&quot;
+        },
+        {
+          &quot;id&quot;: &quot;90d&quot;,
+          &quot;label&quot;: &quot;최근 90일&quot;
+        }
+      ],
+      &quot;seriesLabel&quot;: &quot;상대 추이 지수&quot;,
+      &quot;metrics&quot;: [
+        {
+          &quot;id&quot;: &quot;primary&quot;,
+          &quot;label&quot;: &quot;총 방문자&quot;,
+          &quot;value&quot;: 52565,
+          &quot;change&quot;: &quot;↗ 18.6% · 이전 기간 대비&quot;,
+          &quot;series&quot;: [
+            {
+              &quot;label&quot;: &quot;8월&quot;,
+              &quot;value&quot;: 53
+            },
+            {
+              &quot;label&quot;: &quot;9월&quot;,
+              &quot;value&quot;: 81
+            },
+            {
+              &quot;label&quot;: &quot;10월&quot;,
+              &quot;value&quot;: 90
+            }
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;secondary&quot;,
+          &quot;label&quot;: &quot;신규 가입&quot;,
+          &quot;value&quot;: 3519,
+          &quot;change&quot;: &quot;↗ 12.8% · 이전 기간 대비&quot;,
+          &quot;series&quot;: [
+            {
+              &quot;label&quot;: &quot;8월&quot;,
+              &quot;value&quot;: 56
+            },
+            {
+              &quot;label&quot;: &quot;9월&quot;,
+              &quot;value&quot;: 84
+            },
+            {
+              &quot;label&quot;: &quot;10월&quot;,
+              &quot;value&quot;: 93
+            }
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;average&quot;,
+          &quot;label&quot;: &quot;전환율&quot;,
+          &quot;value&quot;: 6.7,
+          &quot;suffix&quot;: &quot;%&quot;,
+          &quot;decimals&quot;: 1,
+          &quot;change&quot;: &quot;↗ 8.2% · 이전 기간 대비&quot;,
+          &quot;series&quot;: [
+            {
+              &quot;label&quot;: &quot;8월&quot;,
+              &quot;value&quot;: 59
+            },
+            {
+              &quot;label&quot;: &quot;9월&quot;,
+              &quot;value&quot;: 87
+            },
+            {
+              &quot;label&quot;: &quot;10월&quot;,
+              &quot;value&quot;: 96
+            }
+          ]
+        }
+      ]
+    }
+  },
+  &quot;activity&quot;: {
+    &quot;7d&quot;: {
+      &quot;title&quot;: &quot;작은 성장이 모이는 곳.&quot;,
+      &quot;description&quot;: &quot;샘플 데이터 · 차트는 실제 금액이 아닌 상대 추이 지수입니다.&quot;,
+      &quot;period&quot;: &quot;7d&quot;,
+      &quot;periods&quot;: [
+        {
+          &quot;id&quot;: &quot;7d&quot;,
+          &quot;label&quot;: &quot;최근 7일&quot;
+        },
+        {
+          &quot;id&quot;: &quot;30d&quot;,
+          &quot;label&quot;: &quot;최근 30일&quot;
+        },
+        {
+          &quot;id&quot;: &quot;90d&quot;,
+          &quot;label&quot;: &quot;최근 90일&quot;
+        }
+      ],
+      &quot;seriesLabel&quot;: &quot;상대 추이 지수&quot;,
+      &quot;metrics&quot;: [
+        {
+          &quot;id&quot;: &quot;primary&quot;,
+          &quot;label&quot;: &quot;활성 사용자&quot;,
+          &quot;value&quot;: 842,
+          &quot;change&quot;: &quot;↗ 18.6% · 이전 기간 대비&quot;,
+          &quot;series&quot;: [
+            {
+              &quot;label&quot;: &quot;월&quot;,
+              &quot;value&quot;: 35
+            },
+            {
+              &quot;label&quot;: &quot;화&quot;,
+              &quot;value&quot;: 52
+            },
+            {
+              &quot;label&quot;: &quot;수&quot;,
+              &quot;value&quot;: 51
+            },
+            {
+              &quot;label&quot;: &quot;목&quot;,
+              &quot;value&quot;: 67
+            },
+            {
+              &quot;label&quot;: &quot;금&quot;,
+              &quot;value&quot;: 66
+            },
+            {
+              &quot;label&quot;: &quot;토&quot;,
+              &quot;value&quot;: 83
+            },
+            {
+              &quot;label&quot;: &quot;일&quot;,
+              &quot;value&quot;: 82
+            }
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;secondary&quot;,
+          &quot;label&quot;: &quot;완료한 작업&quot;,
+          &quot;value&quot;: 2249,
+          &quot;change&quot;: &quot;↗ 12.8% · 이전 기간 대비&quot;,
+          &quot;series&quot;: [
+            {
+              &quot;label&quot;: &quot;월&quot;,
+              &quot;value&quot;: 38
+            },
+            {
+              &quot;label&quot;: &quot;화&quot;,
+              &quot;value&quot;: 55
+            },
+            {
+              &quot;label&quot;: &quot;수&quot;,
+              &quot;value&quot;: 54
+            },
+            {
+              &quot;label&quot;: &quot;목&quot;,
+              &quot;value&quot;: 70
+            },
+            {
+              &quot;label&quot;: &quot;금&quot;,
+              &quot;value&quot;: 69
+            },
+            {
+              &quot;label&quot;: &quot;토&quot;,
+              &quot;value&quot;: 86
+            },
+            {
+              &quot;label&quot;: &quot;일&quot;,
+              &quot;value&quot;: 85
+            }
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;average&quot;,
+          &quot;label&quot;: &quot;참여율&quot;,
+          &quot;value&quot;: 72.4,
+          &quot;suffix&quot;: &quot;%&quot;,
+          &quot;decimals&quot;: 1,
+          &quot;change&quot;: &quot;↗ 8.2% · 이전 기간 대비&quot;,
+          &quot;series&quot;: [
+            {
+              &quot;label&quot;: &quot;월&quot;,
+              &quot;value&quot;: 41
+            },
+            {
+              &quot;label&quot;: &quot;화&quot;,
+              &quot;value&quot;: 58
+            },
+            {
+              &quot;label&quot;: &quot;수&quot;,
+              &quot;value&quot;: 57
+            },
+            {
+              &quot;label&quot;: &quot;목&quot;,
+              &quot;value&quot;: 73
+            },
+            {
+              &quot;label&quot;: &quot;금&quot;,
+              &quot;value&quot;: 72
+            },
+            {
+              &quot;label&quot;: &quot;토&quot;,
+              &quot;value&quot;: 89
+            },
+            {
+              &quot;label&quot;: &quot;일&quot;,
+              &quot;value&quot;: 88
+            }
+          ]
+        }
+      ]
+    },
+    &quot;30d&quot;: {
+      &quot;title&quot;: &quot;작은 성장이 모이는 곳.&quot;,
+      &quot;description&quot;: &quot;샘플 데이터 · 차트는 실제 금액이 아닌 상대 추이 지수입니다.&quot;,
+      &quot;period&quot;: &quot;30d&quot;,
+      &quot;periods&quot;: [
+        {
+          &quot;id&quot;: &quot;7d&quot;,
+          &quot;label&quot;: &quot;최근 7일&quot;
+        },
+        {
+          &quot;id&quot;: &quot;30d&quot;,
+          &quot;label&quot;: &quot;최근 30일&quot;
+        },
+        {
+          &quot;id&quot;: &quot;90d&quot;,
+          &quot;label&quot;: &quot;최근 90일&quot;
+        }
+      ],
+      &quot;seriesLabel&quot;: &quot;상대 추이 지수&quot;,
+      &quot;metrics&quot;: [
+        {
+          &quot;id&quot;: &quot;primary&quot;,
+          &quot;label&quot;: &quot;활성 사용자&quot;,
+          &quot;value&quot;: 3240,
+          &quot;change&quot;: &quot;↗ 18.6% · 이전 기간 대비&quot;,
+          &quot;series&quot;: [
+            {
+              &quot;label&quot;: &quot;1일&quot;,
+              &quot;value&quot;: 39
+            },
+            {
+              &quot;label&quot;: &quot;5일&quot;,
+              &quot;value&quot;: 56
+            },
+            {
+              &quot;label&quot;: &quot;10일&quot;,
+              &quot;value&quot;: 55
+            },
+            {
+              &quot;label&quot;: &quot;15일&quot;,
+              &quot;value&quot;: 71
+            },
+            {
+              &quot;label&quot;: &quot;20일&quot;,
+              &quot;value&quot;: 70
+            },
+            {
+              &quot;label&quot;: &quot;25일&quot;,
+              &quot;value&quot;: 87
+            },
+            {
+              &quot;label&quot;: &quot;30일&quot;,
+              &quot;value&quot;: 86
+            }
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;secondary&quot;,
+          &quot;label&quot;: &quot;완료한 작업&quot;,
+          &quot;value&quot;: 8650,
+          &quot;change&quot;: &quot;↗ 12.8% · 이전 기간 대비&quot;,
+          &quot;series&quot;: [
+            {
+              &quot;label&quot;: &quot;1일&quot;,
+              &quot;value&quot;: 42
+            },
+            {
+              &quot;label&quot;: &quot;5일&quot;,
+              &quot;value&quot;: 59
+            },
+            {
+              &quot;label&quot;: &quot;10일&quot;,
+              &quot;value&quot;: 58
+            },
+            {
+              &quot;label&quot;: &quot;15일&quot;,
+              &quot;value&quot;: 74
+            },
+            {
+              &quot;label&quot;: &quot;20일&quot;,
+              &quot;value&quot;: 73
+            },
+            {
+              &quot;label&quot;: &quot;25일&quot;,
+              &quot;value&quot;: 90
+            },
+            {
+              &quot;label&quot;: &quot;30일&quot;,
+              &quot;value&quot;: 89
+            }
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;average&quot;,
+          &quot;label&quot;: &quot;참여율&quot;,
+          &quot;value&quot;: 72.4,
+          &quot;suffix&quot;: &quot;%&quot;,
+          &quot;decimals&quot;: 1,
+          &quot;change&quot;: &quot;↗ 8.2% · 이전 기간 대비&quot;,
+          &quot;series&quot;: [
+            {
+              &quot;label&quot;: &quot;1일&quot;,
+              &quot;value&quot;: 45
+            },
+            {
+              &quot;label&quot;: &quot;5일&quot;,
+              &quot;value&quot;: 62
+            },
+            {
+              &quot;label&quot;: &quot;10일&quot;,
+              &quot;value&quot;: 61
+            },
+            {
+              &quot;label&quot;: &quot;15일&quot;,
+              &quot;value&quot;: 77
+            },
+            {
+              &quot;label&quot;: &quot;20일&quot;,
+              &quot;value&quot;: 76
+            },
+            {
+              &quot;label&quot;: &quot;25일&quot;,
+              &quot;value&quot;: 93
+            },
+            {
+              &quot;label&quot;: &quot;30일&quot;,
+              &quot;value&quot;: 92
+            }
+          ]
+        }
+      ]
+    },
+    &quot;90d&quot;: {
+      &quot;title&quot;: &quot;작은 성장이 모이는 곳.&quot;,
+      &quot;description&quot;: &quot;샘플 데이터 · 차트는 실제 금액이 아닌 상대 추이 지수입니다.&quot;,
+      &quot;period&quot;: &quot;90d&quot;,
+      &quot;periods&quot;: [
+        {
+          &quot;id&quot;: &quot;7d&quot;,
+          &quot;label&quot;: &quot;최근 7일&quot;
+        },
+        {
+          &quot;id&quot;: &quot;30d&quot;,
+          &quot;label&quot;: &quot;최근 30일&quot;
+        },
+        {
+          &quot;id&quot;: &quot;90d&quot;,
+          &quot;label&quot;: &quot;최근 90일&quot;
+        }
+      ],
+      &quot;seriesLabel&quot;: &quot;상대 추이 지수&quot;,
+      &quot;metrics&quot;: [
+        {
+          &quot;id&quot;: &quot;primary&quot;,
+          &quot;label&quot;: &quot;활성 사용자&quot;,
+          &quot;value&quot;: 9137,
+          &quot;change&quot;: &quot;↗ 18.6% · 이전 기간 대비&quot;,
+          &quot;series&quot;: [
+            {
+              &quot;label&quot;: &quot;8월&quot;,
+              &quot;value&quot;: 53
+            },
+            {
+              &quot;label&quot;: &quot;9월&quot;,
+              &quot;value&quot;: 81
+            },
+            {
+              &quot;label&quot;: &quot;10월&quot;,
+              &quot;value&quot;: 90
+            }
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;secondary&quot;,
+          &quot;label&quot;: &quot;완료한 작업&quot;,
+          &quot;value&quot;: 24393,
+          &quot;change&quot;: &quot;↗ 12.8% · 이전 기간 대비&quot;,
+          &quot;series&quot;: [
+            {
+              &quot;label&quot;: &quot;8월&quot;,
+              &quot;value&quot;: 56
+            },
+            {
+              &quot;label&quot;: &quot;9월&quot;,
+              &quot;value&quot;: 84
+            },
+            {
+              &quot;label&quot;: &quot;10월&quot;,
+              &quot;value&quot;: 93
+            }
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;average&quot;,
+          &quot;label&quot;: &quot;참여율&quot;,
+          &quot;value&quot;: 72.4,
+          &quot;suffix&quot;: &quot;%&quot;,
+          &quot;decimals&quot;: 1,
+          &quot;change&quot;: &quot;↗ 8.2% · 이전 기간 대비&quot;,
+          &quot;series&quot;: [
+            {
+              &quot;label&quot;: &quot;8월&quot;,
+              &quot;value&quot;: 59
+            },
+            {
+              &quot;label&quot;: &quot;9월&quot;,
+              &quot;value&quot;: 87
+            },
+            {
+              &quot;label&quot;: &quot;10월&quot;,
+              &quot;value&quot;: 96
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
+
+```
+
+### dashboard-data.schema.json
+
+설치 위치: @components/nfunction/example-dashboards-1/dashboard-data.schema.json
+
+```
+{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;title&quot;: &quot;DashboardData&quot;,
+  &quot;description&quot;: &quot;One report and period. Requests and callbacks are supplied separately by the host.&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;title&quot;,
+    &quot;description&quot;,
+    &quot;period&quot;,
+    &quot;periods&quot;,
+    &quot;seriesLabel&quot;,
+    &quot;metrics&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;title&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;description&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;period&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1
+    },
+    &quot;seriesLabel&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;periods&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;additionalProperties&quot;: false,
+        &quot;required&quot;: [
+          &quot;id&quot;,
+          &quot;label&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;id&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1
+          },
+          &quot;label&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          }
+        }
+      }
+    },
+    &quot;metrics&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;additionalProperties&quot;: false,
+        &quot;required&quot;: [
+          &quot;id&quot;,
+          &quot;label&quot;,
+          &quot;value&quot;,
+          &quot;series&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;id&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1
+          },
+          &quot;label&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;value&quot;: {
+            &quot;type&quot;: &quot;number&quot;
+          },
+          &quot;currency&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;pattern&quot;: &quot;^[A-Z]{3}$&quot;
+          },
+          &quot;suffix&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;decimals&quot;: {
+            &quot;type&quot;: &quot;integer&quot;,
+            &quot;minimum&quot;: 0,
+            &quot;maximum&quot;: 6
+          },
+          &quot;change&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;series&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;additionalProperties&quot;: false,
+              &quot;required&quot;: [
+                &quot;label&quot;,
+                &quot;value&quot;
+              ],
+              &quot;properties&quot;: {
+                &quot;label&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                },
+                &quot;value&quot;: {
+                  &quot;type&quot;: &quot;number&quot;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+```
+
+## Props 및 사용 계약
+
+```
+export type DashboardMetricData = {
+  id: string
+  label: string
+  value: number
+  currency?: string
+  suffix?: string
+  decimals?: number
+  change?: string
+  series: readonly SaasDashboardPoint[]
+}
+
+export type DashboardData = {
+  title: string
+  description: string
+  period: string
+  periods: readonly { id: string; label: string }[]
+  seriesLabel: string
+  metrics: readonly DashboardMetricData[]
+}
+```
+
+## 설치 파일
+
+- @components/nfunction/example-dashboards-1/AcquisitionDashboardExample.tsx
+- @components/nfunction/example-dashboards-1/dashboard-shared.tsx
+- @components/nfunction/example-dashboards-1/dashboard-samples.json
+- @components/nfunction/example-dashboards-1/dashboard-data.schema.json
+
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).
+</pre></article></html>

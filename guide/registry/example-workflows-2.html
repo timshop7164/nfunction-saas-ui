@@ -1,0 +1,2840 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>제품 화면 · 팀 워크스페이스 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 제품 화면 · 팀 워크스페이스
+
+ID: example-workflows-2
+
+Product workflows 목록부터 저장과 복구까지, 실제 업무로 연결하기. product workflow project customer crm team settings 제품 화면 업무 흐름 프로젝트 고객 관리 팀 설정 검색 필터 일괄 처리 상태 권한 오류
+
+## 설치
+
+React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+
+```
+npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-workflows-2.json
+```
+
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-workflows-2.json
+
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+
+## 사용 예제
+
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+
+### TeamWorkspaceExample.tsx
+
+설치 위치: @components/nfunction/example-workflows-2/TeamWorkspaceExample.tsx
+
+```
+&quot;use client&quot;
+
+/** 제품 화면 · 팀 워크스페이스
+ * TeamWorkspaceExample.tsx는 선택한 예제 하나의 진입 파일입니다.
+ * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
+ */
+
+import {
+  TeamWorkspace,
+  type TeamWorkspaceProps as TeamWorkspaceViewProps,
+} from &quot;./workbench-shared&quot;
+import sampleData from &quot;./team-workspace.samples.json&quot;
+export type TeamWorkspaceProps = Omit&lt;
+  TeamWorkspaceViewProps,
+  &quot;initialTeam&quot; | &quot;notify&quot;
+&gt; &amp;
+  Partial&lt;Pick&lt;TeamWorkspaceViewProps, &quot;initialTeam&quot;&gt;&gt;
+export default function TeamWorkspaceExample({
+  accountKey = &quot;demo&quot;,
+  resetKey = &quot;&quot;,
+  storageKey,
+  onNotice,
+  ...props
+}: TeamWorkspaceProps = {}) {
+  const key =
+    storageKey === null
+      ? null
+      : (storageKey ?? &quot;fandf-workflows-team-v1&quot;) +
+        (accountKey === &quot;demo&quot; ? &quot;&quot; : &quot;:&quot; + accountKey)
+  return (
+    &lt;TeamWorkspace
+      key={JSON.stringify([accountKey, resetKey, key])}
+      {...props}
+      initialTeam={props.initialTeam ?? sampleData.initialTeam}
+      storageKey={key}
+      notify={onNotice}
+    /&gt;
+  )
+}
+
+```
+
+### workbench-shared.tsx
+
+설치 위치: @components/nfunction/example-workflows-2/workbench-shared.tsx
+
+```
+&quot;use client&quot;
+
+import { Checkbox } from &quot;@/components/ui/checkbox&quot;
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from &quot;@/components/ui/select&quot;
+import { encodeSelectValue, decodeSelectValue } from &quot;./workbench-select-value&quot;
+import { Textarea } from &quot;@/components/ui/textarea&quot;
+import { useEffect, useId, useRef, useState } from &quot;react&quot;
+import {
+  ArrowDownUp,
+  ArrowRight,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Folder,
+  Loader2,
+  Plus,
+  RefreshCw,
+  Search,
+  ShieldCheck,
+  SlidersHorizontal,
+  Users,
+  X,
+} from &quot;lucide-react&quot;
+import { Button } from &quot;@/components/ui/button&quot;
+import { Input } from &quot;@/components/ui/input&quot;
+import { Switch } from &quot;@/components/ui/switch&quot;
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from &quot;@/components/ui/dialog&quot;
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from &quot;@/components/ui/sheet&quot;
+import { Tabs, TabsContent, TabsList, TabsTrigger } from &quot;@/components/ui/tabs&quot;
+import { Field } from &quot;./WorkbenchField&quot;
+import &quot;./workbench-example.css&quot;
+import { useLocalDocument } from &quot;./workbench-document&quot;
+import { LocalStorageBar } from &quot;./WorkbenchStorageBar&quot;
+
+export type Item = {
+  id: number
+  name: string
+  owner: string
+  status: string
+  email: string
+  note: string
+}
+type Screen = &quot;ready&quot; | &quot;loading&quot; | &quot;empty&quot; | &quot;error&quot; | &quot;denied&quot;
+
+export function validItems(
+  value: unknown,
+  customer: boolean,
+  owners: readonly string[],
+): value is Item[] {
+  if (!Array.isArray(value) || value.length &gt; 10_000) return false
+  const ids = new Set&lt;number&gt;()
+  const statuses = customer
+    ? [&quot;신규&quot;, &quot;상담 중&quot;, &quot;계약&quot;]
+    : [&quot;진행 중&quot;, &quot;검토 중&quot;, &quot;완료&quot;]
+  return value.every((item: unknown) =&gt; {
+    if (!item || typeof item !== &quot;object&quot;) return false
+    const row = item as Record&lt;string, unknown&gt;
+    if (
+      typeof row.id !== &quot;number&quot; ||
+      !Number.isSafeInteger(row.id) ||
+      row.id &lt; 1 ||
+      row.id &gt;= 1_000_000_000 ||
+      ids.has(row.id)
+    )
+      return false
+    ids.add(row.id)
+    return (
+      typeof row.name === &quot;string&quot; &amp;&amp;
+      row.name.trim().length &gt; 0 &amp;&amp;
+      row.name.length &lt;= 120 &amp;&amp;
+      typeof row.email === &quot;string&quot; &amp;&amp;
+      row.email.length &lt;= 254 &amp;&amp;
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email) &amp;&amp;
+      typeof row.owner === &quot;string&quot; &amp;&amp;
+      owners.includes(row.owner) &amp;&amp;
+      typeof row.status === &quot;string&quot; &amp;&amp;
+      statuses.includes(row.status) &amp;&amp;
+      typeof row.note === &quot;string&quot; &amp;&amp;
+      row.note.length &lt;= 500
+    )
+  })
+}
+
+function PageCheckbox({
+  checked,
+  mixed,
+  onChange,
+}: {
+  checked: boolean
+  mixed: boolean
+  onChange: () =&gt; void
+}) {
+  return (
+    &lt;Checkbox
+      aria-label=&quot;현재 페이지 전체 선택&quot;
+      checked={mixed ? &quot;indeterminate&quot; : checked}
+      onCheckedChange={() =&gt; onChange()}
+    /&gt;
+  )
+}
+
+export type WorkbenchOptions = {
+  accountKey?: string
+  resetKey?: string
+  storageKey?: string | null
+  readOnly?: boolean
+  onNotice?: (message: string) =&gt; void
+}
+export type ProductWorkspaceProps = WorkbenchOptions &amp; {
+  customer: boolean
+  initialItems: readonly Item[]
+  owners: readonly string[]
+  notify?: (message: string) =&gt; void
+}
+export function ProductWorkspace({
+  customer,
+  initialItems,
+  owners,
+  storageKey = null,
+  readOnly = false,
+  notify = () =&gt; {},
+}: ProductWorkspaceProps) {
+  const uid = useId()
+  const noun = customer ? &quot;고객&quot; : &quot;프로젝트&quot;
+  const statuses = customer
+    ? [&quot;신규&quot;, &quot;상담 중&quot;, &quot;계약&quot;]
+    : [&quot;진행 중&quot;, &quot;검토 중&quot;, &quot;완료&quot;]
+  const storage = useLocalDocument&lt;Item[]&gt;(
+    storageKey,
+    () =&gt; structuredClone([...initialItems]),
+    (value) =&gt; validItems(value, customer, owners),
+  )
+  const items = storage.value
+  const storageInvalid = storage.condition === &quot;invalid&quot; || readOnly
+  const [query, setQuery] = useState(&quot;&quot;)
+  const [status, setStatus] = useState(&quot;전체&quot;)
+  const [owner, setOwner] = useState(&quot;전체&quot;)
+  const [ascending, setAscending] = useState(true)
+  const [page, setPage] = useState(1)
+  const [selected, setSelected] = useState&lt;number[]&gt;([])
+  const [bulkStatus, setBulkStatus] = useState(statuses[2])
+  const [confirmBulk, setConfirmBulk] = useState(false)
+  const [activeId, setActiveId] = useState&lt;number | null&gt;(null)
+  const [editor, setEditor] = useState(false)
+  const [editingId, setEditingId] = useState&lt;number | null&gt;(null)
+  const [draft, setDraft] = useState&lt;Item&gt;(() =&gt;
+    initialItems[0]
+      ? { ...initialItems[0] }
+      : {
+          id: 0,
+          name: &quot;&quot;,
+          email: &quot;&quot;,
+          owner: owners[0] ?? &quot;&quot;,
+          status: statuses[0],
+          note: &quot;&quot;,
+        },
+  )
+  const [errors, setErrors] = useState&lt;Record&lt;string, string&gt;&gt;({})
+  const [saving, setSaving] = useState(false)
+  const [failSave, setFailSave] = useState(false)
+  const [saveError, setSaveError] = useState(&quot;&quot;)
+  const [screen, setScreen] = useState&lt;Screen&gt;(&quot;ready&quot;)
+  const [message, setMessage] = useState(&quot;&quot;)
+  const timer = useRef&lt;ReturnType&lt;typeof setTimeout&gt; | null&gt;(null)
+  const screenTimer = useRef&lt;ReturnType&lt;typeof setTimeout&gt; | null&gt;(null)
+  const detailOpener = useRef&lt;HTMLElement | null&gt;(null)
+  const editorOpener = useRef&lt;HTMLElement | null&gt;(null)
+  const searchInput = useRef&lt;HTMLInputElement&gt;(null)
+  const nameInput = useRef&lt;HTMLInputElement&gt;(null)
+  const emailInput = useRef&lt;HTMLInputElement&gt;(null)
+  const active = items.find((item) =&gt; item.id === activeId)
+  const filtered = items
+    .filter(
+      (item) =&gt;
+        `${item.name} ${item.email} ${item.owner}`
+          .toLowerCase()
+          .includes(query.trim().toLowerCase()) &amp;&amp;
+        (status === &quot;전체&quot; || item.status === status) &amp;&amp;
+        (owner === &quot;전체&quot; || item.owner === owner),
+    )
+    .sort((a, b) =&gt; (ascending ? a.id - b.id : b.id - a.id))
+  const pages = Math.max(1, Math.ceil(filtered.length / 5))
+  const currentPage = Math.min(page, pages)
+  const visible = filtered.slice((currentPage - 1) * 5, currentPage * 5)
+  const allChecked =
+    visible.length &gt; 0 &amp;&amp; visible.every((item) =&gt; selected.includes(item.id))
+  const someChecked = visible.some((item) =&gt; selected.includes(item.id))
+
+  useEffect(
+    () =&gt; () =&gt; {
+      if (timer.current) clearTimeout(timer.current)
+      if (screenTimer.current) clearTimeout(screenTimer.current)
+    },
+    [],
+  )
+
+  function announce(text: string) {
+    setMessage(text)
+    notify(text)
+  }
+  function resetFilters() {
+    setQuery(&quot;&quot;)
+    setStatus(&quot;전체&quot;)
+    setOwner(&quot;전체&quot;)
+    setPage(1)
+    setSelected([])
+  }
+  function filterChanged() {
+    setPage(1)
+    setSelected([])
+    setMessage(&quot;&quot;)
+  }
+  function changeScreen(value: Screen) {
+    if (screenTimer.current) clearTimeout(screenTimer.current)
+    setScreen(value)
+    setSelected([])
+    setMessage(&quot;&quot;)
+    if (value === &quot;loading&quot;)
+      screenTimer.current = setTimeout(() =&gt; {
+        setScreen(&quot;ready&quot;)
+        setMessage(&quot;목록을 불러왔습니다.&quot;)
+      }, 1200)
+  }
+  function openEditor(item?: Item) {
+    editorOpener.current = document.activeElement as HTMLElement
+    setEditingId(item?.id ?? null)
+    setDraft(
+      item
+        ? { ...item }
+        : {
+            id: 0,
+            name: &quot;&quot;,
+            email: &quot;&quot;,
+            owner: owners[0],
+            status: statuses[0],
+            note: &quot;&quot;,
+          },
+    )
+    setErrors({})
+    setSaveError(&quot;&quot;)
+    setEditor(true)
+  }
+  useEffect(() =&gt; {
+    if (readOnly) {
+      if (timer.current) clearTimeout(timer.current)
+      setSaving(false)
+    }
+  }, [readOnly])
+  function save(event: React.FormEvent) {
+    event.preventDefault()
+    if (saving || storageInvalid) return
+    const next: Record&lt;string, string&gt; = {}
+    if (!draft.name.trim()) next.name = `${noun} 이름을 입력해 주세요.`
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email))
+      next.email = &quot;올바른 이메일을 입력해 주세요.&quot;
+    setErrors(next)
+    setSaveError(&quot;&quot;)
+    if (Object.keys(next).length) {
+      ;(next.name ? nameInput : emailInput).current?.focus()
+      return
+    }
+    setSaving(true)
+    timer.current = setTimeout(() =&gt; {
+      setSaving(false)
+      if (failSave) {
+        setSaveError(
+          &quot;저장하지 못했습니다. 입력은 유지됩니다. 저장 실패 재현을 끈 뒤 다시 시도해 주세요.&quot;,
+        )
+        return
+      }
+      const id = editingId ?? Math.max(0, ...items.map((item) =&gt; item.id)) + 1
+      const saved = {
+        ...draft,
+        id,
+        name: draft.name.trim(),
+        email: draft.email.trim(),
+      }
+      const nextItems =
+        editingId === null
+          ? [saved, ...items]
+          : items.map((item) =&gt; (item.id === editingId ? saved : item))
+      if (!storage.commit(nextItems)) {
+        setSaveError(
+          &quot;브라우저에 저장하지 못했습니다. 입력은 유지됩니다. 저장 허용과 여유 공간을 확인한 뒤 다시 저장해 주세요.&quot;,
+        )
+        return
+      }
+      setEditor(false)
+      if (editingId === null) {
+        resetFilters()
+        setAscending(false)
+        setScreen(&quot;ready&quot;)
+      }
+      announce(
+        `${saved.name} ${editingId === null ? &quot;추가&quot; : &quot;변경사항 저장&quot;} 완료`,
+      )
+    }, 650)
+  }
+  function bulkApply() {
+    const count = selected.length
+    if (
+      storageInvalid ||
+      !storage.commit(
+        items.map((item) =&gt;
+          selected.includes(item.id) ? { ...item, status: bulkStatus } : item,
+        ),
+      )
+    )
+      return
+    setSelected([])
+    setConfirmBulk(false)
+    announce(`${count}개 ${noun}의 상태를 ${bulkStatus}(으)로 변경했습니다.`)
+  }
+
+  function resetData() {
+    if (readOnly || saving || !storage.reset()) return false
+    if (screenTimer.current) clearTimeout(screenTimer.current)
+    resetFilters()
+    setAscending(true)
+    setActiveId(null)
+    setEditor(false)
+    setConfirmBulk(false)
+    setScreen(&quot;ready&quot;)
+    setSaveError(&quot;&quot;)
+    setFailSave(false)
+    announce(noun + &quot; 예시 데이터를 초기화했습니다.&quot;)
+    return true
+  }
+
+  return (
+    &lt;section
+      className=&quot;sul-workbench-workspace&quot;
+      aria-label={`${noun} 관리 화면`}
+    &gt;
+      &lt;header className=&quot;sul-workbench-header&quot;&gt;
+        &lt;div&gt;
+          &lt;span className=&quot;sul-workbench-eyebrow&quot;&gt;
+            ACME / {customer ? &quot;RELATIONSHIPS&quot; : &quot;WORKSPACE&quot;}
+          &lt;/span&gt;
+          &lt;h2&gt;
+            {noun} 관리 {screen !== &quot;denied&quot; &amp;&amp; &lt;span&gt;{items.length}&lt;/span&gt;}
+          &lt;/h2&gt;
+          &lt;p&gt;
+            {customer
+              ? &quot;첫 만남부터 다음 협업까지, 관계의 흐름을 한곳에.&quot;
+              : &quot;팀의 다음 할 일을 찾고, 진행 상황을 함께 정리하세요.&quot;}
+          &lt;/p&gt;
+        &lt;/div&gt;
+        &lt;Button
+          onClick={() =&gt; openEditor()}
+          disabled={
+            screen === &quot;denied&quot; || screen === &quot;loading&quot; || storageInvalid
+          }
+        &gt;
+          &lt;Plus /&gt;
+          {noun} 추가
+        &lt;/Button&gt;
+      &lt;/header&gt;
+      &lt;LocalStorageBar
+        label={noun}
+        storage={storage}
+        onReset={resetData}
+        disabled={saving || readOnly || screen === &quot;denied&quot;}
+      /&gt;
+      &lt;details className=&quot;sul-workbench-state-tools&quot;&gt;
+        &lt;summary&gt;
+          &lt;SlidersHorizontal size={14} /&gt;
+          화면 상태 살펴보기
+        &lt;/summary&gt;
+        &lt;div&gt;
+          &lt;label&gt;
+            목록 상태
+            &lt;Select
+              value={encodeSelectValue(screen)}
+              onValueChange={(selectedValue) =&gt;
+                changeScreen(decodeSelectValue(selectedValue) as Screen)
+              }
+            &gt;
+              &lt;SelectTrigger aria-label=&quot;목록 상태&quot;&gt;
+                &lt;SelectValue /&gt;
+              &lt;/SelectTrigger&gt;
+              &lt;SelectContent
+                position=&quot;popper&quot;
+                collisionPadding={16}
+              &gt;
+                &lt;SelectItem value={encodeSelectValue(&quot;ready&quot;)}&gt;
+                  정상 목록
+                &lt;/SelectItem&gt;
+                &lt;SelectItem value={encodeSelectValue(&quot;loading&quot;)}&gt;
+                  로딩 후 복구
+                &lt;/SelectItem&gt;
+                &lt;SelectItem value={encodeSelectValue(&quot;empty&quot;)}&gt;
+                  첫 사용 · 데이터 없음
+                &lt;/SelectItem&gt;
+                &lt;SelectItem value={encodeSelectValue(&quot;error&quot;)}&gt;
+                  불러오기 오류
+                &lt;/SelectItem&gt;
+                &lt;SelectItem value={encodeSelectValue(&quot;denied&quot;)}&gt;
+                  권한 부족
+                &lt;/SelectItem&gt;
+              &lt;/SelectContent&gt;
+            &lt;/Select&gt;
+          &lt;/label&gt;
+          &lt;label className=&quot;sul-workbench-check&quot;&gt;
+            &lt;Checkbox
+              checked={failSave}
+              onCheckedChange={(checked) =&gt; setFailSave(checked === true)}
+            /&gt;
+            저장 실패 재현
+          &lt;/label&gt;
+          &lt;small&gt;상태를 바꿔도 저장한 예시 데이터는 유지됩니다.&lt;/small&gt;
+        &lt;/div&gt;
+      &lt;/details&gt;
+      {screen !== &quot;denied&quot; &amp;&amp; (
+        &lt;div className=&quot;sul-workbench-stats&quot;&gt;
+          &lt;div&gt;
+            &lt;span&gt;전체 {noun}&lt;/span&gt;
+            &lt;strong&gt;{items.length.toString().padStart(2, &quot;0&quot;)}&lt;/strong&gt;
+          &lt;/div&gt;
+          &lt;div&gt;
+            &lt;span&gt;{statuses[0]}&lt;/span&gt;
+            &lt;strong&gt;
+              {items
+                .filter((item) =&gt; item.status === statuses[0])
+                .length.toString()
+                .padStart(2, &quot;0&quot;)}
+            &lt;/strong&gt;
+          &lt;/div&gt;
+          &lt;div&gt;
+            &lt;span&gt;{statuses[2]}&lt;/span&gt;
+            &lt;strong&gt;
+              {items
+                .filter((item) =&gt; item.status === statuses[2])
+                .length.toString()
+                .padStart(2, &quot;0&quot;)}
+            &lt;/strong&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      )}
+      &lt;div
+        className=&quot;sul-workbench-feedback&quot;
+        role=&quot;status&quot;
+        aria-live=&quot;polite&quot;
+      &gt;
+        {message &amp;&amp; (
+          &lt;&gt;
+            &lt;Check size={14} /&gt;
+            {message}
+          &lt;/&gt;
+        )}
+      &lt;/div&gt;
+      {screen === &quot;ready&quot; &amp;&amp; (
+        &lt;&gt;
+          &lt;div className=&quot;sul-workbench-filters&quot;&gt;
+            &lt;label className=&quot;sul-workbench-search&quot;&gt;
+              &lt;Search size={15} /&gt;
+              &lt;span className=&quot;sr-only&quot;&gt;{noun} 검색&lt;/span&gt;
+              &lt;Input
+                ref={searchInput}
+                aria-label={`${noun} 검색`}
+                placeholder=&quot;이름, 이메일, 담당자 검색&quot;
+                value={query}
+                onChange={(event) =&gt; {
+                  setQuery(event.target.value)
+                  filterChanged()
+                }}
+              /&gt;
+            &lt;/label&gt;
+            &lt;label&gt;
+              상태
+              &lt;Select
+                value={encodeSelectValue(status)}
+                onValueChange={(selectedValue) =&gt; {
+                  setStatus(decodeSelectValue(selectedValue))
+                  filterChanged()
+                }}
+              &gt;
+                &lt;SelectTrigger&gt;
+                  &lt;SelectValue /&gt;
+                &lt;/SelectTrigger&gt;
+                &lt;SelectContent
+                  position=&quot;popper&quot;
+                  collisionPadding={16}
+                &gt;
+                  &lt;SelectItem value={encodeSelectValue(&quot;\uC804\uCCB4&quot;)}&gt;
+                    전체
+                  &lt;/SelectItem&gt;
+                  {statuses.map((value) =&gt; (
+                    &lt;SelectItem
+                      key={value}
+                      value={encodeSelectValue(value)}
+                    &gt;
+                      {value}
+                    &lt;/SelectItem&gt;
+                  ))}
+                &lt;/SelectContent&gt;
+              &lt;/Select&gt;
+            &lt;/label&gt;
+            &lt;label&gt;
+              담당자
+              &lt;Select
+                value={encodeSelectValue(owner)}
+                onValueChange={(selectedValue) =&gt; {
+                  setOwner(decodeSelectValue(selectedValue))
+                  filterChanged()
+                }}
+              &gt;
+                &lt;SelectTrigger&gt;
+                  &lt;SelectValue /&gt;
+                &lt;/SelectTrigger&gt;
+                &lt;SelectContent
+                  position=&quot;popper&quot;
+                  collisionPadding={16}
+                &gt;
+                  &lt;SelectItem value={encodeSelectValue(&quot;\uC804\uCCB4&quot;)}&gt;
+                    전체
+                  &lt;/SelectItem&gt;
+                  {owners.map((value) =&gt; (
+                    &lt;SelectItem
+                      key={value}
+                      value={encodeSelectValue(value)}
+                    &gt;
+                      {value}
+                    &lt;/SelectItem&gt;
+                  ))}
+                &lt;/SelectContent&gt;
+              &lt;/Select&gt;
+            &lt;/label&gt;
+            &lt;Button
+              size=&quot;sm&quot;
+              variant=&quot;ghost&quot;
+              onClick={resetFilters}
+            &gt;
+              &lt;RefreshCw /&gt;
+              필터 초기화
+            &lt;/Button&gt;
+          &lt;/div&gt;
+          {selected.length &gt; 0 &amp;&amp; (
+            &lt;div
+              className=&quot;sul-workbench-bulk&quot;
+              aria-label=&quot;일괄 처리&quot;
+            &gt;
+              &lt;strong&gt;{selected.length}개 선택&lt;/strong&gt;
+              &lt;label
+                className=&quot;sr-only&quot;
+                htmlFor={uid + &quot;-bulk-status&quot;}
+              &gt;
+                변경할 상태
+              &lt;/label&gt;
+              &lt;Select
+                value={encodeSelectValue(bulkStatus)}
+                onValueChange={(selectedValue) =&gt;
+                  setBulkStatus(decodeSelectValue(selectedValue))
+                }
+              &gt;
+                &lt;SelectTrigger id={uid + &quot;-bulk-status&quot;}&gt;
+                  &lt;SelectValue /&gt;
+                &lt;/SelectTrigger&gt;
+                &lt;SelectContent
+                  position=&quot;popper&quot;
+                  collisionPadding={16}
+                &gt;
+                  {statuses.map((value) =&gt; (
+                    &lt;SelectItem
+                      key={value}
+                      value={encodeSelectValue(value)}
+                    &gt;
+                      {value}
+                    &lt;/SelectItem&gt;
+                  ))}
+                &lt;/SelectContent&gt;
+              &lt;/Select&gt;
+              &lt;Button
+                size=&quot;sm&quot;
+                disabled={storageInvalid}
+                onClick={() =&gt; setConfirmBulk(true)}
+              &gt;
+                일괄 변경
+              &lt;/Button&gt;
+              &lt;Button
+                size=&quot;sm&quot;
+                variant=&quot;ghost&quot;
+                onClick={() =&gt; setSelected([])}
+                aria-label=&quot;선택 해제&quot;
+              &gt;
+                &lt;X /&gt;
+              &lt;/Button&gt;
+            &lt;/div&gt;
+          )}
+          {filtered.length ? (
+            &lt;&gt;
+              &lt;div className=&quot;sul-workbench-table-wrap&quot;&gt;
+                &lt;table className=&quot;sul-workbench-table&quot;&gt;
+                  &lt;caption className=&quot;sr-only&quot;&gt;
+                    {noun} 목록. 항목 이름을 누르면 상세 정보를 볼 수 있습니다.
+                  &lt;/caption&gt;
+                  &lt;thead&gt;
+                    &lt;tr&gt;
+                      &lt;th scope=&quot;col&quot;&gt;
+                        &lt;PageCheckbox
+                          checked={allChecked}
+                          mixed={someChecked &amp;&amp; !allChecked}
+                          onChange={() =&gt;
+                            setSelected((previous) =&gt;
+                              allChecked
+                                ? previous.filter(
+                                    (id) =&gt;
+                                      !visible.some((item) =&gt; item.id === id),
+                                  )
+                                : Array.from(
+                                    new Set([
+                                      ...previous,
+                                      ...visible.map((item) =&gt; item.id),
+                                    ]),
+                                  ),
+                            )
+                          }
+                        /&gt;
+                      &lt;/th&gt;
+                      &lt;th
+                        scope=&quot;col&quot;
+                        aria-sort={ascending ? &quot;ascending&quot; : &quot;descending&quot;}
+                      &gt;
+                        &lt;button
+                          aria-label={`${noun} 등록 순서 ${ascending ? &quot;최신순으로&quot; : &quot;오래된 순으로&quot;} 정렬`}
+                          onClick={() =&gt; {
+                            setAscending(!ascending)
+                            setPage(1)
+                          }}
+                        &gt;
+                          {noun}
+                          &lt;small&gt;등록순&lt;/small&gt;
+                          &lt;ArrowDownUp size={13} /&gt;
+                          &lt;span className=&quot;sr-only&quot;&gt;
+                            등록 순서{&quot; &quot;}
+                            {ascending ? &quot;최신순으로&quot; : &quot;오래된 순으로&quot;} 정렬
+                          &lt;/span&gt;
+                        &lt;/button&gt;
+                      &lt;/th&gt;
+                      &lt;th scope=&quot;col&quot;&gt;상태&lt;/th&gt;
+                      &lt;th scope=&quot;col&quot;&gt;담당자&lt;/th&gt;
+                      &lt;th scope=&quot;col&quot;&gt;이메일&lt;/th&gt;
+                    &lt;/tr&gt;
+                  &lt;/thead&gt;
+                  &lt;tbody&gt;
+                    {visible.map((item) =&gt; (
+                      &lt;tr
+                        key={item.id}
+                        data-selected={selected.includes(item.id)}
+                      &gt;
+                        &lt;td&gt;
+                          &lt;Checkbox
+                            aria-label={`${item.name} 선택`}
+                            checked={selected.includes(item.id)}
+                            onCheckedChange={() =&gt;
+                              setSelected((previous) =&gt;
+                                previous.includes(item.id)
+                                  ? previous.filter((id) =&gt; id !== item.id)
+                                  : [...previous, item.id],
+                              )
+                            }
+                          /&gt;
+                        &lt;/td&gt;
+                        &lt;td&gt;
+                          &lt;button
+                            className=&quot;sul-workbench-item-name&quot;
+                            onClick={(event) =&gt; {
+                              detailOpener.current = event.currentTarget
+                              setActiveId(item.id)
+                            }}
+                          &gt;
+                            &lt;span className=&quot;sul-workbench-item-icon&quot;&gt;
+                              {customer ? (
+                                &lt;Users size={15} /&gt;
+                              ) : (
+                                &lt;Folder size={15} /&gt;
+                              )}
+                            &lt;/span&gt;
+                            &lt;span&gt;
+                              {item.name}
+                              &lt;small&gt;
+                                #{String(item.id).padStart(3, &quot;0&quot;)} ·{&quot; &quot;}
+                                {customer ? &quot;파트너&quot; : &quot;디자인 팀&quot;}
+                              &lt;/small&gt;
+                            &lt;/span&gt;
+                            &lt;ChevronRight size={14} /&gt;
+                          &lt;/button&gt;
+                        &lt;/td&gt;
+                        &lt;td&gt;
+                          &lt;span
+                            className={`sul-workbench-status ${item.status === statuses[2] ? &quot;is-complete&quot; : &quot;&quot;}`}
+                          &gt;
+                            {item.status}
+                          &lt;/span&gt;
+                        &lt;/td&gt;
+                        &lt;td&gt;{item.owner}&lt;/td&gt;
+                        &lt;td&gt;{item.email}&lt;/td&gt;
+                      &lt;/tr&gt;
+                    ))}
+                  &lt;/tbody&gt;
+                &lt;/table&gt;
+              &lt;/div&gt;
+              &lt;footer className=&quot;sul-workbench-pagination&quot;&gt;
+                &lt;span&gt;
+                  총 {filtered.length}개 중 {(currentPage - 1) * 5 + 1}–
+                  {Math.min(currentPage * 5, filtered.length)}{&quot; &quot;}
+                  &lt;small&gt;선택은 페이지 이동 시 유지됩니다.&lt;/small&gt;
+                &lt;/span&gt;
+                &lt;nav aria-label={`${noun} 페이지`}&gt;
+                  &lt;Button
+                    variant=&quot;outline&quot;
+                    size=&quot;icon&quot;
+                    aria-label=&quot;이전 페이지&quot;
+                    disabled={currentPage === 1}
+                    onClick={() =&gt; setPage(currentPage - 1)}
+                  &gt;
+                    &lt;ChevronLeft /&gt;
+                  &lt;/Button&gt;
+                  &lt;span aria-live=&quot;polite&quot;&gt;
+                    {currentPage} / {pages}
+                  &lt;/span&gt;
+                  &lt;Button
+                    variant=&quot;outline&quot;
+                    size=&quot;icon&quot;
+                    aria-label=&quot;다음 페이지&quot;
+                    disabled={currentPage === pages}
+                    onClick={() =&gt; setPage(currentPage + 1)}
+                  &gt;
+                    &lt;ChevronRight /&gt;
+                  &lt;/Button&gt;
+                &lt;/nav&gt;
+              &lt;/footer&gt;
+            &lt;/&gt;
+          ) : (
+            &lt;div className=&quot;sul-workbench-empty&quot;&gt;
+              &lt;Search /&gt;
+              &lt;h3&gt;검색 조건에 맞는 {noun}이 없어요.&lt;/h3&gt;
+              &lt;p&gt;검색어나 상태, 담당자 조건을 바꿔 보세요.&lt;/p&gt;
+              &lt;Button
+                variant=&quot;outline&quot;
+                onClick={resetFilters}
+              &gt;
+                검색 조건 지우기
+              &lt;/Button&gt;
+            &lt;/div&gt;
+          )}
+        &lt;/&gt;
+      )}
+      {screen !== &quot;ready&quot; &amp;&amp; (
+        &lt;div
+          className=&quot;sul-workbench-empty&quot;
+          role={screen === &quot;error&quot; ? &quot;alert&quot; : &quot;status&quot;}
+          aria-busy={screen === &quot;loading&quot;}
+        &gt;
+          {screen === &quot;loading&quot; ? (
+            &lt;&gt;
+              &lt;Loader2 className=&quot;animate-spin&quot; /&gt;
+              &lt;h3&gt;목록을 불러오는 중이에요.&lt;/h3&gt;
+              &lt;div
+                className=&quot;sul-workbench-skeleton&quot;
+                aria-hidden=&quot;true&quot;
+              &gt;
+                &lt;i /&gt;
+                &lt;i /&gt;
+                &lt;i /&gt;
+              &lt;/div&gt;
+            &lt;/&gt;
+          ) : screen === &quot;empty&quot; ? (
+            &lt;&gt;
+              &lt;Folder /&gt;
+              &lt;h3&gt;첫 {noun}을 추가해 보세요.&lt;/h3&gt;
+              &lt;p&gt;팀이 함께 확인할 정보를 한곳에 모아보세요.&lt;/p&gt;
+              &lt;Button
+                disabled={storageInvalid}
+                onClick={() =&gt; openEditor()}
+              &gt;
+                &lt;Plus /&gt;
+                {noun} 추가
+              &lt;/Button&gt;
+              &lt;Button
+                variant=&quot;ghost&quot;
+                onClick={() =&gt; changeScreen(&quot;ready&quot;)}
+              &gt;
+                기존 목록 보기
+              &lt;/Button&gt;
+            &lt;/&gt;
+          ) : screen === &quot;error&quot; ? (
+            &lt;&gt;
+              &lt;RefreshCw /&gt;
+              &lt;h3&gt;목록을 불러오지 못했어요.&lt;/h3&gt;
+              &lt;p&gt;연결 상태를 확인하고 다시 시도해 주세요.&lt;/p&gt;
+              &lt;Button onClick={() =&gt; changeScreen(&quot;loading&quot;)}&gt;다시 시도&lt;/Button&gt;
+            &lt;/&gt;
+          ) : (
+            &lt;&gt;
+              &lt;ShieldCheck /&gt;
+              &lt;h3&gt;이 화면에 접근할 권한이 없어요.&lt;/h3&gt;
+              &lt;p&gt;워크스페이스 관리자에게 접근 권한을 요청해 주세요.&lt;/p&gt;
+              &lt;Button
+                variant=&quot;outline&quot;
+                onClick={() =&gt; changeScreen(&quot;ready&quot;)}
+              &gt;
+                관리자 권한으로 미리보기
+              &lt;/Button&gt;
+            &lt;/&gt;
+          )}
+        &lt;/div&gt;
+      )}
+      &lt;p className=&quot;sul-workbench-disclaimer&quot;&gt;
+        예시 데이터 · 저장 범위는 상단 저장 안내를 확인하세요. 필터 변경 시
+        선택이 해제됩니다.
+      &lt;/p&gt;
+
+      &lt;Sheet
+        open={!!active}
+        onOpenChange={(open) =&gt; {
+          if (!open) setActiveId(null)
+        }}
+      &gt;
+        &lt;SheetContent
+          className=&quot;sul-workbench-sheet&quot;
+          onCloseAutoFocus={(event) =&gt; {
+            event.preventDefault()
+            detailOpener.current?.focus()
+          }}
+        &gt;
+          &lt;SheetHeader&gt;
+            &lt;span className=&quot;sul-workbench-eyebrow&quot;&gt;{noun} 상세&lt;/span&gt;
+            &lt;SheetTitle&gt;{active?.name}&lt;/SheetTitle&gt;
+            &lt;SheetDescription&gt;
+              정보를 확인하고 수정한 뒤 목록에서 결과를 비교하세요.
+            &lt;/SheetDescription&gt;
+          &lt;/SheetHeader&gt;
+          {active &amp;&amp; (
+            &lt;div className=&quot;sul-workbench-sheet-body&quot;&gt;
+              &lt;span className=&quot;sul-workbench-status&quot;&gt;{active.status}&lt;/span&gt;
+              &lt;dl&gt;
+                &lt;div&gt;
+                  &lt;dt&gt;담당자&lt;/dt&gt;
+                  &lt;dd&gt;{active.owner}&lt;/dd&gt;
+                &lt;/div&gt;
+                &lt;div&gt;
+                  &lt;dt&gt;이메일&lt;/dt&gt;
+                  &lt;dd&gt;{active.email}&lt;/dd&gt;
+                &lt;/div&gt;
+                &lt;div&gt;
+                  &lt;dt&gt;설명&lt;/dt&gt;
+                  &lt;dd&gt;{active.note || &quot;등록한 설명이 없습니다.&quot;}&lt;/dd&gt;
+                &lt;/div&gt;
+              &lt;/dl&gt;
+              &lt;h3&gt;최근 활동&lt;/h3&gt;
+              &lt;p&gt;
+                {active.owner}님이 이 {noun}을 담당하고 있습니다.
+              &lt;/p&gt;
+            &lt;/div&gt;
+          )}
+          &lt;SheetFooter&gt;
+            &lt;Button
+              id={uid + &quot;-sul-workbench-edit-trigger&quot;}
+              disabled={storageInvalid}
+              onClick={() =&gt; active &amp;&amp; openEditor(active)}
+            &gt;
+              정보 수정
+              &lt;ArrowRight /&gt;
+            &lt;/Button&gt;
+            &lt;Button
+              variant=&quot;outline&quot;
+              onClick={() =&gt; setActiveId(null)}
+            &gt;
+              목록으로 돌아가기
+            &lt;/Button&gt;
+          &lt;/SheetFooter&gt;
+        &lt;/SheetContent&gt;
+      &lt;/Sheet&gt;
+
+      &lt;Dialog
+        open={editor}
+        onOpenChange={(open) =&gt; {
+          if (!saving) setEditor(open)
+        }}
+      &gt;
+        &lt;DialogContent
+          className=&quot;sul-workbench-editor&quot;
+          showCloseButton={!saving}
+          onCloseAutoFocus={(event) =&gt; {
+            event.preventDefault()
+            editorOpener.current?.focus()
+          }}
+        &gt;
+          &lt;DialogHeader&gt;
+            &lt;DialogTitle&gt;
+              {noun} {editingId === null ? &quot;추가&quot; : &quot;정보 수정&quot;}
+            &lt;/DialogTitle&gt;
+            &lt;DialogDescription&gt;
+              저장해야 목록에 반영됩니다. 취소하면 변경을 반영하지 않습니다.
+            &lt;/DialogDescription&gt;
+          &lt;/DialogHeader&gt;
+          &lt;form
+            onSubmit={save}
+            noValidate
+            aria-busy={saving}
+          &gt;
+            &lt;fieldset disabled={saving || storageInvalid}&gt;
+              &lt;Field
+                id={uid + &quot;-sul-workbench-name&quot;}
+                label={`${noun} 이름`}
+                error={errors.name}
+              &gt;
+                &lt;Input
+                  ref={nameInput}
+                  id={uid + &quot;-sul-workbench-name&quot;}
+                  value={draft.name}
+                  maxLength={120}
+                  aria-invalid={!!errors.name}
+                  aria-describedby={
+                    errors.name ? uid + &quot;-sul-workbench-name-error&quot; : undefined
+                  }
+                  onChange={(event) =&gt; {
+                    setDraft({ ...draft, name: event.target.value })
+                    setErrors({ ...errors, name: &quot;&quot; })
+                  }}
+                /&gt;
+              &lt;/Field&gt;
+              &lt;Field
+                id={uid + &quot;-sul-workbench-email&quot;}
+                label=&quot;연락 이메일&quot;
+                error={errors.email}
+              &gt;
+                &lt;Input
+                  ref={emailInput}
+                  id={uid + &quot;-sul-workbench-email&quot;}
+                  type=&quot;email&quot;
+                  maxLength={254}
+                  value={draft.email}
+                  aria-invalid={!!errors.email}
+                  aria-describedby={
+                    errors.email
+                      ? uid + &quot;-sul-workbench-email-error&quot;
+                      : undefined
+                  }
+                  onChange={(event) =&gt; {
+                    setDraft({ ...draft, email: event.target.value })
+                    setErrors({ ...errors, email: &quot;&quot; })
+                  }}
+                /&gt;
+              &lt;/Field&gt;
+              &lt;div className=&quot;sul-workbench-field-pair&quot;&gt;
+                &lt;Field
+                  id={uid + &quot;-sul-workbench-owner&quot;}
+                  label=&quot;담당자&quot;
+                &gt;
+                  &lt;Select
+                    value={encodeSelectValue(draft.owner)}
+                    onValueChange={(selectedValue) =&gt;
+                      setDraft({
+                        ...draft,
+                        owner: decodeSelectValue(selectedValue),
+                      })
+                    }
+                  &gt;
+                    &lt;SelectTrigger id={uid + &quot;-sul-workbench-owner&quot;}&gt;
+                      &lt;SelectValue /&gt;
+                    &lt;/SelectTrigger&gt;
+                    &lt;SelectContent
+                      position=&quot;popper&quot;
+                      collisionPadding={16}
+                    &gt;
+                      {owners.map((value) =&gt; (
+                        &lt;SelectItem
+                          key={value}
+                          value={encodeSelectValue(value)}
+                        &gt;
+                          {value}
+                        &lt;/SelectItem&gt;
+                      ))}
+                    &lt;/SelectContent&gt;
+                  &lt;/Select&gt;
+                &lt;/Field&gt;
+                &lt;Field
+                  id={uid + &quot;-sul-workbench-status&quot;}
+                  label=&quot;상태&quot;
+                &gt;
+                  &lt;Select
+                    value={encodeSelectValue(draft.status)}
+                    onValueChange={(selectedValue) =&gt;
+                      setDraft({
+                        ...draft,
+                        status: decodeSelectValue(selectedValue),
+                      })
+                    }
+                  &gt;
+                    &lt;SelectTrigger id={uid + &quot;-sul-workbench-status&quot;}&gt;
+                      &lt;SelectValue /&gt;
+                    &lt;/SelectTrigger&gt;
+                    &lt;SelectContent
+                      position=&quot;popper&quot;
+                      collisionPadding={16}
+                    &gt;
+                      {statuses.map((value) =&gt; (
+                        &lt;SelectItem
+                          key={value}
+                          value={encodeSelectValue(value)}
+                        &gt;
+                          {value}
+                        &lt;/SelectItem&gt;
+                      ))}
+                    &lt;/SelectContent&gt;
+                  &lt;/Select&gt;
+                &lt;/Field&gt;
+              &lt;/div&gt;
+              &lt;Field
+                id={uid + &quot;-sul-workbench-note&quot;}
+                label=&quot;설명&quot;
+              &gt;
+                &lt;Textarea
+                  id={uid + &quot;-sul-workbench-note&quot;}
+                  value={draft.note}
+                  maxLength={500}
+                  rows={3}
+                  onChange={(event) =&gt;
+                    setDraft({ ...draft, note: event.target.value })
+                  }
+                /&gt;
+              &lt;/Field&gt;
+            &lt;/fieldset&gt;
+            {saveError &amp;&amp; (
+              &lt;div
+                className=&quot;sul-workbench-save-error&quot;
+                role=&quot;alert&quot;
+              &gt;
+                &lt;p&gt;{saveError}&lt;/p&gt;
+                &lt;label className=&quot;sul-workbench-check&quot;&gt;
+                  &lt;Checkbox
+                    checked={failSave}
+                    onCheckedChange={(checked) =&gt; setFailSave(checked === true)}
+                  /&gt;
+                  저장 실패 재현
+                &lt;/label&gt;
+              &lt;/div&gt;
+            )}
+            &lt;DialogFooter&gt;
+              &lt;Button
+                type=&quot;button&quot;
+                variant=&quot;outline&quot;
+                disabled={saving}
+                onClick={() =&gt; setEditor(false)}
+              &gt;
+                취소
+              &lt;/Button&gt;
+              &lt;Button
+                type=&quot;submit&quot;
+                disabled={saving || storageInvalid}
+              &gt;
+                {saving ? &lt;Loader2 className=&quot;animate-spin&quot; /&gt; : &lt;Check /&gt;}
+                {saving ? &quot;저장 중…&quot; : &quot;저장&quot;}
+              &lt;/Button&gt;
+            &lt;/DialogFooter&gt;
+          &lt;/form&gt;
+        &lt;/DialogContent&gt;
+      &lt;/Dialog&gt;
+
+      &lt;Dialog
+        open={confirmBulk}
+        onOpenChange={setConfirmBulk}
+      &gt;
+        &lt;DialogContent
+          className=&quot;sul-workbench-confirm&quot;
+          onCloseAutoFocus={(event) =&gt; {
+            event.preventDefault()
+            searchInput.current?.focus()
+          }}
+        &gt;
+          &lt;DialogHeader&gt;
+            &lt;DialogTitle&gt;
+              {selected.length}개 {noun}의 상태를 변경할까요?
+            &lt;/DialogTitle&gt;
+            &lt;DialogDescription&gt;
+              선택한 모든 항목에 {bulkStatus} 상태를 적용합니다. 다른 페이지에서
+              선택한 항목도 포함됩니다.
+            &lt;/DialogDescription&gt;
+          &lt;/DialogHeader&gt;
+          {storage.condition === &quot;unavailable&quot; &amp;&amp; (
+            &lt;p
+              role=&quot;alert&quot;
+              className=&quot;sul-workbench-save-error&quot;
+            &gt;
+              상태를 저장하지 못했습니다. 선택은 유지됩니다. 저장 환경을 확인한
+              뒤 다시 적용해 주세요.
+            &lt;/p&gt;
+          )}
+          &lt;DialogFooter&gt;
+            &lt;Button
+              variant=&quot;outline&quot;
+              onClick={() =&gt; setConfirmBulk(false)}
+            &gt;
+              취소
+            &lt;/Button&gt;
+            &lt;Button
+              disabled={storageInvalid}
+              onClick={bulkApply}
+            &gt;
+              상태 변경 적용
+            &lt;/Button&gt;
+          &lt;/DialogFooter&gt;
+        &lt;/DialogContent&gt;
+      &lt;/Dialog&gt;
+    &lt;/section&gt;
+  )
+}
+
+export type TeamSettings = {
+  name: string
+  email: string
+  digest: boolean
+  mentions: boolean
+  role: string
+}
+
+export function validTeam(value: unknown): value is TeamSettings {
+  if (!value || typeof value !== &quot;object&quot;) return false
+  const team = value as Record&lt;string, unknown&gt;
+  return (
+    typeof team.name === &quot;string&quot; &amp;&amp;
+    team.name.trim().length &gt; 0 &amp;&amp;
+    team.name.length &lt;= 60 &amp;&amp;
+    typeof team.email === &quot;string&quot; &amp;&amp;
+    team.email.length &lt;= 254 &amp;&amp;
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(team.email) &amp;&amp;
+    typeof team.digest === &quot;boolean&quot; &amp;&amp;
+    typeof team.mentions === &quot;boolean&quot; &amp;&amp;
+    (team.role === &quot;편집자&quot; || team.role === &quot;뷰어&quot;)
+  )
+}
+
+export type TeamWorkspaceProps = WorkbenchOptions &amp; {
+  initialTeam: TeamSettings
+  notify?: (message: string) =&gt; void
+}
+export function TeamWorkspace({
+  initialTeam,
+  storageKey = null,
+  readOnly = false,
+  notify = () =&gt; {},
+}: TeamWorkspaceProps) {
+  const uid = useId()
+  const storage = useLocalDocument(
+    storageKey,
+    () =&gt; ({ ...initialTeam }),
+    validTeam,
+  )
+  const saved = storage.value
+  const storageInvalid = storage.condition === &quot;invalid&quot; || readOnly
+  const [draft, setDraft] = useState(saved)
+  const [tab, setTab] = useState(&quot;general&quot;)
+  const [error, setError] = useState(&quot;&quot;)
+  const [saving, setSaving] = useState(false)
+  const [fail, setFail] = useState(false)
+  const [readonly, setReadonly] = useState(false)
+  const [message, setMessage] = useState(&quot;&quot;)
+  const timer = useRef&lt;ReturnType&lt;typeof setTimeout&gt; | null&gt;(null)
+  const name = useRef&lt;HTMLInputElement&gt;(null)
+  const email = useRef&lt;HTMLInputElement&gt;(null)
+  const dirty = JSON.stringify(saved) !== JSON.stringify(draft)
+  useEffect(
+    () =&gt; () =&gt; {
+      if (timer.current) clearTimeout(timer.current)
+    },
+    [],
+  )
+  function update(next: Partial&lt;TeamSettings&gt;) {
+    setDraft((previous) =&gt; ({ ...previous, ...next }))
+    setMessage(&quot;&quot;)
+    setError(&quot;&quot;)
+  }
+  useEffect(() =&gt; {
+    if (readOnly) {
+      if (timer.current) clearTimeout(timer.current)
+      setSaving(false)
+    }
+  }, [readOnly])
+  function save(event: React.FormEvent) {
+    event.preventDefault()
+    if (readonly || saving || storageInvalid) return
+    if (!draft.name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email)) {
+      setError(&quot;팀 이름과 올바른 연락 이메일을 입력해 주세요.&quot;)
+      setTab(&quot;general&quot;)
+      requestAnimationFrame(() =&gt;
+        (draft.name.trim() ? email : name).current?.focus(),
+      )
+      return
+    }
+    setError(&quot;&quot;)
+    setMessage(&quot;&quot;)
+    setSaving(true)
+    timer.current = setTimeout(() =&gt; {
+      setSaving(false)
+      if (fail) {
+        setError(
+          &quot;저장하지 못했습니다. 입력 내용은 유지됩니다. 저장 실패 재현을 끄고 다시 시도해 주세요.&quot;,
+        )
+        return
+      }
+      const next = {
+        ...draft,
+        name: draft.name.trim(),
+        email: draft.email.trim(),
+      }
+      if (!storage.commit(next)) {
+        setError(
+          &quot;브라우저에 저장하지 못했습니다. 입력은 유지됩니다. 저장 환경을 확인한 뒤 다시 저장해 주세요.&quot;,
+        )
+        return
+      }
+      setDraft(next)
+      setMessage(&quot;워크스페이스 설정을 저장했습니다.&quot;)
+      notify(&quot;워크스페이스 설정 저장 완료&quot;)
+    }, 650)
+  }
+  function resetData() {
+    if (readOnly || saving || !storage.reset()) return false
+    setDraft({ ...initialTeam })
+    setError(&quot;&quot;)
+    setFail(false)
+    setTab(&quot;general&quot;)
+    setMessage(&quot;팀 설정 예시 데이터를 초기화했습니다.&quot;)
+    notify(&quot;팀 설정 예시 데이터 초기화 완료&quot;)
+    return true
+  }
+  return (
+    &lt;section
+      className=&quot;sul-workbench-workspace sul-workbench-team&quot;
+      aria-label=&quot;팀 워크스페이스 화면&quot;
+    &gt;
+      &lt;header className=&quot;sul-workbench-header&quot;&gt;
+        &lt;div&gt;
+          &lt;span className=&quot;sul-workbench-eyebrow&quot;&gt;ACME / PREFERENCES&lt;/span&gt;
+          &lt;h2&gt;팀 워크스페이스&lt;/h2&gt;
+          &lt;p&gt;나와 팀이 함께 사용하는 환경을 조정하세요.&lt;/p&gt;
+        &lt;/div&gt;
+        &lt;span className=&quot;sul-workbench-status&quot;&gt;
+          &lt;ShieldCheck size={13} /&gt;
+          {readonly || readOnly ? &quot;뷰어&quot; : &quot;관리자&quot;}
+        &lt;/span&gt;
+      &lt;/header&gt;
+      &lt;LocalStorageBar
+        label=&quot;팀 설정&quot;
+        storage={storage}
+        onReset={resetData}
+        disabled={readonly || saving || readOnly}
+      /&gt;
+      &lt;details className=&quot;sul-workbench-state-tools&quot;&gt;
+        &lt;summary&gt;
+          &lt;SlidersHorizontal size={14} /&gt;
+          화면 상태 살펴보기
+        &lt;/summary&gt;
+        &lt;div&gt;
+          &lt;label className=&quot;sul-workbench-check&quot;&gt;
+            &lt;Checkbox
+              checked={readonly || readOnly}
+              disabled={saving || readOnly}
+              onCheckedChange={(checked) =&gt; {
+                setReadonly(checked === true)
+                setError(&quot;&quot;)
+                setMessage(&quot;&quot;)
+              }}
+            /&gt;
+            읽기 전용 권한
+          &lt;/label&gt;
+          &lt;label className=&quot;sul-workbench-check&quot;&gt;
+            &lt;Checkbox
+              checked={fail}
+              disabled={saving}
+              onCheckedChange={(checked) =&gt; setFail(checked === true)}
+            /&gt;
+            저장 실패 재현
+          &lt;/label&gt;
+        &lt;/div&gt;
+      &lt;/details&gt;
+      {(readonly || readOnly) &amp;&amp; (
+        &lt;p
+          className=&quot;sul-workbench-permission&quot;
+          role=&quot;status&quot;
+        &gt;
+          &lt;ShieldCheck size={16} /&gt;
+          설정을 볼 수 있습니다. 변경하려면 관리자 권한이 필요합니다.
+        &lt;/p&gt;
+      )}
+      &lt;form
+        onSubmit={save}
+        noValidate
+        aria-busy={saving}
+      &gt;
+        &lt;Tabs
+          value={tab}
+          onValueChange={setTab}
+        &gt;
+          &lt;TabsList
+            className=&quot;sul-workbench-team-tabs&quot;
+            aria-label=&quot;워크스페이스 설정&quot;
+          &gt;
+            &lt;TabsTrigger value=&quot;general&quot;&gt;일반&lt;/TabsTrigger&gt;
+            &lt;TabsTrigger value=&quot;notifications&quot;&gt;알림&lt;/TabsTrigger&gt;
+            &lt;TabsTrigger value=&quot;members&quot;&gt;멤버·권한&lt;/TabsTrigger&gt;
+          &lt;/TabsList&gt;
+          &lt;TabsContent
+            value=&quot;general&quot;
+            className=&quot;sul-workbench-settings-panel&quot;
+          &gt;
+            &lt;h3&gt;워크스페이스 정보&lt;/h3&gt;
+            &lt;p&gt;팀이 알아볼 수 있는 이름과 연락처를 설정하세요.&lt;/p&gt;
+            &lt;Field
+              id={uid + &quot;-team-name&quot;}
+              label=&quot;팀 이름&quot;
+            &gt;
+              &lt;Input
+                ref={name}
+                id={uid + &quot;-team-name&quot;}
+                disabled={readonly || saving || storageInvalid}
+                maxLength={60}
+                value={draft.name}
+                aria-invalid={!!error &amp;&amp; !draft.name.trim()}
+                aria-describedby={error ? uid + &quot;-team-error&quot; : undefined}
+                onChange={(event) =&gt; update({ name: event.target.value })}
+              /&gt;
+            &lt;/Field&gt;
+            &lt;Field
+              id={uid + &quot;-team-email&quot;}
+              label=&quot;연락 이메일&quot;
+            &gt;
+              &lt;Input
+                ref={email}
+                id={uid + &quot;-team-email&quot;}
+                maxLength={254}
+                disabled={readonly || saving || storageInvalid}
+                type=&quot;email&quot;
+                value={draft.email}
+                aria-invalid={
+                  !!error &amp;&amp; !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email)
+                }
+                aria-describedby={error ? uid + &quot;-team-error&quot; : undefined}
+                onChange={(event) =&gt; update({ email: event.target.value })}
+              /&gt;
+            &lt;/Field&gt;
+          &lt;/TabsContent&gt;
+          &lt;TabsContent
+            value=&quot;notifications&quot;
+            className=&quot;sul-workbench-settings-panel&quot;
+          &gt;
+            &lt;h3&gt;필요한 소식만 원하는 방식으로.&lt;/h3&gt;
+            &lt;p&gt;모든 변경은 아래 저장 버튼을 눌러야 반영됩니다.&lt;/p&gt;
+            &lt;label
+              className=&quot;sul-workbench-switch-row&quot;
+              htmlFor={uid + &quot;-team-digest&quot;}
+            &gt;
+              &lt;span&gt;
+                주간 요약
+                &lt;small&gt;팀의 진행 상황을 매주 한 번 모아서 받습니다.&lt;/small&gt;
+              &lt;/span&gt;
+              &lt;Switch
+                id={uid + &quot;-team-digest&quot;}
+                checked={draft.digest}
+                disabled={readonly || saving || storageInvalid}
+                onCheckedChange={(value) =&gt; update({ digest: value })}
+              /&gt;
+            &lt;/label&gt;
+            &lt;label
+              className=&quot;sul-workbench-switch-row&quot;
+              htmlFor={uid + &quot;-team-mentions&quot;}
+            &gt;
+              &lt;span&gt;
+                멘션 알림&lt;small&gt;내가 언급된 대화의 알림을 받습니다.&lt;/small&gt;
+              &lt;/span&gt;
+              &lt;Switch
+                id={uid + &quot;-team-mentions&quot;}
+                checked={draft.mentions}
+                disabled={readonly || saving || storageInvalid}
+                onCheckedChange={(value) =&gt; update({ mentions: value })}
+              /&gt;
+            &lt;/label&gt;
+          &lt;/TabsContent&gt;
+          &lt;TabsContent
+            value=&quot;members&quot;
+            className=&quot;sul-workbench-settings-panel&quot;
+          &gt;
+            &lt;h3&gt;함께 일하는 사람들&lt;/h3&gt;
+            &lt;p&gt;
+              관리자는 팀 설정을 변경하고, 편집자는 작업을 수정하며, 뷰어는
+              조회만 할 수 있습니다.
+            &lt;/p&gt;
+            &lt;div className=&quot;sul-workbench-member&quot;&gt;
+              &lt;span className=&quot;sul-workbench-member-avatar&quot;&gt;JK&lt;/span&gt;
+              &lt;span&gt;
+                &lt;strong&gt;김지우 · 나&lt;/strong&gt;
+                &lt;small&gt;jiwoo@example.com&lt;/small&gt;
+              &lt;/span&gt;
+              &lt;span className=&quot;sul-workbench-status&quot;&gt;관리자&lt;/span&gt;
+            &lt;/div&gt;
+            &lt;div className=&quot;sul-workbench-member&quot;&gt;
+              &lt;span className=&quot;sul-workbench-member-avatar&quot;&gt;SH&lt;/span&gt;
+              &lt;span&gt;
+                &lt;strong&gt;서하린&lt;/strong&gt;
+                &lt;small&gt;harin@example.com&lt;/small&gt;
+              &lt;/span&gt;
+              &lt;label&gt;
+                &lt;span className=&quot;sr-only&quot;&gt;서하린 역할&lt;/span&gt;
+                &lt;Select
+                  disabled={readonly || saving || storageInvalid}
+                  value={encodeSelectValue(draft.role)}
+                  onValueChange={(selectedValue) =&gt;
+                    update({ role: decodeSelectValue(selectedValue) })
+                  }
+                &gt;
+                  &lt;SelectTrigger aria-label=&quot;서하린 역할&quot;&gt;
+                    &lt;SelectValue /&gt;
+                  &lt;/SelectTrigger&gt;
+                  &lt;SelectContent
+                    position=&quot;popper&quot;
+                    collisionPadding={16}
+                  &gt;
+                    &lt;SelectItem value={encodeSelectValue(&quot;\uD3B8\uC9D1\uC790&quot;)}&gt;
+                      편집자
+                    &lt;/SelectItem&gt;
+                    &lt;SelectItem value={encodeSelectValue(&quot;\uBDF0\uC5B4&quot;)}&gt;
+                      뷰어
+                    &lt;/SelectItem&gt;
+                  &lt;/SelectContent&gt;
+                &lt;/Select&gt;
+              &lt;/label&gt;
+            &lt;/div&gt;
+          &lt;/TabsContent&gt;
+        &lt;/Tabs&gt;
+        {error &amp;&amp; (
+          &lt;p
+            className=&quot;sul-workbench-save-error&quot;
+            id={uid + &quot;-team-error&quot;}
+            role=&quot;alert&quot;
+          &gt;
+            {error}
+          &lt;/p&gt;
+        )}
+        &lt;p
+          className=&quot;sul-workbench-feedback&quot;
+          role=&quot;status&quot;
+          aria-live=&quot;polite&quot;
+        &gt;
+          {message &amp;&amp; (
+            &lt;&gt;
+              &lt;Check size={14} /&gt;
+              {message}
+            &lt;/&gt;
+          )}
+        &lt;/p&gt;
+        &lt;footer className=&quot;sul-workbench-settings-footer&quot;&gt;
+          &lt;span&gt;
+            {dirty
+              ? &quot;저장하지 않은 변경사항이 있습니다.&quot;
+              : storage.condition === &quot;saved&quot;
+                ? &quot;모든 변경사항이 저장되었습니다.&quot;
+                : storage.condition === &quot;memory&quot; &amp;&amp; storage.savedAt
+                  ? &quot;이 화면의 메모리에 반영되었습니다.&quot;
+                  : &quot;예시 데이터 · 아직 저장하지 않았습니다.&quot;}
+          &lt;/span&gt;
+          &lt;div&gt;
+            &lt;Button
+              type=&quot;button&quot;
+              variant=&quot;outline&quot;
+              disabled={!dirty || saving || readonly || storageInvalid}
+              onClick={() =&gt; {
+                setDraft(saved)
+                setError(&quot;&quot;)
+                setMessage(&quot;변경을 취소했습니다.&quot;)
+              }}
+            &gt;
+              변경 취소
+            &lt;/Button&gt;
+            &lt;Button
+              type=&quot;submit&quot;
+              disabled={!dirty || saving || readonly || storageInvalid}
+            &gt;
+              {saving ? &lt;Loader2 className=&quot;animate-spin&quot; /&gt; : &lt;Check /&gt;}
+              {saving ? &quot;저장 중…&quot; : &quot;변경사항 저장&quot;}
+            &lt;/Button&gt;
+          &lt;/div&gt;
+        &lt;/footer&gt;
+      &lt;/form&gt;
+      &lt;p className=&quot;sul-workbench-disclaimer&quot;&gt;
+        저장 범위는 상단 안내를 확인하세요. 실제 알림 발송과 서버의 멤버 권한
+        변경은 없습니다.
+      &lt;/p&gt;
+    &lt;/section&gt;
+  )
+}
+
+```
+
+### WorkbenchField.tsx
+
+설치 위치: @components/nfunction/example-workflows-2/WorkbenchField.tsx
+
+```
+&quot;use client&quot;
+import type { ReactNode } from &quot;react&quot;
+import { FieldError } from &quot;@/components/ui/field&quot;
+export function Field({
+  id,
+  label,
+  error,
+  children,
+}: {
+  id: string
+  label: string
+  error?: string
+  children: ReactNode
+}) {
+  return (
+    &lt;div className=&quot;sul-workbench-field&quot;&gt;
+      &lt;label htmlFor={id}&gt;{label}&lt;/label&gt;
+      {children}
+      {error &amp;&amp; &lt;FieldError id={id + &quot;-error&quot;}&gt;{error}&lt;/FieldError&gt;}
+    &lt;/div&gt;
+  )
+}
+
+```
+
+### WorkbenchStorageBar.tsx
+
+설치 위치: @components/nfunction/example-workflows-2/WorkbenchStorageBar.tsx
+
+```
+import { useState } from &quot;react&quot;
+import { Check, HardDrive, RefreshCw } from &quot;lucide-react&quot;
+import { Button } from &quot;@/components/ui/button&quot;
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from &quot;@/components/ui/dialog&quot;
+import type { LocalDocument } from &quot;./workbench-document&quot;
+
+type StorageSummary = Pick&lt;LocalDocument&lt;unknown&gt;, &quot;condition&quot; | &quot;savedAt&quot;&gt;
+
+export function LocalStorageBar({
+  label,
+  storage,
+  onReset,
+  disabled = false,
+}: {
+  label: string
+  storage: StorageSummary
+  onReset: () =&gt; boolean
+  disabled?: boolean
+}) {
+  const [open, setOpen] = useState(false)
+  const [error, setError] = useState(false)
+  const problem =
+    storage.condition === &quot;unavailable&quot; || storage.condition === &quot;invalid&quot;
+  const time = storage.savedAt
+    ? new Date(storage.savedAt).toLocaleString(&quot;ko-KR&quot;, {
+        month: &quot;short&quot;,
+        day: &quot;numeric&quot;,
+        hour: &quot;2-digit&quot;,
+        minute: &quot;2-digit&quot;,
+      })
+    : &quot;&quot;
+  return (
+    &lt;div className={`sul-workbench-storage ${problem ? &quot;has-problem&quot; : &quot;&quot;}`}&gt;
+      &lt;div
+        role={problem ? &quot;alert&quot; : &quot;status&quot;}
+        aria-live=&quot;polite&quot;
+      &gt;
+        {storage.condition === &quot;saved&quot; ? (
+          &lt;Check size={15} /&gt;
+        ) : (
+          &lt;HardDrive size={15} /&gt;
+        )}
+        &lt;span&gt;
+          {storage.condition === &quot;memory&quot; ? (
+            &lt;&gt;
+              &lt;strong&gt;이 화면의 메모리에서만 유지됩니다.&lt;/strong&gt;
+              &lt;small&gt;
+                새로고침·화면 해제 시 초기화됩니다. 서버로 전송하지 않습니다.
+              &lt;/small&gt;
+            &lt;/&gt;
+          ) : storage.condition === &quot;saved&quot; ? (
+            &lt;&gt;
+              &lt;strong&gt;이 브라우저에 저장됨&lt;/strong&gt;
+              &lt;small&gt;마지막 저장 {time} · 새로고침해도 유지됩니다.&lt;/small&gt;
+            &lt;/&gt;
+          ) : storage.condition === &quot;invalid&quot; ? (
+            &lt;&gt;
+              &lt;strong&gt;저장된 데이터를 확인할 수 없습니다.&lt;/strong&gt;
+              &lt;small&gt;
+                예시 데이터를 표시합니다. 원래 저장값은 보존하며, 초기화하기
+                전까지 저장을 중지합니다.
+              &lt;/small&gt;
+            &lt;/&gt;
+          ) : storage.condition === &quot;unavailable&quot; ? (
+            &lt;&gt;
+              &lt;strong&gt;브라우저 저장소를 사용할 수 없습니다.&lt;/strong&gt;
+              &lt;small&gt;
+                기존 데이터와 입력은 유지됩니다. 저장 허용과 여유 공간을 확인한
+                뒤 저장 버튼을 다시 눌러 주세요.
+              &lt;/small&gt;
+            &lt;/&gt;
+          ) : (
+            &lt;&gt;
+              &lt;strong&gt;예시 데이터로 시작합니다.&lt;/strong&gt;
+              &lt;small&gt;저장한 내용은 이 브라우저에 유지됩니다.&lt;/small&gt;
+            &lt;/&gt;
+          )}
+        &lt;/span&gt;
+      &lt;/div&gt;
+      &lt;Dialog
+        open={open}
+        onOpenChange={(value) =&gt; {
+          setOpen(value)
+          setError(false)
+        }}
+      &gt;
+        &lt;DialogTrigger asChild&gt;
+          &lt;Button
+            variant=&quot;ghost&quot;
+            size=&quot;sm&quot;
+            disabled={disabled}
+          &gt;
+            &lt;RefreshCw /&gt;
+            예시 데이터 초기화
+          &lt;/Button&gt;
+        &lt;/DialogTrigger&gt;
+        &lt;DialogContent className=&quot;sul-workbench-reset&quot;&gt;
+          &lt;DialogHeader&gt;
+            &lt;DialogTitle&gt;{label} 데이터를 초기화할까요?&lt;/DialogTitle&gt;
+            &lt;DialogDescription&gt;
+              현재 저장 범위의 {label} 데이터를 기본 예시로 되돌립니다. 이
+              화면의 저장 전 입력도 지워지며, 다른 제품 화면·즐겨찾기·테마는
+              유지됩니다. 이 작업은 되돌릴 수 없습니다.
+            &lt;/DialogDescription&gt;
+          &lt;/DialogHeader&gt;
+          {error &amp;&amp; (
+            &lt;p
+              role=&quot;alert&quot;
+              className=&quot;sul-workbench-save-error&quot;
+            &gt;
+              초기화 내용을 저장하지 못했습니다. 기존 데이터는 유지됩니다.
+              브라우저 저장 허용과 여유 공간을 확인한 뒤 다시 시도해 주세요.
+            &lt;/p&gt;
+          )}
+          &lt;DialogFooter&gt;
+            &lt;Button
+              variant=&quot;outline&quot;
+              onClick={() =&gt; setOpen(false)}
+            &gt;
+              취소
+            &lt;/Button&gt;
+            &lt;Button
+              variant=&quot;destructive&quot;
+              onClick={() =&gt; {
+                if (onReset()) setOpen(false)
+                else setError(true)
+              }}
+            &gt;
+              초기화 확인
+            &lt;/Button&gt;
+          &lt;/DialogFooter&gt;
+        &lt;/DialogContent&gt;
+      &lt;/Dialog&gt;
+    &lt;/div&gt;
+  )
+}
+
+```
+
+### workbench-document.ts
+
+설치 위치: @components/nfunction/example-workflows-2/workbench-document.ts
+
+```
+import { useState } from &quot;react&quot;
+
+type Condition = &quot;empty&quot; | &quot;saved&quot; | &quot;unavailable&quot; | &quot;invalid&quot; | &quot;memory&quot;
+type DocumentState&lt;T&gt; = {
+  data: T
+  condition: Condition
+  savedAt: string | null
+}
+type Envelope&lt;T&gt; = { schemaVersion: 1; savedAt: string; data: T }
+
+export type LocalDocument&lt;T&gt; = {
+  value: T
+  condition: Condition
+  savedAt: string | null
+  commit: (data: T) =&gt; boolean
+  reset: () =&gt; boolean
+}
+
+// Read-only initialization: never overwrite a missing, unreadable or newer document.
+function read&lt;T&gt;(
+  key: string | null,
+  fallback: () =&gt; T,
+  valid: (value: unknown) =&gt; value is T,
+): DocumentState&lt;T&gt; {
+  if (key === null)
+    return { data: fallback(), condition: &quot;memory&quot;, savedAt: null }
+  let raw: string | null
+  try {
+    raw = localStorage.getItem(key)
+  } catch {
+    return { data: fallback(), condition: &quot;unavailable&quot;, savedAt: null }
+  }
+  if (raw === null)
+    return { data: fallback(), condition: &quot;empty&quot;, savedAt: null }
+  try {
+    if (raw.length &gt; 2_000_000) throw new Error(&quot;Document too large&quot;)
+    const document: unknown = JSON.parse(raw)
+    if (!document || typeof document !== &quot;object&quot;)
+      throw new Error(&quot;Invalid document&quot;)
+    const record = document as Record&lt;string, unknown&gt;
+    if (
+      record.schemaVersion !== 1 ||
+      typeof record.savedAt !== &quot;string&quot; ||
+      !Number.isFinite(Date.parse(record.savedAt)) ||
+      !valid(record.data)
+    )
+      throw new Error(&quot;Invalid schema&quot;)
+    return { data: record.data, condition: &quot;saved&quot;, savedAt: record.savedAt }
+  } catch {
+    return { data: fallback(), condition: &quot;invalid&quot;, savedAt: null }
+  }
+}
+
+export function useLocalDocument&lt;T&gt;(
+  key: string | null,
+  initial: () =&gt; T,
+  valid: (value: unknown) =&gt; value is T,
+): LocalDocument&lt;T&gt; {
+  const [state, setState] = useState(() =&gt; read(key, initial, valid))
+
+  function persist(data: T, replacing = false) {
+    if ((!replacing &amp;&amp; state.condition === &quot;invalid&quot;) || !valid(data))
+      return false
+    if (key === null) {
+      setState({ data, condition: &quot;memory&quot;, savedAt: new Date().toISOString() })
+      return true
+    }
+    const document: Envelope&lt;T&gt; = {
+      schemaVersion: 1,
+      savedAt: new Date().toISOString(),
+      data,
+    }
+    try {
+      // Only acknowledge the change after the browser accepts the complete document.
+      localStorage.setItem(key, JSON.stringify(document))
+    } catch {
+      setState((previous) =&gt; ({
+        ...previous,
+        condition: previous.condition === &quot;invalid&quot; ? &quot;invalid&quot; : &quot;unavailable&quot;,
+      }))
+      return false
+    }
+    setState({ data, condition: &quot;saved&quot;, savedAt: document.savedAt })
+    return true
+  }
+
+  return {
+    value: state.data,
+    condition: state.condition,
+    savedAt: state.savedAt,
+    commit: (data) =&gt; persist(data),
+    reset: () =&gt; persist(initial(), true),
+  }
+}
+
+```
+
+### workbench-select-value.ts
+
+설치 위치: @components/nfunction/example-workflows-2/workbench-select-value.ts
+
+```
+/** Internal Radix Select values cannot be empty. Keep public state and callbacks raw. */
+const prefix = &quot;sul:&quot;
+export function encodeSelectValue(
+  value: string | number | null | undefined,
+): string {
+  return prefix + String(value ?? &quot;&quot;)
+}
+export function decodeSelectValue(value: string): string {
+  return value.startsWith(prefix) ? value.slice(prefix.length) : value
+}
+
+```
+
+### workbench-example.css
+
+설치 위치: @components/nfunction/example-workflows-2/workbench-example.css
+
+```
+.sul-workbench-workspace {
+  container-type: inline-size;
+  background: var(--card);
+  color: var(--foreground);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius);
+  overflow: clip;
+  text-align: left;
+  width: 100%;
+  min-width: 0;
+}
+
+.sul-workbench-header {
+  padding: var(--space-26);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-18);
+}
+
+.sul-workbench-eyebrow {
+  font-size: var(--font-9);
+  letter-spacing: var(--font-1_6);
+  color: var(--primary);
+}
+
+.sul-workbench-header h2 {
+  font-size: var(--font-24);
+  font-weight: 650;
+  margin: var(--space-8) 0;
+  letter-spacing: calc(var(--font-0_8) * -1);
+}
+
+.sul-workbench-header h2 &gt; span {
+  font-size: var(--font-12);
+  font-weight: 500;
+  vertical-align: middle;
+  color: var(--muted-foreground);
+  background: var(--muted);
+  border-radius: calc(var(--radius) * 5 / 8);
+  padding: var(--space-4) var(--space-7);
+  margin-left: var(--space-6);
+}
+
+.sul-workbench-header p,
+.sul-workbench-settings-panel &gt; p {
+  color: var(--muted-foreground);
+  font-size: var(--font-12);
+  line-height: 1.8;
+  margin: 0;
+}
+
+.sul-workbench-header &gt; button {
+  flex-shrink: 0;
+}
+
+.sul-workbench-state-tools {
+  border-top: var(--theme-border-width) solid var(--border);
+  border-bottom: var(--theme-border-width) solid var(--border);
+  background: var(--sidebar);
+  font-size: var(--font-11);
+}
+
+.sul-workbench-state-tools summary {
+  padding: var(--space-12) var(--space-26);
+  cursor: pointer;
+  color: var(--muted-foreground);
+}
+
+.sul-workbench-state-tools summary svg {
+  display: inline;
+  vertical-align: middle;
+  margin: 0 var(--space-6);
+}
+
+.sul-workbench-state-tools &gt; div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16);
+  padding: 0 var(--space-26) var(--space-18);
+}
+
+.sul-workbench-state-tools select {
+  margin-left: var(--space-8);
+}
+
+.sul-workbench-state-tools small {
+  color: var(--muted-foreground);
+  line-height: 1.7;
+}
+
+.sul-workbench-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-7);
+  font-size: var(--font-11);
+}
+
+.sul-workbench-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: var(--space-24) var(--space-26) 0;
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius);
+}
+
+.sul-workbench-stats &gt; div {
+  padding: var(--space-18);
+  border-right: var(--theme-border-width) solid var(--border);
+}
+
+.sul-workbench-stats &gt; div:last-child {
+  border-right: 0;
+}
+
+.sul-workbench-stats span {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: var(--font-11);
+}
+
+.sul-workbench-stats strong {
+  display: block;
+  font-size: var(--font-26);
+  font-weight: 600;
+  margin-top: var(--space-6);
+  font-variant-numeric: tabular-nums;
+}
+
+.sul-workbench-feedback {
+  display: flex;
+  gap: var(--space-7);
+  align-items: center;
+  min-height: var(--space-36);
+  padding: var(--space-8) var(--space-26);
+  margin: 0;
+  color: var(--primary);
+  font-size: var(--font-11);
+  line-height: 1.7;
+}
+
+.sul-workbench-feedback svg {
+  flex-shrink: 0;
+}
+
+.sul-workbench-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  align-items: end;
+  margin: 0 var(--space-26) var(--space-18);
+}
+
+.sul-workbench-filters &gt; label:not(.sul-workbench-search) {
+  display: grid;
+  gap: var(--space-6);
+  font-size: var(--font-10);
+  color: var(--muted-foreground);
+}
+
+.sul-workbench-filters select {
+  height: var(--theme-control-height);
+  min-width: var(--space-90);
+}
+
+.sul-workbench-search {
+  position: relative;
+  flex: 1 1 var(--space-180);
+  min-width: 0;
+}
+
+.sul-workbench-search &gt; svg {
+  position: absolute;
+  top: var(--space-11);
+  left: var(--space-10);
+  color: var(--muted-foreground);
+}
+
+.sul-workbench-search input {
+  padding-left: var(--space-32);
+  font-size: var(--font-12);
+}
+
+.sul-workbench-bulk {
+  display: flex;
+  gap: var(--space-10);
+  flex-wrap: wrap;
+  align-items: center;
+  padding: var(--space-12) var(--space-26);
+  background: var(--accent);
+  color: var(--primary);
+  font-size: var(--font-12);
+  border-top: var(--theme-border-width) solid var(--border);
+}
+
+.sul-workbench-table-wrap {
+  width: 100%;
+}
+
+.sul-workbench-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: var(--font-11);
+}
+
+.sul-workbench-table th,
+.sul-workbench-table td {
+  padding: var(--space-15) var(--space-10);
+  border-top: var(--theme-border-width) solid var(--border);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.sul-workbench-table th {
+  background: var(--sidebar);
+  color: var(--muted-foreground);
+  font-weight: 500;
+  font-size: var(--font-10);
+}
+
+.sul-workbench-table th:first-child,
+.sul-workbench-table td:first-child {
+  width: var(--space-40);
+  text-align: center;
+}
+
+.sul-workbench-table th:nth-child(2) {
+  width: 36%;
+}
+
+.sul-workbench-table th:nth-child(3),
+.sul-workbench-table th:nth-child(4) {
+  width: 13%;
+}
+
+.sul-workbench-table th button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-7);
+}
+
+.sul-workbench-table tbody tr:hover,
+.sul-workbench-table tr[data-selected=&quot;true&quot;] {
+  background: var(--accent);
+}
+
+.sul-workbench-item-name {
+  display: flex;
+  gap: var(--space-10);
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  font-weight: 600;
+  line-height: 1.7;
+  border-radius: calc(var(--radius) * 3 / 8);
+}
+
+.sul-workbench-item-name &gt; span:nth-child(2) {
+  min-width: 0;
+}
+
+.sul-workbench-item-name &gt; svg:last-child {
+  margin-left: auto;
+  color: var(--muted-foreground);
+  flex-shrink: 0;
+}
+
+.sul-workbench-item-icon {
+  display: grid;
+  place-items: center;
+  width: var(--space-30);
+  height: var(--space-30);
+  background: var(--accent);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: calc(var(--radius) * 6 / 8);
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.sul-workbench-item-name small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: var(--font-9);
+  font-weight: 400;
+  margin-top: var(--space-3);
+}
+
+.sul-workbench-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-5);
+  border: var(--theme-border-width) solid var(--border);
+  background: var(--muted);
+  font-size: var(--font-10);
+  border-radius: calc(var(--radius) * 5 / 8);
+  padding: var(--space-4) var(--space-7);
+  line-height: 1.5;
+}
+
+.sul-workbench-status.is-complete {
+  color: var(--primary);
+  background: var(--accent);
+}
+
+.sul-workbench-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  border-top: var(--theme-border-width) solid var(--border);
+  padding: var(--space-16) var(--space-26);
+  color: var(--muted-foreground);
+  font-size: var(--font-10);
+}
+
+.sul-workbench-pagination small {
+  display: block;
+  margin-top: var(--space-4);
+  font-size: var(--font-9);
+}
+
+.sul-workbench-pagination nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.sul-workbench-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-12);
+  min-height: var(--space-330);
+  padding: var(--space-38) var(--space-26);
+  text-align: center;
+}
+
+.sul-workbench-empty &gt; svg {
+  color: var(--primary);
+  width: var(--space-28);
+  height: var(--space-28);
+}
+
+.sul-workbench-empty h3 {
+  font-size: var(--font-17);
+  font-weight: 600;
+  line-height: 1.7;
+  margin: var(--space-5) 0 0;
+}
+
+.sul-workbench-empty p {
+  font-size: var(--font-12);
+  line-height: 1.8;
+  color: var(--muted-foreground);
+}
+
+.sul-workbench-skeleton {
+  width: min(100%, var(--space-330));
+}
+
+.sul-workbench-skeleton i {
+  display: block;
+  height: var(--space-24);
+  margin: var(--space-10) 0;
+  border-radius: calc(var(--radius) * 4 / 8);
+  background: var(--muted);
+  animation: sul-workbench-pulse 1s ease-in-out infinite;
+}
+
+.sul-workbench-disclaimer {
+  padding: var(--space-15) var(--space-26);
+  margin: 0;
+  border-top: var(--theme-border-width) solid var(--border);
+  color: var(--muted-foreground);
+  font-size: var(--font-10);
+  line-height: 1.8;
+}
+
+.sul-workbench-sheet[data-slot=&quot;sheet-content&quot;] {
+  width: min(100%, var(--space-460));
+  max-width: var(--space-460);
+  overflow-y: auto;
+  background: var(--card);
+  color: var(--foreground);
+}
+
+.sul-workbench-sheet [data-slot=&quot;sheet-header&quot;] {
+  padding: var(--space-38) var(--space-26) var(--space-20);
+  gap: var(--space-12);
+}
+
+.sul-workbench-sheet [data-slot=&quot;sheet-title&quot;] {
+  font-size: var(--font-23);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.sul-workbench-sheet-body {
+  padding: 0 var(--space-26);
+}
+
+.sul-workbench-sheet-body dl &gt; div {
+  padding: var(--space-20) 0;
+  border-bottom: var(--theme-border-width) solid var(--border);
+}
+
+.sul-workbench-sheet-body dt {
+  font-size: var(--font-11);
+  color: var(--muted-foreground);
+  margin-bottom: var(--space-8);
+}
+
+.sul-workbench-sheet-body dd,
+.sul-workbench-sheet-body p {
+  font-size: var(--font-13);
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.sul-workbench-sheet-body h3 {
+  margin-top: var(--space-24);
+  font-weight: 600;
+}
+
+.sul-workbench-sheet [data-slot=&quot;sheet-footer&quot;] {
+  padding: var(--space-26);
+}
+
+.sul-workbench-editor[data-slot=&quot;dialog-content&quot;],
+.sul-workbench-confirm[data-slot=&quot;dialog-content&quot;] {
+  max-height: calc(100dvh - var(--space-32));
+  width: min(calc(100% - var(--space-32)), var(--space-480));
+  max-width: var(--space-480);
+  overflow-y: auto;
+  background: var(--card);
+  color: var(--foreground);
+}
+
+.sul-workbench-editor form fieldset {
+  display: grid;
+  gap: var(--space-14);
+  min-width: 0;
+  margin-bottom: var(--space-20);
+}
+
+.sul-workbench-editor textarea:not([data-slot]) {
+  width: 100%;
+  resize: vertical;
+  border: var(--theme-border-width) solid var(--input);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--foreground);
+  padding: var(--space-10);
+  font: inherit;
+  font-size: var(--font-13);
+}
+
+.sul-workbench-field-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-14);
+}
+
+.sul-workbench-save-error {
+  padding: var(--space-12);
+  margin-bottom: var(--space-16);
+  border: var(--theme-border-width) solid var(--destructive);
+  border-radius: var(--radius);
+  color: var(--destructive);
+  font-size: var(--font-12);
+  line-height: 1.8;
+}
+
+.sul-workbench-permission {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-15) var(--space-26);
+  background: var(--accent);
+  font-size: var(--font-12);
+  line-height: 1.8;
+}
+
+.sul-workbench-team-tabs {
+  margin: var(--space-24) var(--space-26) 0;
+}
+
+.sul-workbench-settings-panel {
+  padding: var(--space-24) var(--space-26);
+  min-height: var(--space-310);
+}
+
+.sul-workbench-settings-panel h3 {
+  font-size: var(--font-17);
+  font-weight: 600;
+  margin: 0 0 var(--space-8);
+}
+
+.sul-workbench-settings-panel .sul-workbench-field {
+  max-width: var(--space-450);
+  margin-top: var(--space-24);
+}
+
+.sul-workbench-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-20);
+  padding: var(--space-23) 0;
+  border-bottom: var(--theme-border-width) solid var(--border);
+  font-size: var(--font-13);
+}
+
+.sul-workbench-switch-row small {
+  display: block;
+  font-size: var(--font-11);
+  color: var(--muted-foreground);
+  margin-top: var(--space-7);
+  line-height: 1.8;
+}
+
+.sul-workbench-member {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  padding: var(--space-22) 0;
+  border-bottom: var(--theme-border-width) solid var(--border);
+  font-size: var(--font-12);
+}
+
+.sul-workbench-member &gt; :last-child {
+  margin-left: auto;
+}
+
+.sul-workbench-member small {
+  display: block;
+  font-size: var(--font-10);
+  color: var(--muted-foreground);
+  margin-top: var(--space-5);
+}
+
+.sul-workbench-member-avatar {
+  display: grid;
+  place-items: center;
+  width: var(--space-32);
+  height: var(--space-32);
+  border-radius: 50%;
+  color: var(--primary);
+  background: var(--accent);
+}
+
+.sul-workbench-settings-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-15);
+  padding: var(--space-20) var(--space-26);
+  border-top: var(--theme-border-width) solid var(--border);
+  font-size: var(--font-11);
+  color: var(--muted-foreground);
+}
+
+.sul-workbench-settings-footer &gt; div {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.sul-workbench-team &gt; form &gt; .sul-workbench-save-error {
+  margin: 0 var(--space-26);
+}
+
+@container (max-width: 600px) {
+  .sul-workbench-header {
+    padding: var(--space-22) var(--space-18);
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .sul-workbench-stats {
+    margin: var(--space-20) var(--space-18) 0;
+  }
+
+  .sul-workbench-stats &gt; div {
+    padding: var(--space-13);
+  }
+
+  .sul-workbench-filters {
+    margin: 0 var(--space-18) var(--space-18);
+  }
+
+  .sul-workbench-search {
+    flex-basis: 100%;
+  }
+
+  .sul-workbench-filters &gt; label:not(.sul-workbench-search) {
+    flex: 1;
+  }
+
+  .sul-workbench-table th:nth-child(4),
+  .sul-workbench-table td:nth-child(4),
+  .sul-workbench-table th:nth-child(5),
+  .sul-workbench-table td:nth-child(5) {
+    display: none;
+  }
+
+  .sul-workbench-table th:nth-child(2) {
+    width: auto;
+  }
+
+  .sul-workbench-table th:nth-child(3) {
+    width: var(--space-80);
+  }
+
+  .sul-workbench-table th,
+  .sul-workbench-table td {
+    padding: var(--space-14) var(--space-7);
+  }
+
+  .sul-workbench-item-icon {
+    display: none;
+  }
+
+  .sul-workbench-pagination,
+  .sul-workbench-bulk {
+    padding: var(--space-16) var(--space-18);
+  }
+
+  .sul-workbench-state-tools summary,
+  .sul-workbench-disclaimer {
+    padding-left: var(--space-18);
+    padding-right: var(--space-18);
+  }
+
+  .sul-workbench-state-tools &gt; div {
+    padding-left: var(--space-18);
+    padding-right: var(--space-18);
+  }
+
+  .sul-workbench-state-tools select {
+    margin: var(--space-8) 0 0;
+    display: block;
+  }
+
+  .sul-workbench-settings-panel,
+  .sul-workbench-settings-footer {
+    padding: var(--space-22) var(--space-18);
+  }
+
+  .sul-workbench-team-tabs {
+    margin-left: var(--space-18);
+    margin-right: var(--space-18);
+  }
+
+  .sul-workbench-settings-footer &gt; div {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sul-workbench-skeleton i,
+  .sul-workbench-workspace .animate-spin,
+  .sul-workbench-editor .animate-spin {
+    animation: none;
+  }
+}
+
+.sul-workbench-workspace summary:focus-visible,
+.sul-workbench-editor textarea:not([data-slot]):focus-visible,
+.sul-workbench-workspace input[type=&quot;checkbox&quot;]:focus-visible {
+  outline: var(--space-2) solid var(--ring);
+  outline-offset: var(--space-3);
+}
+
+.sul-workbench-storage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-14);
+  padding: var(--space-15) var(--space-26);
+  border-top: var(--theme-border-width) solid var(--border);
+  background: var(--sidebar);
+}
+
+.sul-workbench-storage &gt; div[role] {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-9);
+  flex: 1 1 var(--space-220);
+  font-size: var(--font-11);
+  line-height: 1.8;
+}
+
+.sul-workbench-storage &gt; div[role] &gt; svg {
+  margin-top: var(--space-3);
+  flex-shrink: 0;
+  color: var(--primary);
+}
+
+.sul-workbench-storage strong {
+  display: block;
+  font-weight: 550;
+}
+
+.sul-workbench-storage small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: var(--font-10);
+}
+
+.sul-workbench-storage.has-problem {
+  border-left: calc(var(--theme-border-width) * 3) solid var(--destructive);
+}
+
+.sul-workbench-reset[data-slot=&quot;dialog-content&quot;] {
+  width: min(calc(100% - var(--space-32)), var(--space-480));
+  max-width: var(--space-480);
+  max-height: calc(100dvh - var(--space-32));
+  overflow-y: auto;
+  background: var(--card);
+  color: var(--foreground);
+}
+
+@container (max-width: 600px) {
+  .sul-workbench-storage {
+    padding: var(--space-16) var(--space-18);
+  }
+}
+
+.sul-workbench-field {
+  display: grid;
+  gap: var(--space-10);
+  min-width: 0;
+}
+.sul-workbench-field &gt; label {
+  font-size: var(--font-13);
+  font-weight: 500;
+  line-height: 1.7;
+}
+.sul-workbench-workspace button:not([role=&quot;checkbox&quot;]):not([role=&quot;switch&quot;]),
+.sul-workbench-editor button:not([role=&quot;checkbox&quot;]):not([role=&quot;switch&quot;]),
+.sul-workbench-sheet button,
+.sul-workbench-reset button,
+.sul-workbench-confirm button {
+  min-height: calc(var(--theme-control-height) * 44 / 36);
+  height: auto;
+  white-space: normal;
+  padding-block: var(--space-10);
+}
+.sul-workbench-workspace button[data-size=&quot;icon&quot;],
+.sul-workbench-sheet [data-slot=&quot;sheet-close&quot;] {
+  min-width: var(--space-44);
+}
+.sul-workbench-editor [data-slot=&quot;dialog-close&quot;] {
+  min-width: var(--space-44);
+  min-height: var(--space-44);
+}
+.sul-workbench-workspace input,
+.sul-workbench-editor input {
+  min-height: calc(var(--theme-control-height) * 44 / 36);
+}
+.sul-workbench-header h2,
+.sul-workbench-workspace p,
+.sul-workbench-workspace small,
+.sul-workbench-sheet dd {
+  overflow-wrap: anywhere;
+}
+.sul-workbench-filters [data-slot=&quot;select-trigger&quot;],
+.sul-workbench-editor [data-slot=&quot;select-trigger&quot;] {
+  min-height: calc(var(--theme-control-height) * 44 / 36);
+}
+
+.sul-workbench-team-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, var(--space-360));
+  height: auto;
+  padding: var(--space-4);
+}
+.sul-workbench-team-tabs [role=&quot;tab&quot;] {
+  min-width: 0;
+  min-height: var(--space-44);
+  white-space: nowrap;
+  padding-inline: var(--space-8);
+}
+.sul-workbench-stats span {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+}
+@keyframes sul-workbench-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+```
+
+### team-workspace.samples.json
+
+설치 위치: @components/nfunction/example-workflows-2/team-workspace.samples.json
+
+```
+{
+  &quot;initialTeam&quot;: {
+    &quot;name&quot;: &quot;Acme 디자인 팀&quot;,
+    &quot;email&quot;: &quot;team@example.com&quot;,
+    &quot;digest&quot;: true,
+    &quot;mentions&quot;: true,
+    &quot;role&quot;: &quot;편집자&quot;
+  }
+}
+
+```
+
+### team-workspace.schema.json
+
+설치 위치: @components/nfunction/example-workflows-2/team-workspace.schema.json
+
+```
+{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;title&quot;: &quot;team-workspace&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;initialTeam&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;initialTeam&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;additionalProperties&quot;: false,
+      &quot;required&quot;: [
+        &quot;name&quot;,
+        &quot;email&quot;,
+        &quot;digest&quot;,
+        &quot;mentions&quot;,
+        &quot;role&quot;
+      ],
+      &quot;properties&quot;: {
+        &quot;name&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;email&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;digest&quot;: {
+          &quot;type&quot;: &quot;boolean&quot;
+        },
+        &quot;mentions&quot;: {
+          &quot;type&quot;: &quot;boolean&quot;
+        },
+        &quot;role&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        }
+      }
+    }
+  }
+}
+
+```
+
+## Props 및 사용 계약
+
+```
+export type TeamWorkspaceProps = Omit&lt;
+  TeamWorkspaceViewProps,
+  &quot;initialTeam&quot; | &quot;notify&quot;
+&gt; &amp;
+  Partial&lt;Pick&lt;TeamWorkspaceViewProps, &quot;initialTeam&quot;&gt;&gt;
+
+export type Item = {
+  id: number
+  name: string
+  owner: string
+  status: string
+  email: string
+  note: string
+}
+
+export type WorkbenchOptions = {
+  accountKey?: string
+  resetKey?: string
+  storageKey?: string | null
+  readOnly?: boolean
+  onNotice?: (message: string) =&gt; void
+}
+
+export type ProductWorkspaceProps = WorkbenchOptions &amp; {
+  customer: boolean
+  initialItems: readonly Item[]
+  owners: readonly string[]
+  notify?: (message: string) =&gt; void
+}
+
+export type TeamSettings = {
+  name: string
+  email: string
+  digest: boolean
+  mentions: boolean
+  role: string
+}
+
+export type TeamWorkspaceProps = WorkbenchOptions &amp; {
+  initialTeam: TeamSettings
+  notify?: (message: string) =&gt; void
+}
+
+export type LocalDocument&lt;T&gt; = {
+  value: T
+  condition: Condition
+  savedAt: string | null
+  commit: (data: T) =&gt; boolean
+  reset: () =&gt; boolean
+}
+```
+
+## 설치 파일
+
+- @components/nfunction/example-workflows-2/TeamWorkspaceExample.tsx
+- @components/nfunction/example-workflows-2/workbench-shared.tsx
+- @components/nfunction/example-workflows-2/WorkbenchField.tsx
+- @components/nfunction/example-workflows-2/WorkbenchStorageBar.tsx
+- @components/nfunction/example-workflows-2/workbench-document.ts
+- @components/nfunction/example-workflows-2/workbench-select-value.ts
+- @components/nfunction/example-workflows-2/workbench-example.css
+- @components/nfunction/example-workflows-2/team-workspace.samples.json
+- @components/nfunction/example-workflows-2/team-workspace.schema.json
+
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).
+</pre></article></html>

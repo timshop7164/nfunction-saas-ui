@@ -1,0 +1,1106 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>분석 리포트 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 분석 리포트
+
+ID: analytics-report
+
+기간·지표 비교와 차트·상세 데이터·CSV를 연결합니다.
+
+## 설치
+
+React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+
+```
+npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/analytics-report.json
+```
+
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/analytics-report.json
+
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+
+## 사용 예제
+
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+
+### Example.tsx
+
+설치 위치: @components/nfunction/analytics-report/Example.tsx
+
+```
+&quot;use client&quot;
+
+import sampleData from &quot;./analytics-report.samples.json&quot;
+
+import { useState } from 'react'
+import { SaasAnalyticsReport, type SaasAnalyticsQuery } from '@/components/saas-ui-lab/analytics-report'
+
+export default function AnalyticsExample() {
+  const [query,setQuery]=useState&lt;SaasAnalyticsQuery&gt;({period:'7d',metric:'visits',segment:'',compare:true})
+  const current=sampleData.current as Record&lt;string,typeof sampleData.current['7d']&gt;
+  const previous=sampleData.previous as typeof current
+  // Replace both datasets when your API query succeeds. Do not fabricate a baseline.
+  return &lt;SaasAnalyticsReport title={&quot;분석 리포트&quot;} rows={current[query.period]??[]} previousRows={previous[query.period]??[]} query={query} onQueryChange={setQuery} periods={sampleData.periods}/&gt;
+}
+
+```
+
+### analytics-report.samples.json
+
+설치 위치: @components/nfunction/analytics-report/analytics-report.samples.json
+
+```
+{
+  &quot;periods&quot;: [
+    {
+      &quot;id&quot;: &quot;7d&quot;,
+      &quot;label&quot;: &quot;최근 7일&quot;
+    },
+    {
+      &quot;id&quot;: &quot;30d&quot;,
+      &quot;label&quot;: &quot;최근 30일&quot;
+    },
+    {
+      &quot;id&quot;: &quot;90d&quot;,
+      &quot;label&quot;: &quot;최근 90일&quot;
+    }
+  ],
+  &quot;current&quot;: {
+    &quot;7d&quot;: [
+      {
+        &quot;id&quot;: &quot;7-6-0&quot;,
+        &quot;date&quot;: &quot;2026-11-05&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 127,
+        &quot;conversions&quot;: 8,
+        &quot;revenue&quot;: 53340
+      },
+      {
+        &quot;id&quot;: &quot;7-6-1&quot;,
+        &quot;date&quot;: &quot;2026-11-05&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 162,
+        &quot;conversions&quot;: 10,
+        &quot;revenue&quot;: 68040
+      },
+      {
+        &quot;id&quot;: &quot;7-5-0&quot;,
+        &quot;date&quot;: &quot;2026-11-06&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 134,
+        &quot;conversions&quot;: 8,
+        &quot;revenue&quot;: 56280
+      },
+      {
+        &quot;id&quot;: &quot;7-5-1&quot;,
+        &quot;date&quot;: &quot;2026-11-06&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 169,
+        &quot;conversions&quot;: 10,
+        &quot;revenue&quot;: 70980
+      },
+      {
+        &quot;id&quot;: &quot;7-4-0&quot;,
+        &quot;date&quot;: &quot;2026-11-07&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 141,
+        &quot;conversions&quot;: 8,
+        &quot;revenue&quot;: 59220
+      },
+      {
+        &quot;id&quot;: &quot;7-4-1&quot;,
+        &quot;date&quot;: &quot;2026-11-07&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 176,
+        &quot;conversions&quot;: 11,
+        &quot;revenue&quot;: 73920
+      },
+      {
+        &quot;id&quot;: &quot;7-3-0&quot;,
+        &quot;date&quot;: &quot;2026-11-08&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 148,
+        &quot;conversions&quot;: 9,
+        &quot;revenue&quot;: 62160
+      },
+      {
+        &quot;id&quot;: &quot;7-3-1&quot;,
+        &quot;date&quot;: &quot;2026-11-08&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 183,
+        &quot;conversions&quot;: 11,
+        &quot;revenue&quot;: 76860
+      },
+      {
+        &quot;id&quot;: &quot;7-2-0&quot;,
+        &quot;date&quot;: &quot;2026-11-09&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 155,
+        &quot;conversions&quot;: 9,
+        &quot;revenue&quot;: 65100
+      },
+      {
+        &quot;id&quot;: &quot;7-2-1&quot;,
+        &quot;date&quot;: &quot;2026-11-09&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 190,
+        &quot;conversions&quot;: 11,
+        &quot;revenue&quot;: 79800
+      },
+      {
+        &quot;id&quot;: &quot;7-1-0&quot;,
+        &quot;date&quot;: &quot;2026-11-10&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 162,
+        &quot;conversions&quot;: 10,
+        &quot;revenue&quot;: 68040
+      },
+      {
+        &quot;id&quot;: &quot;7-1-1&quot;,
+        &quot;date&quot;: &quot;2026-11-10&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 197,
+        &quot;conversions&quot;: 12,
+        &quot;revenue&quot;: 82740
+      },
+      {
+        &quot;id&quot;: &quot;7-0-0&quot;,
+        &quot;date&quot;: &quot;2026-11-11&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 169,
+        &quot;conversions&quot;: 10,
+        &quot;revenue&quot;: 70980
+      },
+      {
+        &quot;id&quot;: &quot;7-0-1&quot;,
+        &quot;date&quot;: &quot;2026-11-11&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 204,
+        &quot;conversions&quot;: 12,
+        &quot;revenue&quot;: 85680
+      }
+    ],
+    &quot;30d&quot;: [
+      {
+        &quot;id&quot;: &quot;30-25-0&quot;,
+        &quot;date&quot;: &quot;2026-10-17&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 310,
+        &quot;conversions&quot;: 19,
+        &quot;revenue&quot;: 130200
+      },
+      {
+        &quot;id&quot;: &quot;30-25-1&quot;,
+        &quot;date&quot;: &quot;2026-10-17&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 380,
+        &quot;conversions&quot;: 23,
+        &quot;revenue&quot;: 159600
+      },
+      {
+        &quot;id&quot;: &quot;30-20-0&quot;,
+        &quot;date&quot;: &quot;2026-10-22&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 380,
+        &quot;conversions&quot;: 23,
+        &quot;revenue&quot;: 159600
+      },
+      {
+        &quot;id&quot;: &quot;30-20-1&quot;,
+        &quot;date&quot;: &quot;2026-10-22&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 450,
+        &quot;conversions&quot;: 27,
+        &quot;revenue&quot;: 189000
+      },
+      {
+        &quot;id&quot;: &quot;30-15-0&quot;,
+        &quot;date&quot;: &quot;2026-10-27&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 450,
+        &quot;conversions&quot;: 27,
+        &quot;revenue&quot;: 189000
+      },
+      {
+        &quot;id&quot;: &quot;30-15-1&quot;,
+        &quot;date&quot;: &quot;2026-10-27&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 520,
+        &quot;conversions&quot;: 31,
+        &quot;revenue&quot;: 218400
+      },
+      {
+        &quot;id&quot;: &quot;30-10-0&quot;,
+        &quot;date&quot;: &quot;2026-11-01&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 520,
+        &quot;conversions&quot;: 31,
+        &quot;revenue&quot;: 218400
+      },
+      {
+        &quot;id&quot;: &quot;30-10-1&quot;,
+        &quot;date&quot;: &quot;2026-11-01&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 590,
+        &quot;conversions&quot;: 35,
+        &quot;revenue&quot;: 247800
+      },
+      {
+        &quot;id&quot;: &quot;30-5-0&quot;,
+        &quot;date&quot;: &quot;2026-11-06&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 590,
+        &quot;conversions&quot;: 35,
+        &quot;revenue&quot;: 247800
+      },
+      {
+        &quot;id&quot;: &quot;30-5-1&quot;,
+        &quot;date&quot;: &quot;2026-11-06&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 660,
+        &quot;conversions&quot;: 40,
+        &quot;revenue&quot;: 277200
+      },
+      {
+        &quot;id&quot;: &quot;30-0-0&quot;,
+        &quot;date&quot;: &quot;2026-11-11&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 660,
+        &quot;conversions&quot;: 40,
+        &quot;revenue&quot;: 277200
+      },
+      {
+        &quot;id&quot;: &quot;30-0-1&quot;,
+        &quot;date&quot;: &quot;2026-11-11&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 730,
+        &quot;conversions&quot;: 44,
+        &quot;revenue&quot;: 306600
+      }
+    ],
+    &quot;90d&quot;: [
+      {
+        &quot;id&quot;: &quot;90-80-0&quot;,
+        &quot;date&quot;: &quot;2026-08-23&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 570,
+        &quot;conversions&quot;: 34,
+        &quot;revenue&quot;: 239400
+      },
+      {
+        &quot;id&quot;: &quot;90-80-1&quot;,
+        &quot;date&quot;: &quot;2026-08-23&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 675,
+        &quot;conversions&quot;: 41,
+        &quot;revenue&quot;: 283500
+      },
+      {
+        &quot;id&quot;: &quot;90-70-0&quot;,
+        &quot;date&quot;: &quot;2026-09-02&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 780,
+        &quot;conversions&quot;: 47,
+        &quot;revenue&quot;: 327600
+      },
+      {
+        &quot;id&quot;: &quot;90-70-1&quot;,
+        &quot;date&quot;: &quot;2026-09-02&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 885,
+        &quot;conversions&quot;: 53,
+        &quot;revenue&quot;: 371700
+      },
+      {
+        &quot;id&quot;: &quot;90-60-0&quot;,
+        &quot;date&quot;: &quot;2026-09-12&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 990,
+        &quot;conversions&quot;: 59,
+        &quot;revenue&quot;: 415800
+      },
+      {
+        &quot;id&quot;: &quot;90-60-1&quot;,
+        &quot;date&quot;: &quot;2026-09-12&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 1095,
+        &quot;conversions&quot;: 66,
+        &quot;revenue&quot;: 459900
+      },
+      {
+        &quot;id&quot;: &quot;90-50-0&quot;,
+        &quot;date&quot;: &quot;2026-09-22&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 1200,
+        &quot;conversions&quot;: 72,
+        &quot;revenue&quot;: 504000
+      },
+      {
+        &quot;id&quot;: &quot;90-50-1&quot;,
+        &quot;date&quot;: &quot;2026-09-22&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 1305,
+        &quot;conversions&quot;: 78,
+        &quot;revenue&quot;: 548100
+      },
+      {
+        &quot;id&quot;: &quot;90-40-0&quot;,
+        &quot;date&quot;: &quot;2026-10-02&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 1410,
+        &quot;conversions&quot;: 85,
+        &quot;revenue&quot;: 592200
+      },
+      {
+        &quot;id&quot;: &quot;90-40-1&quot;,
+        &quot;date&quot;: &quot;2026-10-02&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 1515,
+        &quot;conversions&quot;: 91,
+        &quot;revenue&quot;: 636300
+      },
+      {
+        &quot;id&quot;: &quot;90-30-0&quot;,
+        &quot;date&quot;: &quot;2026-10-12&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 1620,
+        &quot;conversions&quot;: 97,
+        &quot;revenue&quot;: 680400
+      },
+      {
+        &quot;id&quot;: &quot;90-30-1&quot;,
+        &quot;date&quot;: &quot;2026-10-12&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 1725,
+        &quot;conversions&quot;: 104,
+        &quot;revenue&quot;: 724500
+      },
+      {
+        &quot;id&quot;: &quot;90-20-0&quot;,
+        &quot;date&quot;: &quot;2026-10-22&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 1830,
+        &quot;conversions&quot;: 110,
+        &quot;revenue&quot;: 768600
+      },
+      {
+        &quot;id&quot;: &quot;90-20-1&quot;,
+        &quot;date&quot;: &quot;2026-10-22&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 1935,
+        &quot;conversions&quot;: 116,
+        &quot;revenue&quot;: 812700
+      },
+      {
+        &quot;id&quot;: &quot;90-10-0&quot;,
+        &quot;date&quot;: &quot;2026-11-01&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 2040,
+        &quot;conversions&quot;: 122,
+        &quot;revenue&quot;: 856800
+      },
+      {
+        &quot;id&quot;: &quot;90-10-1&quot;,
+        &quot;date&quot;: &quot;2026-11-01&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 2145,
+        &quot;conversions&quot;: 129,
+        &quot;revenue&quot;: 900900
+      },
+      {
+        &quot;id&quot;: &quot;90-0-0&quot;,
+        &quot;date&quot;: &quot;2026-11-11&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 2250,
+        &quot;conversions&quot;: 135,
+        &quot;revenue&quot;: 945000
+      },
+      {
+        &quot;id&quot;: &quot;90-0-1&quot;,
+        &quot;date&quot;: &quot;2026-11-11&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 2355,
+        &quot;conversions&quot;: 141,
+        &quot;revenue&quot;: 989100
+      }
+    ]
+  },
+  &quot;previous&quot;: {
+    &quot;7d&quot;: [
+      {
+        &quot;id&quot;: &quot;prev-7-6-0&quot;,
+        &quot;date&quot;: &quot;2026-10-29&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 104,
+        &quot;conversions&quot;: 7,
+        &quot;revenue&quot;: 45339
+      },
+      {
+        &quot;id&quot;: &quot;prev-7-6-1&quot;,
+        &quot;date&quot;: &quot;2026-10-29&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 133,
+        &quot;conversions&quot;: 9,
+        &quot;revenue&quot;: 57834
+      },
+      {
+        &quot;id&quot;: &quot;prev-7-5-0&quot;,
+        &quot;date&quot;: &quot;2026-10-30&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 110,
+        &quot;conversions&quot;: 7,
+        &quot;revenue&quot;: 47838
+      },
+      {
+        &quot;id&quot;: &quot;prev-7-5-1&quot;,
+        &quot;date&quot;: &quot;2026-10-30&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 139,
+        &quot;conversions&quot;: 9,
+        &quot;revenue&quot;: 60333
+      },
+      {
+        &quot;id&quot;: &quot;prev-7-4-0&quot;,
+        &quot;date&quot;: &quot;2026-10-31&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 116,
+        &quot;conversions&quot;: 7,
+        &quot;revenue&quot;: 50337
+      },
+      {
+        &quot;id&quot;: &quot;prev-7-4-1&quot;,
+        &quot;date&quot;: &quot;2026-10-31&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 144,
+        &quot;conversions&quot;: 10,
+        &quot;revenue&quot;: 62832
+      },
+      {
+        &quot;id&quot;: &quot;prev-7-3-0&quot;,
+        &quot;date&quot;: &quot;2026-11-01&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 121,
+        &quot;conversions&quot;: 8,
+        &quot;revenue&quot;: 52836
+      },
+      {
+        &quot;id&quot;: &quot;prev-7-3-1&quot;,
+        &quot;date&quot;: &quot;2026-11-01&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 150,
+        &quot;conversions&quot;: 10,
+        &quot;revenue&quot;: 65331
+      },
+      {
+        &quot;id&quot;: &quot;prev-7-2-0&quot;,
+        &quot;date&quot;: &quot;2026-11-02&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 127,
+        &quot;conversions&quot;: 8,
+        &quot;revenue&quot;: 55335
+      },
+      {
+        &quot;id&quot;: &quot;prev-7-2-1&quot;,
+        &quot;date&quot;: &quot;2026-11-02&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 156,
+        &quot;conversions&quot;: 10,
+        &quot;revenue&quot;: 67830
+      },
+      {
+        &quot;id&quot;: &quot;prev-7-1-0&quot;,
+        &quot;date&quot;: &quot;2026-11-03&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 133,
+        &quot;conversions&quot;: 9,
+        &quot;revenue&quot;: 57834
+      },
+      {
+        &quot;id&quot;: &quot;prev-7-1-1&quot;,
+        &quot;date&quot;: &quot;2026-11-03&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 162,
+        &quot;conversions&quot;: 11,
+        &quot;revenue&quot;: 70329
+      },
+      {
+        &quot;id&quot;: &quot;prev-7-0-0&quot;,
+        &quot;date&quot;: &quot;2026-11-04&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 139,
+        &quot;conversions&quot;: 9,
+        &quot;revenue&quot;: 60333
+      },
+      {
+        &quot;id&quot;: &quot;prev-7-0-1&quot;,
+        &quot;date&quot;: &quot;2026-11-04&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 167,
+        &quot;conversions&quot;: 11,
+        &quot;revenue&quot;: 72828
+      }
+    ],
+    &quot;30d&quot;: [
+      {
+        &quot;id&quot;: &quot;prev-30-25-0&quot;,
+        &quot;date&quot;: &quot;2026-09-17&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 254,
+        &quot;conversions&quot;: 17,
+        &quot;revenue&quot;: 110670
+      },
+      {
+        &quot;id&quot;: &quot;prev-30-25-1&quot;,
+        &quot;date&quot;: &quot;2026-09-17&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 312,
+        &quot;conversions&quot;: 21,
+        &quot;revenue&quot;: 135660
+      },
+      {
+        &quot;id&quot;: &quot;prev-30-20-0&quot;,
+        &quot;date&quot;: &quot;2026-09-22&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 312,
+        &quot;conversions&quot;: 21,
+        &quot;revenue&quot;: 135660
+      },
+      {
+        &quot;id&quot;: &quot;prev-30-20-1&quot;,
+        &quot;date&quot;: &quot;2026-09-22&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 369,
+        &quot;conversions&quot;: 24,
+        &quot;revenue&quot;: 160650
+      },
+      {
+        &quot;id&quot;: &quot;prev-30-15-0&quot;,
+        &quot;date&quot;: &quot;2026-09-27&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 369,
+        &quot;conversions&quot;: 24,
+        &quot;revenue&quot;: 160650
+      },
+      {
+        &quot;id&quot;: &quot;prev-30-15-1&quot;,
+        &quot;date&quot;: &quot;2026-09-27&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 426,
+        &quot;conversions&quot;: 28,
+        &quot;revenue&quot;: 185640
+      },
+      {
+        &quot;id&quot;: &quot;prev-30-10-0&quot;,
+        &quot;date&quot;: &quot;2026-10-02&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 426,
+        &quot;conversions&quot;: 28,
+        &quot;revenue&quot;: 185640
+      },
+      {
+        &quot;id&quot;: &quot;prev-30-10-1&quot;,
+        &quot;date&quot;: &quot;2026-10-02&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 484,
+        &quot;conversions&quot;: 32,
+        &quot;revenue&quot;: 210630
+      },
+      {
+        &quot;id&quot;: &quot;prev-30-5-0&quot;,
+        &quot;date&quot;: &quot;2026-10-07&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 484,
+        &quot;conversions&quot;: 32,
+        &quot;revenue&quot;: 210630
+      },
+      {
+        &quot;id&quot;: &quot;prev-30-5-1&quot;,
+        &quot;date&quot;: &quot;2026-10-07&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 541,
+        &quot;conversions&quot;: 36,
+        &quot;revenue&quot;: 235620
+      },
+      {
+        &quot;id&quot;: &quot;prev-30-0-0&quot;,
+        &quot;date&quot;: &quot;2026-10-12&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 541,
+        &quot;conversions&quot;: 36,
+        &quot;revenue&quot;: 235620
+      },
+      {
+        &quot;id&quot;: &quot;prev-30-0-1&quot;,
+        &quot;date&quot;: &quot;2026-10-12&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 599,
+        &quot;conversions&quot;: 40,
+        &quot;revenue&quot;: 260610
+      }
+    ],
+    &quot;90d&quot;: [
+      {
+        &quot;id&quot;: &quot;prev-90-80-0&quot;,
+        &quot;date&quot;: &quot;2026-05-25&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 467,
+        &quot;conversions&quot;: 31,
+        &quot;revenue&quot;: 203490
+      },
+      {
+        &quot;id&quot;: &quot;prev-90-80-1&quot;,
+        &quot;date&quot;: &quot;2026-05-25&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 554,
+        &quot;conversions&quot;: 37,
+        &quot;revenue&quot;: 240975
+      },
+      {
+        &quot;id&quot;: &quot;prev-90-70-0&quot;,
+        &quot;date&quot;: &quot;2026-06-04&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 640,
+        &quot;conversions&quot;: 42,
+        &quot;revenue&quot;: 278460
+      },
+      {
+        &quot;id&quot;: &quot;prev-90-70-1&quot;,
+        &quot;date&quot;: &quot;2026-06-04&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 726,
+        &quot;conversions&quot;: 48,
+        &quot;revenue&quot;: 315945
+      },
+      {
+        &quot;id&quot;: &quot;prev-90-60-0&quot;,
+        &quot;date&quot;: &quot;2026-06-14&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 812,
+        &quot;conversions&quot;: 53,
+        &quot;revenue&quot;: 353430
+      },
+      {
+        &quot;id&quot;: &quot;prev-90-60-1&quot;,
+        &quot;date&quot;: &quot;2026-06-14&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 898,
+        &quot;conversions&quot;: 59,
+        &quot;revenue&quot;: 390915
+      },
+      {
+        &quot;id&quot;: &quot;prev-90-50-0&quot;,
+        &quot;date&quot;: &quot;2026-06-24&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 984,
+        &quot;conversions&quot;: 65,
+        &quot;revenue&quot;: 428400
+      },
+      {
+        &quot;id&quot;: &quot;prev-90-50-1&quot;,
+        &quot;date&quot;: &quot;2026-06-24&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 1070,
+        &quot;conversions&quot;: 70,
+        &quot;revenue&quot;: 465885
+      },
+      {
+        &quot;id&quot;: &quot;prev-90-40-0&quot;,
+        &quot;date&quot;: &quot;2026-07-04&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 1156,
+        &quot;conversions&quot;: 77,
+        &quot;revenue&quot;: 503370
+      },
+      {
+        &quot;id&quot;: &quot;prev-90-40-1&quot;,
+        &quot;date&quot;: &quot;2026-07-04&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 1242,
+        &quot;conversions&quot;: 82,
+        &quot;revenue&quot;: 540855
+      },
+      {
+        &quot;id&quot;: &quot;prev-90-30-0&quot;,
+        &quot;date&quot;: &quot;2026-07-14&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 1328,
+        &quot;conversions&quot;: 87,
+        &quot;revenue&quot;: 578340
+      },
+      {
+        &quot;id&quot;: &quot;prev-90-30-1&quot;,
+        &quot;date&quot;: &quot;2026-07-14&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 1415,
+        &quot;conversions&quot;: 94,
+        &quot;revenue&quot;: 615825
+      },
+      {
+        &quot;id&quot;: &quot;prev-90-20-0&quot;,
+        &quot;date&quot;: &quot;2026-07-24&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 1501,
+        &quot;conversions&quot;: 99,
+        &quot;revenue&quot;: 653310
+      },
+      {
+        &quot;id&quot;: &quot;prev-90-20-1&quot;,
+        &quot;date&quot;: &quot;2026-07-24&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 1587,
+        &quot;conversions&quot;: 104,
+        &quot;revenue&quot;: 690795
+      },
+      {
+        &quot;id&quot;: &quot;prev-90-10-0&quot;,
+        &quot;date&quot;: &quot;2026-08-03&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 1673,
+        &quot;conversions&quot;: 110,
+        &quot;revenue&quot;: 728280
+      },
+      {
+        &quot;id&quot;: &quot;prev-90-10-1&quot;,
+        &quot;date&quot;: &quot;2026-08-03&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 1759,
+        &quot;conversions&quot;: 116,
+        &quot;revenue&quot;: 765765
+      },
+      {
+        &quot;id&quot;: &quot;prev-90-0-0&quot;,
+        &quot;date&quot;: &quot;2026-08-13&quot;,
+        &quot;segment&quot;: &quot;Organic&quot;,
+        &quot;visits&quot;: 1845,
+        &quot;conversions&quot;: 122,
+        &quot;revenue&quot;: 803250
+      },
+      {
+        &quot;id&quot;: &quot;prev-90-0-1&quot;,
+        &quot;date&quot;: &quot;2026-08-13&quot;,
+        &quot;segment&quot;: &quot;Referral&quot;,
+        &quot;visits&quot;: 1931,
+        &quot;conversions&quot;: 127,
+        &quot;revenue&quot;: 840735
+      }
+    ]
+  }
+}
+
+```
+
+### analytics-report.schema.json
+
+설치 위치: @components/nfunction/analytics-report/analytics-report.schema.json
+
+```
+{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;title&quot;: &quot;analytics-report sample data&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;periods&quot;,
+    &quot;current&quot;,
+    &quot;previous&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;periods&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;additionalProperties&quot;: false,
+        &quot;required&quot;: [
+          &quot;id&quot;,
+          &quot;label&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;id&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;label&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          }
+        }
+      }
+    },
+    &quot;current&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;additionalProperties&quot;: false,
+      &quot;required&quot;: [
+        &quot;7d&quot;,
+        &quot;30d&quot;,
+        &quot;90d&quot;
+      ],
+      &quot;properties&quot;: {
+        &quot;7d&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;additionalProperties&quot;: false,
+            &quot;required&quot;: [
+              &quot;id&quot;,
+              &quot;date&quot;,
+              &quot;segment&quot;,
+              &quot;visits&quot;,
+              &quot;conversions&quot;,
+              &quot;revenue&quot;
+            ],
+            &quot;properties&quot;: {
+              &quot;id&quot;: {
+                &quot;type&quot;: &quot;string&quot;
+              },
+              &quot;date&quot;: {
+                &quot;type&quot;: &quot;string&quot;
+              },
+              &quot;segment&quot;: {
+                &quot;type&quot;: &quot;string&quot;
+              },
+              &quot;visits&quot;: {
+                &quot;type&quot;: &quot;number&quot;
+              },
+              &quot;conversions&quot;: {
+                &quot;type&quot;: &quot;number&quot;
+              },
+              &quot;revenue&quot;: {
+                &quot;type&quot;: &quot;number&quot;
+              }
+            }
+          }
+        },
+        &quot;30d&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;additionalProperties&quot;: false,
+            &quot;required&quot;: [
+              &quot;id&quot;,
+              &quot;date&quot;,
+              &quot;segment&quot;,
+              &quot;visits&quot;,
+              &quot;conversions&quot;,
+              &quot;revenue&quot;
+            ],
+            &quot;properties&quot;: {
+              &quot;id&quot;: {
+                &quot;type&quot;: &quot;string&quot;
+              },
+              &quot;date&quot;: {
+                &quot;type&quot;: &quot;string&quot;
+              },
+              &quot;segment&quot;: {
+                &quot;type&quot;: &quot;string&quot;
+              },
+              &quot;visits&quot;: {
+                &quot;type&quot;: &quot;number&quot;
+              },
+              &quot;conversions&quot;: {
+                &quot;type&quot;: &quot;number&quot;
+              },
+              &quot;revenue&quot;: {
+                &quot;type&quot;: &quot;number&quot;
+              }
+            }
+          }
+        },
+        &quot;90d&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;additionalProperties&quot;: false,
+            &quot;required&quot;: [
+              &quot;id&quot;,
+              &quot;date&quot;,
+              &quot;segment&quot;,
+              &quot;visits&quot;,
+              &quot;conversions&quot;,
+              &quot;revenue&quot;
+            ],
+            &quot;properties&quot;: {
+              &quot;id&quot;: {
+                &quot;type&quot;: &quot;string&quot;
+              },
+              &quot;date&quot;: {
+                &quot;type&quot;: &quot;string&quot;
+              },
+              &quot;segment&quot;: {
+                &quot;type&quot;: &quot;string&quot;
+              },
+              &quot;visits&quot;: {
+                &quot;type&quot;: &quot;number&quot;
+              },
+              &quot;conversions&quot;: {
+                &quot;type&quot;: &quot;number&quot;
+              },
+              &quot;revenue&quot;: {
+                &quot;type&quot;: &quot;number&quot;
+              }
+            }
+          }
+        }
+      }
+    },
+    &quot;previous&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;additionalProperties&quot;: false,
+      &quot;required&quot;: [
+        &quot;7d&quot;,
+        &quot;30d&quot;,
+        &quot;90d&quot;
+      ],
+      &quot;properties&quot;: {
+        &quot;7d&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;additionalProperties&quot;: false,
+            &quot;required&quot;: [
+              &quot;id&quot;,
+              &quot;date&quot;,
+              &quot;segment&quot;,
+              &quot;visits&quot;,
+              &quot;conversions&quot;,
+              &quot;revenue&quot;
+            ],
+            &quot;properties&quot;: {
+              &quot;id&quot;: {
+                &quot;type&quot;: &quot;string&quot;
+              },
+              &quot;date&quot;: {
+                &quot;type&quot;: &quot;string&quot;
+              },
+              &quot;segment&quot;: {
+                &quot;type&quot;: &quot;string&quot;
+              },
+              &quot;visits&quot;: {
+                &quot;type&quot;: &quot;number&quot;
+              },
+              &quot;conversions&quot;: {
+                &quot;type&quot;: &quot;number&quot;
+              },
+              &quot;revenue&quot;: {
+                &quot;type&quot;: &quot;number&quot;
+              }
+            }
+          }
+        },
+        &quot;30d&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;additionalProperties&quot;: false,
+            &quot;required&quot;: [
+              &quot;id&quot;,
+              &quot;date&quot;,
+              &quot;segment&quot;,
+              &quot;visits&quot;,
+              &quot;conversions&quot;,
+              &quot;revenue&quot;
+            ],
+            &quot;properties&quot;: {
+              &quot;id&quot;: {
+                &quot;type&quot;: &quot;string&quot;
+              },
+              &quot;date&quot;: {
+                &quot;type&quot;: &quot;string&quot;
+              },
+              &quot;segment&quot;: {
+                &quot;type&quot;: &quot;string&quot;
+              },
+              &quot;visits&quot;: {
+                &quot;type&quot;: &quot;number&quot;
+              },
+              &quot;conversions&quot;: {
+                &quot;type&quot;: &quot;number&quot;
+              },
+              &quot;revenue&quot;: {
+                &quot;type&quot;: &quot;number&quot;
+              }
+            }
+          }
+        },
+        &quot;90d&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;additionalProperties&quot;: false,
+            &quot;required&quot;: [
+              &quot;id&quot;,
+              &quot;date&quot;,
+              &quot;segment&quot;,
+              &quot;visits&quot;,
+              &quot;conversions&quot;,
+              &quot;revenue&quot;
+            ],
+            &quot;properties&quot;: {
+              &quot;id&quot;: {
+                &quot;type&quot;: &quot;string&quot;
+              },
+              &quot;date&quot;: {
+                &quot;type&quot;: &quot;string&quot;
+              },
+              &quot;segment&quot;: {
+                &quot;type&quot;: &quot;string&quot;
+              },
+              &quot;visits&quot;: {
+                &quot;type&quot;: &quot;number&quot;
+              },
+              &quot;conversions&quot;: {
+                &quot;type&quot;: &quot;number&quot;
+              },
+              &quot;revenue&quot;: {
+                &quot;type&quot;: &quot;number&quot;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+```
+
+## Props 및 사용 계약
+
+```
+export type SaasAnalyticsRow = {
+  id: string
+  date: string
+  segment: string
+  visits: number
+  conversions: number
+  revenue: number
+}
+
+export type SaasAnalyticsQuery = {
+  period: string
+  metric: 'visits' | 'conversions' | 'revenue'
+  segment: string
+  compare: boolean
+}
+
+export type SaasAnalyticsReportProps = {
+  rows: readonly SaasAnalyticsRow[]
+  previousRows?: readonly SaasAnalyticsRow[]
+  query: SaasAnalyticsQuery
+  onQueryChange?: (query: SaasAnalyticsQuery) =&gt; void
+  onRefresh?: () =&gt; Promise&lt;void&gt; | void
+  periods?: readonly { id: string; label: string }[]
+  loading?: boolean
+  error?: string
+  onRetry?: () =&gt; void
+  title?: string
+  className?: string
+}
+```
+
+## 설치 파일
+
+- @components/saas-ui-lab/analytics-report.tsx
+- @components/saas-ui-lab/analytics-report.css
+- @components/nfunction/analytics-report/Example.tsx
+- @components/nfunction/analytics-report/analytics-report.samples.json
+- @components/nfunction/analytics-report/analytics-report.schema.json
+
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).
+</pre></article></html>

@@ -1,0 +1,838 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>파일 업로드 · 오류 상태 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 파일 업로드 · 오류 상태
+
+ID: example-uploads-3
+
+File Upload 자료를 더하는 순간에도 명확한 피드백. upload attachment file image 파일 업로드 첨부 이미지 드래그 삭제 용량 형식
+
+## 설치
+
+React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+
+```
+npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-uploads-3.json
+```
+
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-uploads-3.json
+
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+
+## 사용 예제
+
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+
+### UploadErrorsExample.tsx
+
+설치 위치: @components/nfunction/example-uploads-3/UploadErrorsExample.tsx
+
+```
+&quot;use client&quot;
+
+/** 파일 업로드 · 오류 상태
+ * UploadErrorsExample.tsx는 선택한 예제 하나의 진입 파일입니다.
+ * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
+ */
+
+import { UploadView, type UploadProps } from &quot;./upload-shared&quot;
+import sampleData from &quot;./upload-errors.samples.json&quot;
+export { UploadActionError } from &quot;./upload-shared&quot;
+export type { UploadProps } from &quot;./upload-shared&quot;
+export default function UploadErrorsExample(props: UploadProps = {}) {
+  return (
+    &lt;UploadView
+      {...props}
+      title=&quot;문제가 생겨도 다음 행동은 분명하게.&quot;
+      description={sampleData.description}
+      multiple={false}
+      imagesOnly={false}
+      showErrorExamples={true}
+    /&gt;
+  )
+}
+
+```
+
+### upload-shared.tsx
+
+설치 위치: @components/nfunction/example-uploads-3/upload-shared.tsx
+
+```
+&quot;use client&quot;
+
+import { FormFeedback } from &quot;@/components/ui/form-feedback&quot;
+import { useCallback, useEffect, useId, useRef, useState } from &quot;react&quot;
+import { UploadCloud, FileText, X } from &quot;lucide-react&quot;
+import { Button } from &quot;@/components/ui/button&quot;
+import { Input } from &quot;@/components/ui/input&quot;
+import { UploadExampleFrame } from &quot;./UploadExampleFrame&quot;
+
+export type UploadRequestContext = { signal: AbortSignal }
+/** 사용자에게 공개해도 되는 오류만 이 타입으로 전달하세요. */
+export class UploadActionError extends Error {}
+
+/** 중복 실행을 막고 취소·화면 해제 후 도착한 결과를 무시합니다. */
+export function useUploadRequest(disabled = false, resourceKey = &quot;&quot;) {
+  const active = useRef&lt;AbortController | null&gt;(null)
+  const mounted = useRef(false)
+  const [status, setStatus] = useState&lt;
+    &quot;idle&quot; | &quot;loading&quot; | &quot;error&quot; | &quot;success&quot;
+  &gt;(&quot;idle&quot;)
+  const [error, setError] = useState(&quot;&quot;)
+  const cancel = useCallback(() =&gt; {
+    active.current?.abort()
+    active.current = null
+    if (mounted.current) {
+      setStatus(&quot;idle&quot;)
+      setError(&quot;&quot;)
+    }
+  }, [])
+  useEffect(() =&gt; {
+    mounted.current = true
+    return () =&gt; {
+      mounted.current = false
+      active.current?.abort()
+      active.current = null
+    }
+  }, [])
+  useEffect(() =&gt; {
+    cancel()
+  }, [disabled, resourceKey, cancel])
+  async function run(
+    task: (context: UploadRequestContext) =&gt; Promise&lt;void&gt; | void,
+    success?: () =&gt; void,
+  ) {
+    if (disabled || active.current || !mounted.current) return
+    const controller = new AbortController()
+    active.current = controller
+    setStatus(&quot;loading&quot;)
+    setError(&quot;&quot;)
+    try {
+      await task({ signal: controller.signal })
+      if (
+        controller.signal.aborted ||
+        !mounted.current ||
+        active.current !== controller
+      )
+        return
+      active.current = null
+      setStatus(&quot;success&quot;)
+      success?.()
+    } catch (failure) {
+      if (
+        controller.signal.aborted ||
+        !mounted.current ||
+        active.current !== controller
+      )
+        return
+      active.current = null
+      setError(
+        failure instanceof UploadActionError
+          ? failure.message
+          : &quot;처리하지 못했습니다. 잠시 후 다시 시도해 주세요.&quot;,
+      )
+      setStatus(&quot;error&quot;)
+    }
+  }
+  return { status, error, busy: status === &quot;loading&quot;, run, cancel }
+}
+
+export type UploadProps = {
+  onUpload?: (
+    files: readonly File[],
+    context: UploadRequestContext,
+  ) =&gt; Promise&lt;void&gt; | void
+  onFilesChange?: (files: readonly File[]) =&gt; void
+  accountKey?: string
+  resetKey?: string
+  disabled?: boolean
+}
+export const uploadMaxSize = 5 * 1024 * 1024
+const allowed: Record&lt;string, string&gt; = {
+  png: &quot;image/png&quot;,
+  jpg: &quot;image/jpeg&quot;,
+  jpeg: &quot;image/jpeg&quot;,
+  webp: &quot;image/webp&quot;,
+  pdf: &quot;application/pdf&quot;,
+  txt: &quot;text/plain&quot;,
+}
+export function validateUploadFile(
+  file: Pick&lt;File, &quot;name&quot; | &quot;size&quot; | &quot;type&quot;&gt;,
+  imagesOnly = false,
+): string | undefined {
+  if (!file.name.trim()) return &quot;이름이 없는 파일은 추가할 수 없습니다.&quot;
+  if (!Number.isFinite(file.size) || file.size &lt;= 0)
+    return file.name + &quot;: 비어 있거나 잘못된 파일은 추가할 수 없습니다.&quot;
+  if (file.size &gt; uploadMaxSize)
+    return file.name + &quot;: 파일당 5MB 이하로 선택해 주세요.&quot;
+  const extension = file.name.split(&quot;.&quot;).pop()?.toLowerCase() ?? &quot;&quot;,
+    mime = Object.hasOwn(allowed, extension) ? allowed[extension] : undefined
+  if (
+    !mime ||
+    (imagesOnly &amp;&amp; !mime.startsWith(&quot;image/&quot;)) ||
+    (file.type &amp;&amp; file.type !== mime)
+  )
+    return file.name + &quot;: 지원하지 않는 파일 형식입니다.&quot;
+}
+export function uploadSizeText(size: number) {
+  return size &gt;= 1024 * 1024
+    ? (size / (1024 * 1024)).toFixed(1) + &quot; MB&quot;
+    : size === 0
+      ? &quot;0 KB&quot;
+      : Math.max(1, Math.round(size / 1024)) + &quot; KB&quot;
+}
+export function sameUploadFile(
+  a: Pick&lt;File, &quot;name&quot; | &quot;size&quot; | &quot;lastModified&quot;&gt;,
+  b: Pick&lt;File, &quot;name&quot; | &quot;size&quot; | &quot;lastModified&quot;&gt;,
+) {
+  return (
+    a.name === b.name &amp;&amp; a.size === b.size &amp;&amp; a.lastModified === b.lastModified
+  )
+}
+export async function readUploadPreview(file: File, signal: AbortSignal) {
+  const url = URL.createObjectURL(file)
+  try {
+    await new Promise&lt;void&gt;((resolve, reject) =&gt; {
+      const image = new Image()
+      const cleanup = () =&gt; {
+        image.onload = null
+        image.onerror = null
+        signal.removeEventListener(&quot;abort&quot;, abort)
+      }
+      const abort = () =&gt; {
+        cleanup()
+        image.src = &quot;&quot;
+        reject(new Error(&quot;취소&quot;))
+      }
+      image.onload = () =&gt; {
+        cleanup()
+        resolve()
+      }
+      image.onerror = () =&gt; {
+        cleanup()
+        reject(new Error(&quot;이미지를 읽지 못했습니다.&quot;))
+      }
+      if (signal.aborted) {
+        abort()
+        return
+      }
+      signal.addEventListener(&quot;abort&quot;, abort, { once: true })
+      image.src = url
+    })
+    if (signal.aborted) throw new Error(&quot;취소&quot;)
+    return url
+  } catch (error) {
+    URL.revokeObjectURL(url)
+    throw error
+  }
+}
+type UploadEntry = { id: number; file: File; preview?: string }
+export function UploadView({
+  onUpload,
+  onFilesChange,
+  accountKey = &quot;demo&quot;,
+  resetKey = &quot;&quot;,
+  disabled = false,
+  title,
+  description,
+  multiple = false,
+  imagesOnly = false,
+  showErrorExamples = false,
+}: UploadProps &amp; {
+  title: string
+  description: string
+  multiple?: boolean
+  imagesOnly?: boolean
+  showErrorExamples?: boolean
+}) {
+  const id = useId(),
+    input = useRef&lt;HTMLInputElement&gt;(null),
+    select = useRef&lt;HTMLButtonElement&gt;(null),
+    entriesRef = useRef&lt;UploadEntry[]&gt;([]),
+    reader = useRef&lt;AbortController | null&gt;(null),
+    sequence = useRef(0),
+    mounted = useRef(false)
+  const [entries, setEntries] = useState&lt;UploadEntry[]&gt;([]),
+    [errors, setErrors] = useState&lt;string[]&gt;([]),
+    [reading, setReading] = useState(false),
+    [dragging, setDragging] = useState(false),
+    scope = JSON.stringify([accountKey, resetKey]),
+    previousScope = useRef(scope),
+    request = useUploadRequest(disabled, scope),
+    maximum = multiple ? 5 : 1,
+    locked = disabled || reading || request.busy
+  function release(list: UploadEntry[]) {
+    for (const entry of list)
+      if (entry.preview) URL.revokeObjectURL(entry.preview)
+  }
+  function replace(next: UploadEntry[], notify = true) {
+    const kept = new Set(next.map((entry) =&gt; entry.id))
+    release(entriesRef.current.filter((entry) =&gt; !kept.has(entry.id)))
+    entriesRef.current = next
+    setEntries(next)
+    if (notify) onFilesChange?.(next.map((entry) =&gt; entry.file))
+  }
+  function cancelRead() {
+    reader.current?.abort()
+    reader.current = null
+    setReading(false)
+    setDragging(false)
+  }
+  useEffect(() =&gt; {
+    mounted.current = true
+    return () =&gt; {
+      mounted.current = false
+      reader.current?.abort()
+      reader.current = null
+      release(entriesRef.current)
+      entriesRef.current = []
+    }
+  }, [])
+  useEffect(() =&gt; {
+    if (previousScope.current !== scope) {
+      previousScope.current = scope
+      cancelRead()
+      replace([], false)
+      setErrors([])
+    }
+  }, [scope])
+  useEffect(() =&gt; {
+    if (disabled) cancelRead()
+  }, [disabled])
+  async function add(incoming: File[]) {
+    if (disabled || reader.current || request.busy || !incoming.length) return
+    request.cancel()
+    const controller = new AbortController()
+    reader.current = controller
+    setReading(true)
+    setDragging(false)
+    const previous = [...entriesRef.current],
+      accepted = [...previous],
+      created: UploadEntry[] = [],
+      rejected: string[] = []
+    try {
+      for (const file of incoming) {
+        if (controller.signal.aborted) break
+        const problem = validateUploadFile(file, imagesOnly)
+        if (problem) {
+          rejected.push(problem)
+          continue
+        }
+        if (accepted.some((entry) =&gt; sameUploadFile(entry.file, file))) {
+          rejected.push(file.name + &quot;: 이미 추가한 파일입니다.&quot;)
+          continue
+        }
+        if (accepted.length &gt;= maximum) {
+          rejected.push(
+            &quot;최대 &quot; +
+              maximum +
+              &quot;개까지 추가할 수 있습니다. 기존 파일을 삭제한 뒤 다시 선택하세요.&quot;,
+          )
+          break
+        }
+        try {
+          const preview = imagesOnly
+            ? await readUploadPreview(file, controller.signal)
+            : undefined
+          const entry = { id: ++sequence.current, file, preview }
+          created.push(entry)
+          accepted.push(entry)
+        } catch {
+          if (!controller.signal.aborted)
+            rejected.push(
+              file.name +
+                &quot;: 이미지 미리보기를 읽지 못했습니다. 다른 이미지로 다시 선택해 주세요.&quot;,
+            )
+        }
+      }
+      if (
+        controller.signal.aborted ||
+        !mounted.current ||
+        reader.current !== controller
+      ) {
+        release(created)
+        return
+      }
+      replace(accepted)
+      setErrors(rejected)
+    } finally {
+      if (reader.current === controller) {
+        reader.current = null
+        if (mounted.current) setReading(false)
+      }
+    }
+  }
+  function remove(id: number) {
+    if (locked) return
+    request.cancel()
+    replace(entriesRef.current.filter((entry) =&gt; entry.id !== id))
+    setErrors([])
+    select.current?.focus()
+  }
+  function clear() {
+    if (locked) return
+    request.cancel()
+    replace([])
+    setErrors([])
+    select.current?.focus()
+  }
+  function upload() {
+    if (locked || !entriesRef.current.length || !onUpload) return
+    const files = entriesRef.current.map((entry) =&gt; entry.file)
+    void request.run((context) =&gt; onUpload(files, context))
+  }
+  const accept = imagesOnly
+    ? &quot;.png,.jpg,.jpeg,.webp&quot;
+    : &quot;.png,.jpg,.jpeg,.webp,.pdf,.txt&quot;
+  return (
+    &lt;UploadExampleFrame
+      title={title}
+      description={description}
+    &gt;
+      &lt;div
+        className=&quot;sul-upload-dropzone&quot;
+        data-dragging={dragging}
+        aria-busy={reading}
+        onDragOver={(event) =&gt; {
+          event.preventDefault()
+          if (!locked) setDragging(true)
+        }}
+        onDragLeave={(event) =&gt; {
+          if (!event.currentTarget.contains(event.relatedTarget as Node))
+            setDragging(false)
+        }}
+        onDrop={(event) =&gt; {
+          event.preventDefault()
+          void add(Array.from(event.dataTransfer.files))
+        }}
+      &gt;
+        &lt;UploadCloud aria-hidden=&quot;true&quot; /&gt;
+        &lt;strong&gt;
+          {reading
+            ? &quot;파일을 읽고 있어요…&quot;
+            : dragging
+              ? &quot;여기에 놓아 주세요.&quot;
+              : &quot;파일을 끌어다 놓으세요.&quot;}
+        &lt;/strong&gt;
+        &lt;p id={id + &quot;-rules&quot;}&gt;
+          {imagesOnly ? &quot;PNG, JPG, WEBP&quot; : &quot;PNG, JPG, WEBP, PDF, TXT&quot;} · 파일당
+          최대 5MB · 최대 {maximum}개
+        &lt;/p&gt;
+        &lt;Button
+          ref={select}
+          type=&quot;button&quot;
+          variant=&quot;outline&quot;
+          disabled={locked}
+          onClick={() =&gt; input.current?.click()}
+        &gt;
+          파일 선택
+        &lt;/Button&gt;
+        &lt;Input
+          ref={input}
+          hidden
+          type=&quot;file&quot;
+          tabIndex={-1}
+          aria-label=&quot;첨부 파일 선택&quot;
+          aria-describedby={id + &quot;-rules&quot;}
+          accept={accept}
+          multiple={multiple}
+          disabled={locked}
+          onChange={(event) =&gt; {
+            void add(Array.from(event.target.files ?? []))
+            event.target.value = &quot;&quot;
+          }}
+        /&gt;
+      &lt;/div&gt;
+      {showErrorExamples &amp;&amp; (
+        &lt;div className=&quot;sul-upload-tools&quot;&gt;
+          &lt;Button
+            type=&quot;button&quot;
+            variant=&quot;outline&quot;
+            disabled={locked}
+            onClick={() =&gt;
+              setErrors([
+                validateUploadFile({
+                  name: &quot;large-report.pdf&quot;,
+                  size: uploadMaxSize + 1,
+                  type: &quot;application/pdf&quot;,
+                })!,
+              ])
+            }
+          &gt;
+            용량 오류 보기
+          &lt;/Button&gt;
+          &lt;Button
+            type=&quot;button&quot;
+            variant=&quot;outline&quot;
+            disabled={locked}
+            onClick={() =&gt;
+              setErrors([
+                validateUploadFile({
+                  name: &quot;unsupported.exe&quot;,
+                  size: 1024,
+                  type: &quot;application/octet-stream&quot;,
+                })!,
+              ])
+            }
+          &gt;
+            형식 오류 보기
+          &lt;/Button&gt;
+        &lt;/div&gt;
+      )}
+      {errors.length &gt; 0 &amp;&amp; (
+        &lt;FormFeedback
+          tone=&quot;error&quot;
+          title=&quot;파일을 확인해 주세요.&quot;
+          onDismiss={() =&gt; setErrors([])}
+        &gt;
+          {errors.map((error, index) =&gt; (
+            &lt;p key={index}&gt;{error}&lt;/p&gt;
+          ))}
+        &lt;/FormFeedback&gt;
+      )}
+      {entries.length ? (
+        &lt;ul className=&quot;sul-upload-list&quot;&gt;
+          {entries.map((entry) =&gt; (
+            &lt;li key={entry.id}&gt;
+              {entry.preview ? (
+                &lt;img
+                  src={entry.preview}
+                  alt={entry.file.name + &quot; 미리보기&quot;}
+                /&gt;
+              ) : (
+                &lt;FileText aria-hidden=&quot;true&quot; /&gt;
+              )}
+              &lt;div&gt;
+                &lt;strong title={entry.file.name}&gt;{entry.file.name}&lt;/strong&gt;
+                &lt;small&gt;{uploadSizeText(entry.file.size)} · 로컬에 추가됨&lt;/small&gt;
+              &lt;/div&gt;
+              &lt;Button
+                type=&quot;button&quot;
+                variant=&quot;ghost&quot;
+                size=&quot;icon&quot;
+                disabled={locked}
+                aria-label={entry.file.name + &quot; 삭제&quot;}
+                onClick={() =&gt; remove(entry.id)}
+              &gt;
+                &lt;X aria-hidden=&quot;true&quot; /&gt;
+              &lt;/Button&gt;
+            &lt;/li&gt;
+          ))}
+        &lt;/ul&gt;
+      ) : (
+        &lt;p className=&quot;sul-upload-quiet&quot;&gt;아직 추가한 파일이 없어요.&lt;/p&gt;
+      )}
+      &lt;div className=&quot;sul-upload-tools&quot;&gt;
+        &lt;p
+          role=&quot;status&quot;
+          className=&quot;sul-upload-quiet&quot;
+        &gt;
+          {entries.length} / {maximum}개 ·{&quot; &quot;}
+          {uploadSizeText(
+            entries.reduce((sum, entry) =&gt; sum + entry.file.size, 0),
+          )}
+        &lt;/p&gt;
+        &lt;Button
+          type=&quot;button&quot;
+          variant=&quot;ghost&quot;
+          disabled={locked || !entries.length}
+          onClick={clear}
+        &gt;
+          모두 삭제
+        &lt;/Button&gt;
+      &lt;/div&gt;
+      {reading &amp;&amp; (
+        &lt;p
+          role=&quot;status&quot;
+          className=&quot;sul-upload-quiet&quot;
+        &gt;
+          이미지 미리보기를 준비하고 있습니다.
+        &lt;/p&gt;
+      )}
+      {request.error &amp;&amp; (
+        &lt;FormFeedback
+          tone=&quot;error&quot;
+          title=&quot;파일을 전송하지 못했습니다.&quot;
+          onRetry={upload}
+          busy={disabled}
+        &gt;
+          {request.error}
+        &lt;/FormFeedback&gt;
+      )}
+      {onUpload ? (
+        &lt;div className=&quot;sul-upload-tools&quot;&gt;
+          &lt;Button
+            type=&quot;button&quot;
+            disabled={locked || !entries.length || request.status === &quot;success&quot;}
+            onClick={upload}
+          &gt;
+            {request.busy ? &quot;전송 중…&quot; : &quot;파일 전송&quot;}
+          &lt;/Button&gt;
+          {request.busy &amp;&amp; (
+            &lt;Button
+              type=&quot;button&quot;
+              variant=&quot;outline&quot;
+              onClick={request.cancel}
+            &gt;
+              전송 취소
+            &lt;/Button&gt;
+          )}
+        &lt;/div&gt;
+      ) : (
+        &lt;p className=&quot;sul-upload-quiet&quot;&gt;서버 전송은 연결하지 않았습니다.&lt;/p&gt;
+      )}
+      {request.status === &quot;success&quot; &amp;&amp; (
+        &lt;p role=&quot;status&quot;&gt;파일 전송을 완료했습니다.&lt;/p&gt;
+      )}
+    &lt;/UploadExampleFrame&gt;
+  )
+}
+
+```
+
+### UploadExampleFrame.tsx
+
+설치 위치: @components/nfunction/example-uploads-3/UploadExampleFrame.tsx
+
+```
+&quot;use client&quot;
+import { useId, type ReactNode } from &quot;react&quot;
+import { UploadCloud } from &quot;lucide-react&quot;
+import &quot;./upload-example.css&quot;
+export function UploadExampleFrame({
+  title,
+  description,
+  children,
+}: {
+  title: string
+  description: string
+  children: ReactNode
+}) {
+  const id = useId()
+  return (
+    &lt;section
+      className=&quot;sul-upload-example&quot;
+      aria-labelledby={id}
+    &gt;
+      &lt;header className=&quot;sul-upload-heading&quot;&gt;
+        &lt;UploadCloud aria-hidden=&quot;true&quot; /&gt;
+        &lt;h3 id={id}&gt;{title}&lt;/h3&gt;
+        &lt;p&gt;{description}&lt;/p&gt;
+      &lt;/header&gt;
+      &lt;div className=&quot;sul-upload-content&quot;&gt;{children}&lt;/div&gt;
+      &lt;p className=&quot;sul-upload-note&quot;&gt;
+        선택 파일은 브라우저 메모리에서 관리합니다. 전송은 서비스 처리 함수를
+        연결한 경우에만 실행합니다.
+      &lt;/p&gt;
+    &lt;/section&gt;
+  )
+}
+
+```
+
+### upload-example.css
+
+설치 위치: @components/nfunction/example-uploads-3/upload-example.css
+
+```
+.sul-upload-example {
+  width: min(100%, var(--space-680));
+  min-width: 0;
+  margin: 0 auto;
+  padding: var(--space-28);
+  color: var(--foreground);
+  background: var(--card);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius);
+}
+.sul-upload-heading {
+  margin-bottom: var(--space-24);
+}
+.sul-upload-heading &gt; svg {
+  width: var(--space-40);
+  height: var(--space-40);
+  padding: var(--space-10);
+  margin-bottom: var(--space-18);
+  background: var(--muted);
+  border-radius: var(--radius);
+}
+.sul-upload-heading h3 {
+  margin: 0 0 var(--space-10);
+  font-size: var(--font-23);
+  font-weight: 600;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.sul-upload-heading p,
+.sul-upload-note,
+.sul-upload-quiet {
+  color: var(--muted-foreground);
+  font-size: var(--font-14);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.sul-upload-content {
+  display: grid;
+  gap: var(--space-20);
+  min-width: 0;
+}
+.sul-upload-dropzone {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-14);
+  border: var(--theme-border-width) dashed var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-28) var(--space-16);
+  text-align: center;
+  min-width: 0;
+}
+.sul-upload-dropzone[data-dragging=&quot;true&quot;] {
+  border-color: var(--primary);
+  background: var(--accent);
+}
+.sul-upload-dropzone &gt; svg {
+  width: var(--space-30);
+  height: var(--space-30);
+  color: var(--muted-foreground);
+}
+.sul-upload-dropzone p {
+  line-height: 1.8;
+  color: var(--muted-foreground);
+  font-size: var(--font-13);
+}
+.sul-upload-example button {
+  min-height: calc(var(--theme-control-height) * 44 / 36);
+  height: auto;
+  white-space: normal;
+  padding-block: var(--space-10);
+}
+.sul-upload-example button[data-size=&quot;icon&quot;] {
+  min-width: var(--space-44);
+}
+.sul-upload-list {
+  display: grid;
+  gap: var(--space-12);
+  min-width: 0;
+}
+.sul-upload-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-12);
+  min-width: 0;
+}
+.sul-upload-list li &gt; svg {
+  flex-shrink: 0;
+  width: var(--space-24);
+  height: var(--space-24);
+  color: var(--muted-foreground);
+}
+.sul-upload-list li &gt; img {
+  width: var(--space-48);
+  height: var(--space-48);
+  object-fit: cover;
+  flex-shrink: 0;
+  border-radius: calc(var(--radius) * 6 / 8);
+}
+.sul-upload-list li &gt; div {
+  min-width: 0;
+  flex: 1;
+}
+.sul-upload-list strong {
+  display: block;
+  font-size: var(--font-14);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.sul-upload-list small {
+  display: block;
+  color: var(--muted-foreground);
+  line-height: 1.8;
+}
+.sul-upload-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+}
+.sul-upload-note {
+  margin-top: var(--space-24);
+  padding-top: var(--space-18);
+  border-top: var(--theme-border-width) solid var(--border);
+}
+
+.sul-upload-list strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+```
+
+### upload-errors.samples.json
+
+설치 위치: @components/nfunction/example-uploads-3/upload-errors.samples.json
+
+```
+{
+  &quot;description&quot;: &quot;형식·용량 오류를 확인한 뒤 올바른 파일로 다시 선택하세요.&quot;
+}
+
+```
+
+### upload-errors.schema.json
+
+설치 위치: @components/nfunction/example-uploads-3/upload-errors.schema.json
+
+```
+{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;title&quot;: &quot;upload-errors&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;description&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;description&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1
+    }
+  }
+}
+
+```
+
+## Props 및 사용 계약
+
+```
+export type UploadRequestContext = { signal: AbortSignal }
+
+export type UploadProps = {
+  onUpload?: (
+    files: readonly File[],
+    context: UploadRequestContext,
+  ) =&gt; Promise&lt;void&gt; | void
+  onFilesChange?: (files: readonly File[]) =&gt; void
+  accountKey?: string
+  resetKey?: string
+  disabled?: boolean
+}
+```
+
+## 설치 파일
+
+- @components/nfunction/example-uploads-3/UploadErrorsExample.tsx
+- @components/nfunction/example-uploads-3/upload-shared.tsx
+- @components/nfunction/example-uploads-3/UploadExampleFrame.tsx
+- @components/nfunction/example-uploads-3/upload-example.css
+- @components/nfunction/example-uploads-3/upload-errors.samples.json
+- @components/nfunction/example-uploads-3/upload-errors.schema.json
+
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).
+</pre></article></html>

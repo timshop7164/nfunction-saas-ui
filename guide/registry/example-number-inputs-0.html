@@ -1,0 +1,207 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>숫자·금액 입력 · 수량·범위 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 숫자·금액 입력 · 수량·범위
+
+ID: example-number-inputs-0
+
+Number &amp; Currency 표시 문자열과 실제 숫자를 나누고 범위·소수 자릿수를 검증합니다. number-inputs 숫자·금액 입력
+
+## 설치
+
+React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+
+```
+npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-number-inputs-0.json
+```
+
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-number-inputs-0.json
+
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+
+## 사용 예제
+
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+
+### QuantityInputExample.tsx
+
+설치 위치: @components/nfunction/example-number-inputs-0/QuantityInputExample.tsx
+
+```
+&quot;use client&quot;
+
+/** 숫자·금액 입력 · 수량·범위
+ * QuantityInputExample.tsx는 선택한 예제 하나의 진입 파일입니다.
+ * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
+ */
+
+import { useId, useState } from &quot;react&quot;
+import { NumberInput } from &quot;@/components/ui/number-input&quot;
+import { Field, FieldLabel, FieldDescription } from &quot;@/components/ui/field&quot;
+import { Button } from &quot;@/components/ui/button&quot;
+import sampleData from &quot;./number-input-example.samples.json&quot;
+export default function QuantityInputExample() {
+  const id = useId(),
+    sample = sampleData.values[0]
+  const [value, setValue] = useState&lt;number | null&gt;(sample.value),
+    [message, setMessage] = useState(&quot;&quot;)
+  return (
+    &lt;form
+      className=&quot;mx-auto grid w-full max-w-lg min-w-0 gap-4 p-4&quot;
+      onSubmit={(event) =&gt; {
+        event.preventDefault()
+        const data = new FormData(event.currentTarget)
+        setMessage(&quot;전달 값: &quot; + data.get(&quot;amount&quot;))
+      }}
+    &gt;
+      &lt;Field&gt;
+        &lt;FieldLabel htmlFor={id}&gt;{sample.label}&lt;/FieldLabel&gt;
+        {
+          &lt;NumberInput
+            id={id}
+            name=&quot;amount&quot;
+            value={value}
+            onValueChange={setValue}
+            locale={&quot;ko-KR&quot;}
+            decimals={0}
+            min={0}
+            max={100}
+            step={1}
+            required
+            aria-describedby={id + &quot;-hint&quot;}
+          /&gt;
+        }
+        &lt;FieldDescription id={id + &quot;-hint&quot;}&gt;
+          {sample.description}
+        &lt;/FieldDescription&gt;
+      &lt;/Field&gt;
+      &lt;p
+        role=&quot;status&quot;
+        className=&quot;text-sm&quot;
+      &gt;
+        실제 숫자 값: {value === null ? &quot;없음&quot; : String(value)}
+      &lt;/p&gt;
+      &lt;Button
+        type=&quot;submit&quot;
+        className=&quot;justify-self-start&quot;
+      &gt;
+        값 확인
+      &lt;/Button&gt;
+      &lt;p
+        role=&quot;status&quot;
+        className=&quot;text-sm&quot;
+      &gt;
+        {message}
+      &lt;/p&gt;
+    &lt;/form&gt;
+  )
+}
+
+```
+
+### number-input-example.samples.json
+
+설치 위치: @components/nfunction/example-number-inputs-0/number-input-example.samples.json
+
+```
+{
+  &quot;values&quot;: [
+    {
+      &quot;value&quot;: 12,
+      &quot;label&quot;: &quot;수량&quot;,
+      &quot;description&quot;: &quot;0~100 사이 정수입니다. 방향키 위·아래로도 조절할 수 있습니다.&quot;
+    },
+    {
+      &quot;value&quot;: 24860000,
+      &quot;label&quot;: &quot;예산 금액&quot;,
+      &quot;description&quot;: &quot;원화로 표시하고 저장에는 쉼표 없는 숫자를 전달합니다.&quot;
+    },
+    {
+      &quot;value&quot;: 1234.5,
+      &quot;label&quot;: &quot;독일식 숫자&quot;,
+      &quot;description&quot;: &quot;예: 1.234,50 · 소수점 두 자리, 0~10,000 범위입니다.&quot;
+    }
+  ]
+}
+
+```
+
+### number-input-example.schema.json
+
+설치 위치: @components/nfunction/example-number-inputs-0/number-input-example.schema.json
+
+```
+{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;title&quot;: &quot;number-input-example samples&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;values&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;values&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;anyOf&quot;: [
+          {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;additionalProperties&quot;: false,
+            &quot;required&quot;: [
+              &quot;value&quot;,
+              &quot;label&quot;,
+              &quot;description&quot;
+            ],
+            &quot;properties&quot;: {
+              &quot;value&quot;: {
+                &quot;type&quot;: &quot;integer&quot;
+              },
+              &quot;label&quot;: {
+                &quot;type&quot;: &quot;string&quot;
+              },
+              &quot;description&quot;: {
+                &quot;type&quot;: &quot;string&quot;
+              }
+            }
+          },
+          {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;additionalProperties&quot;: false,
+            &quot;required&quot;: [
+              &quot;value&quot;,
+              &quot;label&quot;,
+              &quot;description&quot;
+            ],
+            &quot;properties&quot;: {
+              &quot;value&quot;: {
+                &quot;type&quot;: &quot;number&quot;
+              },
+              &quot;label&quot;: {
+                &quot;type&quot;: &quot;string&quot;
+              },
+              &quot;description&quot;: {
+                &quot;type&quot;: &quot;string&quot;
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
+
+```
+
+## Props 및 사용 계약
+
+```
+
+```
+
+## 설치 파일
+
+- @components/nfunction/example-number-inputs-0/QuantityInputExample.tsx
+- @components/nfunction/example-number-inputs-0/number-input-example.samples.json
+- @components/nfunction/example-number-inputs-0/number-input-example.schema.json
+
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).
+</pre></article></html>

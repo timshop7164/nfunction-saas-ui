@@ -1,0 +1,175 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>입력 그룹 · 검색과 지우기 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 입력 그룹 · 검색과 지우기
+
+ID: example-input-groups-0
+
+Input Group 아이콘·버튼·도움말을 하나의 입력으로 조합합니다. Input Group 조합 입력 버튼 범위 선택 검증 알림
+
+## 설치
+
+React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+
+```
+npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-input-groups-0.json
+```
+
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-input-groups-0.json
+
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+
+## 사용 예제
+
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+
+### SearchInputGroupExample.tsx
+
+설치 위치: @components/nfunction/example-input-groups-0/SearchInputGroupExample.tsx
+
+```
+&quot;use client&quot;
+
+/** 입력 그룹 · 검색과 지우기
+ * SearchInputGroupExample.tsx는 선택한 예제 하나의 진입 파일입니다.
+ * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
+ */
+
+import sampleData from &quot;./input-group-example.samples.json&quot;
+import { useId, useState } from &quot;react&quot;
+import { Search, X } from &quot;lucide-react&quot;
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from &quot;@/components/ui/input-group&quot;
+import { Field, FieldLabel, FieldDescription } from &quot;@/components/ui/field&quot;
+export default function SearchInputGroupExample() {
+  const id = useId()
+  const [value, setValue] = useState(&quot;&quot;),
+    [visible, setVisible] = useState(false)
+  const projects = structuredClone(sampleData.projects)
+  const results = projects.filter((name) =&gt; name.includes(value.trim()))
+  return (
+    &lt;section className=&quot;mx-auto grid w-full max-w-lg gap-5 p-4&quot;&gt;
+      &lt;Field&gt;
+        &lt;FieldLabel htmlFor={id}&gt;{&quot;프로젝트 검색&quot;}&lt;/FieldLabel&gt;
+        &lt;InputGroup
+          aria-label={&quot;프로젝트 검색&quot;}
+          onBlur={(event) =&gt; {
+            if (!event.currentTarget.contains(event.relatedTarget))
+              setVisible(false)
+          }}
+        &gt;
+          {
+            &lt;InputGroupInput
+              id={id}
+              value={value}
+              type={&quot;text&quot;}
+              autoComplete=&quot;off&quot;
+              aria-describedby={id + &quot;-hint&quot;}
+              onChange={(event) =&gt; setValue(event.target.value)}
+              placeholder={&quot;프로젝트 이름&quot;}
+            /&gt;
+          }
+          {
+            &lt;InputGroupAddon&gt;
+              &lt;Search aria-hidden=&quot;true&quot; /&gt;
+            &lt;/InputGroupAddon&gt;
+          }
+          &lt;InputGroupAddon align={&quot;inline-end&quot;}&gt;
+            {
+              &lt;InputGroupButton
+                disabled={!value}
+                aria-label=&quot;검색어 지우기&quot;
+                onClick={() =&gt; {
+                  setValue(&quot;&quot;)
+                  document.getElementById(id)?.focus()
+                }}
+              &gt;
+                &lt;X aria-hidden=&quot;true&quot; /&gt;
+              &lt;/InputGroupButton&gt;
+            }
+          &lt;/InputGroupAddon&gt;
+        &lt;/InputGroup&gt;
+        &lt;FieldDescription id={id + &quot;-hint&quot;}&gt;
+          {
+            &quot;샘플 프로젝트만 검색합니다. 실제 검색은 사용하는 서비스에 연결하세요.&quot;
+          }
+        &lt;/FieldDescription&gt;
+      &lt;/Field&gt;
+      {
+        &lt;&gt;
+          &lt;p role=&quot;status&quot;&gt;{results.length}개 결과&lt;/p&gt;
+          &lt;ul className=&quot;grid gap-2&quot;&gt;
+            {results.map((name) =&gt; (
+              &lt;li
+                key={name}
+                className=&quot;rounded-lg border p-3&quot;
+              &gt;
+                {name}
+              &lt;/li&gt;
+            ))}
+          &lt;/ul&gt;
+        &lt;/&gt;
+      }
+    &lt;/section&gt;
+  )
+}
+
+```
+
+### input-group-example.samples.json
+
+설치 위치: @components/nfunction/example-input-groups-0/input-group-example.samples.json
+
+```
+{
+  &quot;projects&quot;: [
+    &quot;고객 대시보드&quot;,
+    &quot;브랜드 가이드&quot;,
+    &quot;모바일 앱&quot;
+  ]
+}
+
+```
+
+### input-group-example.schema.json
+
+설치 위치: @components/nfunction/example-input-groups-0/input-group-example.schema.json
+
+```
+{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;title&quot;: &quot;input-group-example preview samples&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;projects&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;projects&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;string&quot;
+      }
+    }
+  }
+}
+
+```
+
+## Props 및 사용 계약
+
+```
+
+```
+
+## 설치 파일
+
+- @components/nfunction/example-input-groups-0/SearchInputGroupExample.tsx
+- @components/nfunction/example-input-groups-0/input-group-example.samples.json
+- @components/nfunction/example-input-groups-0/input-group-example.schema.json
+
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).
+</pre></article></html>

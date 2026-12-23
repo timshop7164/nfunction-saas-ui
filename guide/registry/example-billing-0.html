@@ -1,0 +1,904 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>요금·결제 · 요금제 비교 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 요금·결제 · 요금제 비교
+
+ID: example-billing-0
+
+Billing 플랜부터 사용량까지 투명하게 보여주기. billing pricing subscription payment plan invoice 요금제 구독 청구 카드
+
+## 설치
+
+React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+
+```
+npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-billing-0.json
+```
+
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-billing-0.json
+
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+
+## 사용 예제
+
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+
+### PlanComparisonExample.tsx
+
+설치 위치: @components/nfunction/example-billing-0/PlanComparisonExample.tsx
+
+```
+&quot;use client&quot;
+
+/** 요금·결제 · 요금제 비교
+ * PlanComparisonExample.tsx는 선택한 예제 하나의 진입 파일입니다.
+ * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
+ */
+
+import { useEffect, useState } from &quot;react&quot;
+import { Check } from &quot;lucide-react&quot;
+import { Button } from &quot;@/components/ui/button&quot;
+import { Badge } from &quot;@/components/ui/badge&quot;
+import { ToggleGroup, ToggleGroupItem } from &quot;@/components/ui/toggle-group&quot;
+import { BillingExampleFrame } from &quot;./BillingExampleFrame&quot;
+import {
+  BillingResult,
+  billingPlans,
+  formatBillingAmount,
+  useBillingRequest,
+  type BillingPlan,
+  type BillingPeriod,
+  type BillingRequestContext,
+} from &quot;./billing-shared&quot;
+import sampleData from &quot;./plan-comparison.samples.json&quot;
+export { BillingActionError } from &quot;./billing-shared&quot;
+export type PlanComparisonProps = {
+  plans?: readonly BillingPlan[]
+  period?: BillingPeriod
+  onPeriodChange?: (period: BillingPeriod) =&gt; void
+  selectedPlanId?: string | null
+  onSelectedPlanIdChange?: (id: string | null) =&gt; void
+  onSelect?: (
+    plan: BillingPlan,
+    period: BillingPeriod,
+    context: BillingRequestContext,
+  ) =&gt; Promise&lt;void&gt; | void
+  accountKey?: string
+  disabled?: boolean
+}
+export default function PlanComparisonExample({
+  plans = sampleData.plans,
+  period,
+  onPeriodChange,
+  selectedPlanId,
+  onSelectedPlanIdChange,
+  onSelect,
+  accountKey = &quot;demo&quot;,
+  disabled = false,
+}: PlanComparisonProps = {}) {
+  const entries = billingPlans(plans)
+  const [localPeriod, setLocalPeriod] = useState&lt;BillingPeriod&gt;(&quot;monthly&quot;)
+  const [localSelection, setLocalSelection] = useState&lt;string | null&gt;(null)
+  const [lastId, setLastId] = useState(&quot;&quot;)
+  const cycle = period ?? localPeriod
+  const selected =
+    selectedPlanId === undefined ? localSelection : selectedPlanId
+  const request = useBillingRequest(
+    disabled,
+    JSON.stringify([accountKey, cycle, entries]),
+  )
+  useEffect(() =&gt; {
+    setLocalSelection(null)
+    setLocalPeriod(&quot;monthly&quot;)
+  }, [accountKey])
+  function choose(id: string) {
+    const plan = entries.find((entry) =&gt; entry.id === id)
+    if (!plan) return
+    setLastId(id)
+    void request.run(
+      (context) =&gt; onSelect?.(plan, cycle, context),
+      () =&gt; {
+        if (selectedPlanId === undefined) setLocalSelection(id)
+        onSelectedPlanIdChange?.(id)
+      },
+    )
+  }
+  function changePeriod(value: string) {
+    if (value !== &quot;monthly&quot; &amp;&amp; value !== &quot;annual&quot;) return
+    request.cancel()
+    if (period === undefined) setLocalPeriod(value)
+    onPeriodChange?.(value)
+    if (selectedPlanId === undefined) setLocalSelection(null)
+    onSelectedPlanIdChange?.(null)
+  }
+  return (
+    &lt;BillingExampleFrame
+      title=&quot;팀의 성장에 맞는 플랜.&quot;
+      description=&quot;월간·연간 요금과 플랜별 구성을 비교해 보세요.&quot;
+      wide
+      demo={!onSelect}
+    &gt;
+      &lt;ToggleGroup
+        type=&quot;single&quot;
+        variant=&quot;outline&quot;
+        value={cycle}
+        onValueChange={changePeriod}
+        disabled={disabled || request.busy}
+        aria-label=&quot;결제 주기&quot;
+      &gt;
+        &lt;ToggleGroupItem value=&quot;monthly&quot;&gt;월간&lt;/ToggleGroupItem&gt;
+        &lt;ToggleGroupItem value=&quot;annual&quot;&gt;연간&lt;/ToggleGroupItem&gt;
+      &lt;/ToggleGroup&gt;
+      &lt;div className=&quot;sul-billing-plans&quot;&gt;
+        {entries.map((plan) =&gt; (
+          &lt;article
+            className=&quot;sul-billing-plan&quot;
+            key={plan.id}
+            data-selected={selected === plan.id}
+          &gt;
+            &lt;div className=&quot;sul-billing-tools&quot;&gt;
+              &lt;h4&gt;{plan.name}&lt;/h4&gt;
+              {plan.recommended &amp;&amp; &lt;Badge variant=&quot;secondary&quot;&gt;추천&lt;/Badge&gt;}
+            &lt;/div&gt;
+            &lt;p className=&quot;sul-billing-price&quot;&gt;
+              {formatBillingAmount(
+                cycle === &quot;annual&quot;
+                  ? plan.annualMonthlyPrice
+                  : plan.monthlyPrice,
+                plan.currency,
+              )}
+              &lt;small&gt;/월&lt;/small&gt;
+            &lt;/p&gt;
+            &lt;p className=&quot;sul-billing-quiet&quot;&gt;
+              {cycle === &quot;annual&quot;
+                ? &quot;연간 총액 &quot; +
+                  formatBillingAmount(
+                    plan.annualMonthlyPrice * 12,
+                    plan.currency,
+                  )
+                : &quot;월간 청구 금액&quot;}
+            &lt;/p&gt;
+            &lt;ul&gt;
+              {plan.features.map((feature, index) =&gt; (
+                &lt;li key={index}&gt;
+                  &lt;Check aria-hidden=&quot;true&quot; /&gt;
+                  {feature}
+                &lt;/li&gt;
+              ))}
+            &lt;/ul&gt;
+            &lt;Button
+              type=&quot;button&quot;
+              variant={plan.recommended ? &quot;default&quot; : &quot;outline&quot;}
+              aria-pressed={selected === plan.id}
+              disabled={disabled || request.busy}
+              onClick={() =&gt; choose(plan.id)}
+            &gt;
+              {selected === plan.id
+                ? plan.name + &quot; 선택됨&quot;
+                : plan.name + &quot; 선택&quot;}
+            &lt;/Button&gt;
+          &lt;/article&gt;
+        ))}
+      &lt;/div&gt;
+      {!entries.length &amp;&amp; &lt;p role=&quot;status&quot;&gt;표시할 요금제가 없습니다.&lt;/p&gt;}
+      &lt;BillingResult
+        request={request}
+        retry={() =&gt; choose(lastId)}
+        disabled={disabled}
+        success=&quot;플랜 선택을 완료했습니다.&quot;
+      /&gt;
+    &lt;/BillingExampleFrame&gt;
+  )
+}
+
+```
+
+### billing-shared.tsx
+
+설치 위치: @components/nfunction/example-billing-0/billing-shared.tsx
+
+```
+&quot;use client&quot;
+
+import { FormFeedback } from &quot;@/components/ui/form-feedback&quot;
+import { useCallback, useEffect, useRef, useState } from &quot;react&quot;
+
+export type BillingRequestContext = { signal: AbortSignal }
+/** 사용자에게 공개해도 되는 오류만 이 타입으로 전달하세요. */
+export class BillingActionError extends Error {}
+
+/** 중복 실행을 막고 취소·화면 해제 후 도착한 결과를 무시합니다. */
+export function useBillingRequest(disabled = false, resourceKey = &quot;&quot;) {
+  const active = useRef&lt;AbortController | null&gt;(null)
+  const mounted = useRef(false)
+  const [status, setStatus] = useState&lt;
+    &quot;idle&quot; | &quot;loading&quot; | &quot;error&quot; | &quot;success&quot;
+  &gt;(&quot;idle&quot;)
+  const [error, setError] = useState(&quot;&quot;)
+  const cancel = useCallback(() =&gt; {
+    active.current?.abort()
+    active.current = null
+    if (mounted.current) {
+      setStatus(&quot;idle&quot;)
+      setError(&quot;&quot;)
+    }
+  }, [])
+  useEffect(() =&gt; {
+    mounted.current = true
+    return () =&gt; {
+      mounted.current = false
+      active.current?.abort()
+      active.current = null
+    }
+  }, [])
+  useEffect(() =&gt; {
+    cancel()
+  }, [disabled, resourceKey, cancel])
+  async function run(
+    task: (context: BillingRequestContext) =&gt; Promise&lt;void&gt; | void,
+    success?: () =&gt; void,
+  ) {
+    if (disabled || active.current || !mounted.current) return
+    const controller = new AbortController()
+    active.current = controller
+    setStatus(&quot;loading&quot;)
+    setError(&quot;&quot;)
+    try {
+      await task({ signal: controller.signal })
+      if (
+        controller.signal.aborted ||
+        !mounted.current ||
+        active.current !== controller
+      )
+        return
+      active.current = null
+      setStatus(&quot;success&quot;)
+      success?.()
+    } catch (failure) {
+      if (
+        controller.signal.aborted ||
+        !mounted.current ||
+        active.current !== controller
+      )
+        return
+      active.current = null
+      setError(
+        failure instanceof BillingActionError
+          ? failure.message
+          : &quot;처리하지 못했습니다. 잠시 후 다시 시도해 주세요.&quot;,
+      )
+      setStatus(&quot;error&quot;)
+    }
+  }
+  return { status, error, busy: status === &quot;loading&quot;, run, cancel }
+}
+
+export function billingRecords&lt;T extends { id: string }&gt;(
+  records: readonly T[],
+): T[] {
+  const seen = new Set&lt;string&gt;()
+  return records.filter((record) =&gt; {
+    if (
+      !record ||
+      typeof record.id !== &quot;string&quot; ||
+      !record.id.trim() ||
+      seen.has(record.id)
+    )
+      return false
+    seen.add(record.id)
+    return true
+  })
+}
+
+/** 샘플 전용 지연입니다. 실제 요청에는 호스트가 signal을 연결하세요. */
+export function billingDemoDelay(signal: AbortSignal, milliseconds = 700) {
+  return new Promise&lt;void&gt;((resolve, reject) =&gt; {
+    if (signal.aborted) {
+      reject(new DOMException(&quot;취소됨&quot;, &quot;AbortError&quot;))
+      return
+    }
+    const abort = () =&gt; {
+      clearTimeout(timer)
+      reject(new DOMException(&quot;취소됨&quot;, &quot;AbortError&quot;))
+    }
+    const timer = setTimeout(() =&gt; {
+      signal.removeEventListener(&quot;abort&quot;, abort)
+      resolve()
+    }, milliseconds)
+    signal.addEventListener(&quot;abort&quot;, abort, { once: true })
+  })
+}
+
+export type BillingPeriod = &quot;monthly&quot; | &quot;annual&quot;
+export type BillingPlan = {
+  id: string
+  name: string
+  monthlyPrice: number
+  annualMonthlyPrice: number
+  currency: string
+  features: readonly string[]
+  recommended?: boolean
+}
+export function billingPlans(plans: readonly BillingPlan[]) {
+  return billingRecords(plans).filter(
+    (plan) =&gt;
+      typeof plan.name === &quot;string&quot; &amp;&amp;
+      plan.name.trim() &amp;&amp;
+      Number.isFinite(plan.monthlyPrice) &amp;&amp;
+      plan.monthlyPrice &gt;= 0 &amp;&amp;
+      Number.isFinite(plan.annualMonthlyPrice) &amp;&amp;
+      plan.annualMonthlyPrice &gt;= 0 &amp;&amp;
+      typeof plan.currency === &quot;string&quot; &amp;&amp;
+      /^[A-Z]{3}$/.test(plan.currency) &amp;&amp;
+      Array.isArray(plan.features),
+  )
+}
+export function formatBillingAmount(value: number, currency = &quot;KRW&quot;) {
+  if (!Number.isFinite(value)) return &quot;금액 확인 필요&quot;
+  try {
+    return new Intl.NumberFormat(&quot;ko-KR&quot;, {
+      style: &quot;currency&quot;,
+      currency,
+    }).format(value)
+  } catch {
+    return &quot;통화 확인 필요&quot;
+  }
+}
+export function validBillingDate(value: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  if (!match) return false
+  const date = new Date(0)
+  date.setUTCFullYear(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+  date.setUTCHours(0, 0, 0, 0)
+  return (
+    date.getUTCFullYear() === Number(match[1]) &amp;&amp;
+    date.getUTCMonth() === Number(match[2]) - 1 &amp;&amp;
+    date.getUTCDate() === Number(match[3])
+  )
+}
+export function BillingResult({
+  request,
+  retry,
+  disabled = false,
+  success,
+}: {
+  request: { busy: boolean; error: string; status: string }
+  retry?: () =&gt; void
+  disabled?: boolean
+  success?: string
+}) {
+  if (request.busy)
+    return (
+      &lt;p
+        role=&quot;status&quot;
+        className=&quot;sul-billing-quiet&quot;
+      &gt;
+        처리 중입니다…
+      &lt;/p&gt;
+    )
+  if (request.error)
+    return (
+      &lt;FormFeedback
+        tone=&quot;error&quot;
+        title=&quot;처리하지 못했습니다.&quot;
+        onRetry={retry}
+        busy={disabled}
+      &gt;
+        {request.error}
+      &lt;/FormFeedback&gt;
+    )
+  return request.status === &quot;success&quot; &amp;&amp; success ? (
+    &lt;FormFeedback
+      tone=&quot;success&quot;
+      title={success}
+    /&gt;
+  ) : null
+}
+
+```
+
+### BillingExampleFrame.tsx
+
+설치 위치: @components/nfunction/example-billing-0/BillingExampleFrame.tsx
+
+```
+&quot;use client&quot;
+import { useId, type ReactNode } from &quot;react&quot;
+import { CreditCard } from &quot;lucide-react&quot;
+import &quot;./billing-example.css&quot;
+export function BillingExampleFrame({
+  title,
+  description,
+  children,
+  wide = false,
+  demo = true,
+}: {
+  title: string
+  description: string
+  children: ReactNode
+  wide?: boolean
+  demo?: boolean
+}) {
+  const id = useId()
+  return (
+    &lt;section
+      className=&quot;sul-billing-example&quot;
+      data-wide={wide}
+      aria-labelledby={id}
+    &gt;
+      &lt;header className=&quot;sul-billing-heading&quot;&gt;
+        &lt;CreditCard aria-hidden=&quot;true&quot; /&gt;
+        &lt;h3 id={id}&gt;{title}&lt;/h3&gt;
+        &lt;p&gt;{description}&lt;/p&gt;
+      &lt;/header&gt;
+      &lt;div className=&quot;sul-billing-content&quot;&gt;{children}&lt;/div&gt;
+      &lt;p className=&quot;sul-billing-note&quot;&gt;
+        {demo
+          ? &quot;예시 금액과 가상 데이터입니다. 실제 결제는 진행되지 않습니다.&quot;
+          : &quot;처리 결과와 적용 시점은 연결된 서비스에서 확인하세요.&quot;}
+      &lt;/p&gt;
+    &lt;/section&gt;
+  )
+}
+
+```
+
+### billing-example.css
+
+설치 위치: @components/nfunction/example-billing-0/billing-example.css
+
+```
+.sul-billing-example {
+  width: min(100%, var(--space-660));
+  min-width: 0;
+  margin: 0 auto;
+  padding: var(--space-28);
+  color: var(--foreground);
+  background: var(--card);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+}
+.sul-billing-example[data-wide=&quot;true&quot;] {
+  width: min(100%, var(--space-1120));
+}
+.sul-billing-heading {
+  margin-bottom: var(--space-24);
+}
+.sul-billing-heading &gt; svg {
+  width: var(--space-40);
+  height: var(--space-40);
+  padding: var(--space-10);
+  margin-bottom: var(--space-18);
+  border-radius: var(--radius);
+  background: var(--muted);
+}
+.sul-billing-heading h3 {
+  margin: 0 0 var(--space-10);
+  font-size: var(--font-23);
+  font-weight: 600;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.sul-billing-heading p,
+.sul-billing-quiet,
+.sul-billing-note {
+  color: var(--muted-foreground);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+  font-size: var(--font-14);
+}
+.sul-billing-content {
+  display: grid;
+  gap: var(--space-20);
+  min-width: 0;
+}
+.sul-billing-example [data-slot=&quot;button&quot;],
+.sul-billing-example [data-slot=&quot;toggle-group-item&quot;],
+.sul-billing-example [data-slot=&quot;select-trigger&quot;] {
+  min-height: calc(var(--theme-control-height) * 44 / 36);
+}
+.sul-billing-example [data-slot=&quot;button&quot;] {
+  white-space: normal;
+  height: auto;
+  padding-top: var(--space-10);
+  padding-bottom: var(--space-10);
+}
+.sul-billing-content &gt; [data-slot=&quot;button&quot;],
+.sul-billing-content &gt; [data-slot=&quot;toggle-group&quot;] {
+  justify-self: start;
+  max-width: 100%;
+}
+.sul-billing-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  min-width: 0;
+}
+.sul-billing-tools [data-slot=&quot;select-trigger&quot;] {
+  width: min(100%, var(--space-180));
+}
+.sul-billing-plans {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, var(--space-220)), 1fr)
+  );
+  gap: var(--space-16);
+  min-width: 0;
+}
+.sul-billing-plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-22);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+.sul-billing-plan[data-selected=&quot;true&quot;] {
+  border-color: var(--primary);
+  outline: var(--space-1) solid var(--primary);
+}
+.sul-billing-plan h4 {
+  font-size: var(--font-20);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.sul-billing-price {
+  font-size: clamp(var(--font-24), 3vw, var(--font-32));
+  font-weight: 650;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.sul-billing-price small {
+  margin-left: var(--space-6);
+  font-size: var(--font-14);
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+.sul-billing-plan ul {
+  display: grid;
+  gap: var(--space-12);
+  padding: 0;
+  margin: 0 0 var(--space-8);
+  list-style: none;
+  flex: 1;
+}
+.sul-billing-plan li {
+  display: flex;
+  gap: var(--space-8);
+  align-items: flex-start;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+  font-size: var(--font-14);
+}
+.sul-billing-plan li svg {
+  flex-shrink: 0;
+  width: var(--space-16);
+  height: var(--space-16);
+  margin-top: var(--space-4);
+}
+.sul-billing-plan button {
+  width: 100%;
+}
+.sul-billing-field {
+  display: grid;
+  gap: var(--space-10);
+}
+.sul-billing-field [data-slot=&quot;select-trigger&quot;] {
+  width: 100%;
+}
+.sul-billing-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-16);
+  padding: var(--space-20);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+.sul-billing-summary strong {
+  text-align: end;
+}
+.sul-billing-summary &gt; span {
+  line-height: 1.7;
+}
+.sul-billing-meters {
+  display: grid;
+  gap: var(--space-28);
+}
+.sul-billing-meter {
+  display: grid;
+  gap: var(--space-12);
+}
+.sul-billing-meter &gt; div:first-child {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-10);
+}
+.sul-billing-warning {
+  color: var(--foreground);
+  font-size: var(--font-14);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.sul-billing-invoices {
+  display: grid;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sul-billing-invoices &gt; li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto var(--space-44);
+  align-items: center;
+  gap: var(--space-16);
+  padding: var(--space-18) 0;
+  border-bottom: var(--theme-border-width) solid var(--border);
+  min-width: 0;
+}
+.sul-billing-invoices &gt; li &gt; div {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sul-billing-invoices small,
+.sul-billing-method small {
+  color: var(--muted-foreground);
+  line-height: 1.7;
+  font-size: var(--font-13);
+}
+.sul-billing-invoices strong {
+  overflow-wrap: anywhere;
+}
+.sul-billing-methods {
+  min-width: 0;
+}
+.sul-billing-method {
+  display: flex;
+  gap: var(--space-10);
+  align-items: center;
+  min-width: 0;
+  padding: var(--space-16);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius);
+}
+.sul-billing-method-choice {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  flex-wrap: wrap;
+  min-height: var(--space-44);
+  gap: var(--space-12);
+  min-width: 0;
+  cursor: pointer;
+}
+.sul-billing-method-choice &gt; span {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sul-billing-method-choice strong {
+  line-height: 1.7;
+}
+.sul-billing-summary:focus-visible,
+.sul-billing-methods:focus-visible {
+  outline: var(--space-2) solid var(--ring);
+  outline-offset: var(--space-4);
+}
+.sul-billing-note {
+  margin-top: var(--space-24);
+  padding-top: var(--space-20);
+  border-top: var(--theme-border-width) solid var(--border);
+  font-size: var(--font-12);
+}
+.sul-billing-dialog {
+  color: var(--foreground);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+.sul-billing-dialog button {
+  min-height: calc(var(--theme-control-height) * 44 / 36);
+  white-space: normal;
+}
+.sul-billing-example [data-slot=&quot;alert-title&quot;],
+.sul-billing-dialog [data-slot=&quot;alert-title&quot;] {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+@media (max-width: 600px) {
+  .sul-billing-example {
+    padding: var(--space-20);
+  }
+  .sul-billing-heading h3 {
+    font-size: var(--font-20);
+  }
+  .sul-billing-plans {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sul-billing-invoices &gt; li {
+    grid-template-columns: minmax(0, 1fr) var(--space-44);
+    gap: var(--space-10);
+  }
+  .sul-billing-invoices &gt; li &gt; div {
+    grid-column: 1;
+  }
+  .sul-billing-invoices &gt; li &gt; button {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+  .sul-billing-invoices &gt; li &gt; [data-slot=&quot;badge&quot;] {
+    justify-self: start;
+  }
+  .sul-billing-method {
+    padding: var(--space-12);
+  }
+}
+
+```
+
+### plan-comparison.samples.json
+
+설치 위치: @components/nfunction/example-billing-0/plan-comparison.samples.json
+
+```
+{
+  &quot;plans&quot;: [
+    {
+      &quot;id&quot;: &quot;free&quot;,
+      &quot;name&quot;: &quot;Free&quot;,
+      &quot;monthlyPrice&quot;: 0,
+      &quot;annualMonthlyPrice&quot;: 0,
+      &quot;currency&quot;: &quot;KRW&quot;,
+      &quot;features&quot;: [
+        &quot;개인 프로젝트 3개&quot;,
+        &quot;멤버 1명&quot;,
+        &quot;기본 기능&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;pro&quot;,
+      &quot;name&quot;: &quot;Pro&quot;,
+      &quot;monthlyPrice&quot;: 29000,
+      &quot;annualMonthlyPrice&quot;: 23200,
+      &quot;currency&quot;: &quot;KRW&quot;,
+      &quot;features&quot;: [
+        &quot;프로젝트 100개&quot;,
+        &quot;멤버 10명&quot;,
+        &quot;고급 분석&quot;
+      ],
+      &quot;recommended&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;business&quot;,
+      &quot;name&quot;: &quot;Business&quot;,
+      &quot;monthlyPrice&quot;: 79000,
+      &quot;annualMonthlyPrice&quot;: 63200,
+      &quot;currency&quot;: &quot;KRW&quot;,
+      &quot;features&quot;: [
+        &quot;프로젝트 무제한&quot;,
+        &quot;멤버 30명&quot;,
+        &quot;팀 관리와 권한&quot;
+      ]
+    }
+  ]
+}
+
+```
+
+### plan-comparison.schema.json
+
+설치 위치: @components/nfunction/example-billing-0/plan-comparison.schema.json
+
+```
+{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;plans&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;plans&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;additionalProperties&quot;: false,
+        &quot;required&quot;: [
+          &quot;id&quot;,
+          &quot;name&quot;,
+          &quot;monthlyPrice&quot;,
+          &quot;annualMonthlyPrice&quot;,
+          &quot;currency&quot;,
+          &quot;features&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;id&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1
+          },
+          &quot;name&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1
+          },
+          &quot;monthlyPrice&quot;: {
+            &quot;type&quot;: &quot;number&quot;,
+            &quot;minimum&quot;: 0
+          },
+          &quot;annualMonthlyPrice&quot;: {
+            &quot;type&quot;: &quot;number&quot;,
+            &quot;minimum&quot;: 0
+          },
+          &quot;currency&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1
+          },
+          &quot;features&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;minLength&quot;: 1
+            }
+          },
+          &quot;recommended&quot;: {
+            &quot;type&quot;: &quot;boolean&quot;
+          }
+        }
+      }
+    }
+  },
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;title&quot;: &quot;plan-comparison&quot;
+}
+
+```
+
+## Props 및 사용 계약
+
+```
+export type PlanComparisonProps = {
+  plans?: readonly BillingPlan[]
+  period?: BillingPeriod
+  onPeriodChange?: (period: BillingPeriod) =&gt; void
+  selectedPlanId?: string | null
+  onSelectedPlanIdChange?: (id: string | null) =&gt; void
+  onSelect?: (
+    plan: BillingPlan,
+    period: BillingPeriod,
+    context: BillingRequestContext,
+  ) =&gt; Promise&lt;void&gt; | void
+  accountKey?: string
+  disabled?: boolean
+}
+
+export type BillingRequestContext = { signal: AbortSignal }
+
+export type BillingPeriod = &quot;monthly&quot; | &quot;annual&quot;
+
+export type BillingPlan = {
+  id: string
+  name: string
+  monthlyPrice: number
+  annualMonthlyPrice: number
+  currency: string
+  features: readonly string[]
+  recommended?: boolean
+}
+```
+
+## 설치 파일
+
+- @components/nfunction/example-billing-0/PlanComparisonExample.tsx
+- @components/nfunction/example-billing-0/billing-shared.tsx
+- @components/nfunction/example-billing-0/BillingExampleFrame.tsx
+- @components/nfunction/example-billing-0/billing-example.css
+- @components/nfunction/example-billing-0/plan-comparison.samples.json
+- @components/nfunction/example-billing-0/plan-comparison.schema.json
+
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).
+</pre></article></html>

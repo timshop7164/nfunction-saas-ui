@@ -1,0 +1,1146 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>테이블 · 팀 멤버 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 테이블 · 팀 멤버
+
+ID: example-tables-0
+
+Data tables 복잡한 정보도 한눈에 이해할 수 있도록. table data 검색 정렬 필터 CSV
+
+## 설치
+
+React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+
+```
+npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-tables-0.json
+```
+
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-tables-0.json
+
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+
+## 사용 예제
+
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+
+### TeamMembersTableExample.tsx
+
+설치 위치: @components/nfunction/example-tables-0/TeamMembersTableExample.tsx
+
+```
+&quot;use client&quot;
+
+/** 테이블 · 팀 멤버
+ * TeamMembersTableExample.tsx는 선택한 예제 하나의 진입 파일입니다.
+ * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
+ */
+
+/** 선택한 TSX와 client-table-shared.tsx, TableExampleFrame.tsx, team-table.css,
+ * team-members.samples.json을 함께 저장하세요. 공통 화면 틀과 전용 CSS도 필수입니다.
+ * 전체 rows의 로컬 검색·정렬·선택·페이지 이동이며 고정 API나 저장소는 없습니다.
+ */
+import { Avatar, AvatarFallback } from &quot;@/components/ui/avatar&quot;
+import {
+  ClientTable,
+  filterClientRows,
+  clientTableCsv,
+  type ClientColumn,
+  type ClientTableStateProps,
+} from &quot;./client-table-shared&quot;
+import sampleData from &quot;./team-members.samples.json&quot;
+
+export type TeamMember = {
+  id: string
+  name: string
+  email: string
+  role: string
+  status: string
+}
+export type TeamMemberSort = &quot;none&quot; | &quot;ascending&quot; | &quot;descending&quot;
+export type TeamMembersViewProps = ClientTableStateProps&lt;TeamMember&gt;
+const memberColumns: readonly ClientColumn&lt;TeamMember&gt;[] = [
+  {
+    id: &quot;name&quot;,
+    label: &quot;이름&quot;,
+    value: (row) =&gt; row.name,
+    sortable: true,
+    render: (row) =&gt; (
+      &lt;div className=&quot;team-table-person&quot;&gt;
+        &lt;Avatar&gt;
+          &lt;AvatarFallback&gt;{Array.from(row.name)[0] || &quot;?&quot;}&lt;/AvatarFallback&gt;
+        &lt;/Avatar&gt;
+        &lt;div&gt;
+          &lt;strong&gt;{row.name}&lt;/strong&gt;
+          &lt;span data-row-muted&gt;{row.email}&lt;/span&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    ),
+  },
+  { id: &quot;role&quot;, label: &quot;권한&quot;, value: (row) =&gt; row.role },
+  { id: &quot;status&quot;, label: &quot;상태&quot;, value: (row) =&gt; row.status },
+]
+const memberCsvColumns = [
+  { label: &quot;이름&quot;, value: (row: TeamMember) =&gt; row.name },
+  { label: &quot;이메일&quot;, value: (row: TeamMember) =&gt; row.email },
+  { label: &quot;권한&quot;, value: (row: TeamMember) =&gt; row.role },
+  { label: &quot;상태&quot;, value: (row: TeamMember) =&gt; row.status },
+]
+const searchMember = (row: TeamMember) =&gt; [
+  row.name,
+  row.email,
+  row.role,
+  row.status,
+]
+export function filterTeamMembers(
+  rows: readonly TeamMember[],
+  query: string,
+  status: string | null,
+  sort: TeamMemberSort,
+) {
+  return filterClientRows(
+    rows,
+    query,
+    status,
+    { columnId: &quot;name&quot;, direction: sort },
+    memberColumns,
+    searchMember,
+  )
+}
+export function teamMembersCsv(rows: readonly TeamMember[]) {
+  return clientTableCsv(rows, memberCsvColumns)
+}
+export function TeamMembersView(props: TeamMembersViewProps) {
+  return (
+    &lt;ClientTable
+      {...props}
+      columns={memberColumns}
+      csvColumns={memberCsvColumns}
+      searchValues={searchMember}
+      title=&quot;팀 멤버&quot;
+      description=&quot;함께 제품을 만드는 사람들입니다.&quot;
+      searchLabel=&quot;팀 멤버 검색&quot;
+      searchPlaceholder=&quot;이름·이메일·권한 검색&quot;
+      statusLabel=&quot;멤버 상태 필터&quot;
+      emptyLabel=&quot;등록된 팀 멤버가 없습니다.&quot;
+      loadingLabel=&quot;멤버 목록을 불러오고 있습니다.&quot;
+      unit=&quot;명&quot;
+      filename=&quot;team-members.csv&quot;
+      rowLabel={(row) =&gt; row.name}
+    /&gt;
+  )
+}
+export default function TeamMembersTableExample({
+  rows = sampleData.rows,
+  compact = false,
+  ...props
+}: Omit&lt;TeamMembersViewProps, &quot;rows&quot;&gt; &amp; { rows?: readonly TeamMember[] } = {}) {
+  return (
+    &lt;TeamMembersView
+      {...props}
+      rows={rows}
+      compact={compact}
+    /&gt;
+  )
+}
+
+```
+
+### client-table-shared.tsx
+
+설치 위치: @components/nfunction/example-tables-0/client-table-shared.tsx
+
+```
+&quot;use client&quot;
+
+/** 세 기본 표의 공통 구현입니다. 선택별 진입 TSX·공통 화면 틀·CSS·JSON과 함께 저장하세요. */
+import { useEffect, useId, useState, type ReactNode } from &quot;react&quot;
+import {
+  ArrowDownUp,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Search,
+} from &quot;lucide-react&quot;
+import { Button } from &quot;@/components/ui/button&quot;
+import { Input } from &quot;@/components/ui/input&quot;
+import { Checkbox } from &quot;@/components/ui/checkbox&quot;
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from &quot;@/components/ui/select&quot;
+import { Badge } from &quot;@/components/ui/badge&quot;
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+  TableCaption,
+} from &quot;@/components/ui/table&quot;
+import { FormFeedback } from &quot;@/components/ui/form-feedback&quot;
+import { TableExampleFrame } from &quot;./TableExampleFrame&quot;
+
+export type ClientRow = { id: string; status: string }
+export type ClientSort = {
+  columnId: string
+  direction: &quot;none&quot; | &quot;ascending&quot; | &quot;descending&quot;
+}
+export type ClientColumn&lt;Row&gt; = {
+  id: string
+  label: string
+  value: (row: Row) =&gt; string | number | null
+  render?: (row: Row) =&gt; ReactNode
+  sortable?: boolean
+  sortValue?: (row: Row) =&gt; string | number | null
+}
+export type ClientTableStateProps&lt;Row extends ClientRow&gt; = {
+  rows: readonly Row[]
+  compact?: boolean
+  pageSize?: number
+  selectedIds?: readonly string[]
+  onSelectionChange?: (ids: string[]) =&gt; void
+  onNotice?: (message: string) =&gt; void
+  disabled?: boolean
+  loading?: boolean
+  /** Supply a user-safe message, not a raw exception. No transport is implemented here. */
+  error?: string
+  onRetry?: () =&gt; void
+}
+type ClientTableProps&lt;Row extends ClientRow&gt; = ClientTableStateProps&lt;Row&gt; &amp; {
+  columns: readonly ClientColumn&lt;Row&gt;[]
+  csvColumns?: readonly Pick&lt;ClientColumn&lt;Row&gt;, &quot;label&quot; | &quot;value&quot;&gt;[]
+  searchValues?: (row: Row) =&gt; readonly (string | number | null)[]
+  title: string
+  description: string
+  searchLabel: string
+  searchPlaceholder: string
+  statusLabel: string
+  emptyLabel: string
+  loadingLabel: string
+  unit: string
+  filename: string
+  rowLabel: (row: Row) =&gt; string
+}
+
+export function filterClientRows&lt;Row extends ClientRow&gt;(
+  rows: readonly Row[],
+  query: string,
+  status: string | null,
+  sort: ClientSort,
+  columns: readonly ClientColumn&lt;Row&gt;[],
+  searchValues?: (row: Row) =&gt; readonly (string | number | null)[],
+) {
+  const normalized = query.trim().toLocaleLowerCase()
+  const filtered = rows.filter(
+    (row) =&gt;
+      (searchValues?.(row) ?? columns.map((column) =&gt; column.value(row)))
+        .join(&quot; &quot;)
+        .toLocaleLowerCase()
+        .includes(normalized) &amp;&amp;
+      (status === null || row.status === status),
+  )
+  const column = columns.find((column) =&gt; column.id === sort.columnId)
+  if (sort.direction === &quot;none&quot; || !column?.sortable) return filtered
+  const value = column.sortValue ?? column.value
+  return filtered.slice().sort((a, b) =&gt; {
+    const left = value(a),
+      right = value(b)
+    const leftInvalid =
+      left === null || (typeof left === &quot;number&quot; &amp;&amp; !Number.isFinite(left))
+    const rightInvalid =
+      right === null || (typeof right === &quot;number&quot; &amp;&amp; !Number.isFinite(right))
+    if (leftInvalid || rightInvalid)
+      return leftInvalid === rightInvalid ? 0 : leftInvalid ? 1 : -1
+    const result =
+      typeof left === &quot;number&quot; &amp;&amp; typeof right === &quot;number&quot;
+        ? left - right
+        : String(left).localeCompare(String(right), &quot;ko&quot;)
+    return (sort.direction === &quot;ascending&quot; ? 1 : -1) * result
+  })
+}
+
+export function clientTableCsv&lt;Row&gt;(
+  rows: readonly Row[],
+  columns: readonly Pick&lt;ClientColumn&lt;Row&gt;, &quot;label&quot; | &quot;value&quot;&gt;[],
+) {
+  const quote = (value: string | number | null) =&gt; {
+    const text =
+      value === null || (typeof value === &quot;number&quot; &amp;&amp; !Number.isFinite(value))
+        ? &quot;&quot;
+        : String(value)
+    const safe =
+      typeof value === &quot;string&quot; &amp;&amp; /^[\s\u0000-\u001f]*[=+@-]/.test(text)
+        ? &quot;'&quot; + text
+        : text
+    return '&quot;' + safe.replaceAll('&quot;', '&quot;&quot;') + '&quot;'
+  }
+  return (
+    &quot;\ufeff&quot; +
+    [
+      columns.map((column) =&gt; column.label),
+      ...rows.map((row) =&gt; columns.map((column) =&gt; column.value(row))),
+    ]
+      .map((row) =&gt; row.map(quote).join(&quot;,&quot;))
+      .join(&quot;\r\n&quot;)
+  )
+}
+
+export function ClientTable&lt;Row extends ClientRow&gt;({
+  rows,
+  columns,
+  csvColumns,
+  searchValues,
+  title,
+  description,
+  searchLabel,
+  searchPlaceholder,
+  statusLabel,
+  emptyLabel,
+  loadingLabel,
+  unit,
+  filename,
+  rowLabel,
+  compact = false,
+  pageSize = 4,
+  selectedIds,
+  onSelectionChange,
+  onNotice,
+  disabled = false,
+  loading = false,
+  error,
+  onRetry,
+}: ClientTableProps&lt;Row&gt;) {
+  const id = useId(),
+    [query, setQuery] = useState(&quot;&quot;),
+    [status, setStatus] = useState&lt;string | null&gt;(null)
+  const [sort, setSort] = useState&lt;ClientSort&gt;({
+      columnId: columns.find((column) =&gt; column.sortable)?.id ?? &quot;&quot;,
+      direction: &quot;none&quot;,
+    }),
+    [page, setPage] = useState(0),
+    [localSelected, setLocalSelected] = useState&lt;string[]&gt;([]),
+    [exportError, setExportError] = useState(false)
+  const members = [
+    ...new Map(
+      rows.filter((row) =&gt; row.id).map((row) =&gt; [row.id, row]),
+    ).values(),
+  ]
+  const memberSignature = JSON.stringify(members.map((row) =&gt; row.id))
+  const validIds = new Set(members.map((row) =&gt; row.id)),
+    selected = new Set(
+      (selectedIds ?? localSelected).filter((key) =&gt; validIds.has(key)),
+    )
+  const statuses = [...new Set(members.map((row) =&gt; row.status))],
+    signature = JSON.stringify(statuses)
+  const effectiveStatus =
+    status !== null &amp;&amp; statuses.includes(status) ? status : null
+  const filtered = filterClientRows(
+    members,
+    query,
+    effectiveStatus,
+    sort,
+    columns,
+    searchValues,
+  )
+  const size =
+    Number.isFinite(pageSize) &amp;&amp; pageSize &gt;= 1
+      ? Math.min(100, Math.trunc(pageSize))
+      : 4
+  const pages = Math.max(1, Math.ceil(filtered.length / size)),
+    currentPage = Math.min(page, pages - 1),
+    shown = filtered.slice(currentPage * size, (currentPage + 1) * size)
+  const allChecked =
+      shown.length &gt; 0 &amp;&amp; shown.every((row) =&gt; selected.has(row.id)),
+    partlyChecked = shown.some((row) =&gt; selected.has(row.id))
+  const unavailable = disabled || loading
+  useEffect(() =&gt; {
+    if (page !== currentPage) setPage(currentPage)
+  }, [page, currentPage])
+  useEffect(() =&gt; {
+    if (status !== null &amp;&amp; !JSON.parse(signature).includes(status)) {
+      setStatus(null)
+      setPage(0)
+    }
+  }, [signature, status])
+  useEffect(() =&gt; {
+    if (selectedIds !== undefined) return
+    const ids = new Set&lt;string&gt;(JSON.parse(memberSignature))
+    setLocalSelected((previous) =&gt;
+      previous.every((key) =&gt; ids.has(key))
+        ? previous
+        : previous.filter((key) =&gt; ids.has(key)),
+    )
+  }, [memberSignature, selectedIds])
+  function choose(ids: Iterable&lt;string&gt;) {
+    if (unavailable) return
+    const next = [...new Set(ids)].filter((key) =&gt; validIds.has(key))
+    if (selectedIds === undefined) setLocalSelected(next)
+    onSelectionChange?.(next)
+  }
+  function togglePage(checked: boolean) {
+    const next = new Set(selected)
+    for (const row of shown)
+      if (checked) next.add(row.id)
+      else next.delete(row.id)
+    choose(next)
+  }
+  function clearFilters() {
+    setQuery(&quot;&quot;)
+    setStatus(null)
+    setPage(0)
+  }
+  function download() {
+    if (unavailable || !filtered.length) return
+    try {
+      const url = URL.createObjectURL(
+        new Blob([clientTableCsv(filtered, csvColumns ?? columns)], {
+          type: &quot;text/csv;charset=utf-8&quot;,
+        }),
+      )
+      const link = document.createElement(&quot;a&quot;)
+      link.href = url
+      link.download = filename
+      link.click()
+      setTimeout(() =&gt; URL.revokeObjectURL(url), 1000)
+      setExportError(false)
+      try {
+        onNotice?.(
+          &quot;현재 검색 결과 &quot; +
+            filtered.length +
+            unit +
+            &quot;의 CSV 내보내기를 시작했습니다.&quot;,
+        )
+      } catch {
+        /* Observers do not change the download result. */
+      }
+    } catch {
+      setExportError(true)
+    }
+  }
+  return (
+    &lt;TableExampleFrame compact={compact}&gt;
+      &lt;header className=&quot;team-table-heading&quot;&gt;
+        &lt;div&gt;
+          &lt;h3 id={id + &quot;-title&quot;}&gt;
+            {title} &lt;Badge variant=&quot;secondary&quot;&gt;{members.length}&lt;/Badge&gt;
+          &lt;/h3&gt;
+          &lt;p&gt;{description}&lt;/p&gt;
+        &lt;/div&gt;
+        &lt;Button
+          type=&quot;button&quot;
+          variant=&quot;outline&quot;
+          disabled={unavailable || !filtered.length}
+          onClick={download}
+        &gt;
+          &lt;Download aria-hidden=&quot;true&quot; /&gt;
+          CSV 내보내기
+        &lt;/Button&gt;
+      &lt;/header&gt;
+      &lt;div className=&quot;team-table-toolbar&quot;&gt;
+        &lt;div className=&quot;team-table-search&quot;&gt;
+          &lt;label
+            className=&quot;sr-only&quot;
+            htmlFor={id + &quot;-search&quot;}
+          &gt;
+            {searchLabel}
+          &lt;/label&gt;
+          &lt;Search aria-hidden=&quot;true&quot; /&gt;
+          &lt;Input
+            id={id + &quot;-search&quot;}
+            value={query}
+            maxLength={200}
+            disabled={unavailable}
+            placeholder={searchPlaceholder}
+            onChange={(event) =&gt; {
+              setQuery(event.target.value)
+              setPage(0)
+            }}
+          /&gt;
+        &lt;/div&gt;
+        &lt;Select
+          value={effectiveStatus === null ? &quot;all&quot; : &quot;status:&quot; + effectiveStatus}
+          disabled={unavailable}
+          onValueChange={(value) =&gt; {
+            setStatus(value === &quot;all&quot; ? null : value.slice(7))
+            setPage(0)
+          }}
+        &gt;
+          &lt;SelectTrigger aria-label={statusLabel}&gt;
+            &lt;SelectValue /&gt;
+          &lt;/SelectTrigger&gt;
+          &lt;SelectContent
+            className=&quot;sul-team-table-popup&quot;
+            position=&quot;popper&quot;
+            collisionPadding={16}
+          &gt;
+            &lt;SelectItem value=&quot;all&quot;&gt;전체 상태&lt;/SelectItem&gt;
+            {statuses.map((value) =&gt; (
+              &lt;SelectItem
+                key={value}
+                value={&quot;status:&quot; + value}
+              &gt;
+                {value || &quot;미지정&quot;}
+              &lt;/SelectItem&gt;
+            ))}
+          &lt;/SelectContent&gt;
+        &lt;/Select&gt;
+      &lt;/div&gt;
+      {loading ? (
+        &lt;div className=&quot;team-table-feedback&quot;&gt;
+          &lt;FormFeedback title={loadingLabel} /&gt;
+        &lt;/div&gt;
+      ) : error ? (
+        &lt;div className=&quot;team-table-feedback&quot;&gt;
+          &lt;FormFeedback
+            tone=&quot;error&quot;
+            title={error}
+            onRetry={disabled ? undefined : onRetry}
+          /&gt;
+        &lt;/div&gt;
+      ) : null}
+      {exportError &amp;&amp; (
+        &lt;div className=&quot;team-table-feedback&quot;&gt;
+          &lt;FormFeedback
+            tone=&quot;error&quot;
+            title=&quot;CSV 파일을 저장하지 못했습니다.&quot;
+            onRetry={unavailable ? undefined : download}
+          /&gt;
+        &lt;/div&gt;
+      )}
+      &lt;Table
+        tabIndex={0}
+        aria-labelledby={id + &quot;-title&quot;}
+        aria-busy={loading}
+      &gt;
+        &lt;TableCaption className=&quot;sr-only&quot;&gt;
+          {title} 목록. 전체 행을 전달받아 검색·필터·정렬·페이지 이동합니다.
+        &lt;/TableCaption&gt;
+        &lt;TableHeader&gt;
+          &lt;TableRow&gt;
+            &lt;TableHead className=&quot;team-table-check-cell&quot;&gt;
+              &lt;label
+                className=&quot;team-table-check-target&quot;
+                htmlFor={id + &quot;-all&quot;}
+              &gt;
+                &lt;Checkbox
+                  id={id + &quot;-all&quot;}
+                  aria-label=&quot;현재 페이지 모두 선택&quot;
+                  checked={
+                    allChecked ? true : partlyChecked ? &quot;indeterminate&quot; : false
+                  }
+                  disabled={unavailable || !shown.length}
+                  onCheckedChange={(checked) =&gt; togglePage(checked === true)}
+                /&gt;
+              &lt;/label&gt;
+            &lt;/TableHead&gt;
+            {columns.map((column) =&gt; (
+              &lt;TableHead
+                key={column.id}
+                aria-sort={
+                  sort.columnId === column.id ? sort.direction : undefined
+                }
+              &gt;
+                {column.sortable ? (
+                  &lt;Button
+                    type=&quot;button&quot;
+                    variant=&quot;ghost&quot;
+                    disabled={unavailable}
+                    onClick={() =&gt; {
+                      setSort((current) =&gt; ({
+                        columnId: column.id,
+                        direction:
+                          current.columnId !== column.id ||
+                          current.direction === &quot;none&quot;
+                            ? &quot;ascending&quot;
+                            : current.direction === &quot;ascending&quot;
+                              ? &quot;descending&quot;
+                              : &quot;none&quot;,
+                      }))
+                      setPage(0)
+                    }}
+                    aria-label={
+                      column.label +
+                      &quot; 정렬: &quot; +
+                      (sort.columnId !== column.id || sort.direction === &quot;none&quot;
+                        ? &quot;기본 순서&quot;
+                        : sort.direction === &quot;ascending&quot;
+                          ? &quot;오름차순&quot;
+                          : &quot;내림차순&quot;)
+                    }
+                    data-sort={
+                      sort.columnId === column.id ? sort.direction : &quot;none&quot;
+                    }
+                    data-sort-column={column.id}
+                  &gt;
+                    {column.label}
+                    &lt;ArrowDownUp aria-hidden=&quot;true&quot; /&gt;
+                  &lt;/Button&gt;
+                ) : (
+                  column.label
+                )}
+              &lt;/TableHead&gt;
+            ))}
+          &lt;/TableRow&gt;
+        &lt;/TableHeader&gt;
+        &lt;TableBody&gt;
+          {shown.map((row) =&gt; (
+            &lt;TableRow
+              key={row.id}
+              data-state={selected.has(row.id) ? &quot;selected&quot; : undefined}
+            &gt;
+              &lt;TableCell className=&quot;team-table-check-cell&quot;&gt;
+                &lt;label
+                  className=&quot;team-table-check-target&quot;
+                  htmlFor={id + &quot;-row-&quot; + encodeURIComponent(row.id)}
+                &gt;
+                  &lt;Checkbox
+                    id={id + &quot;-row-&quot; + encodeURIComponent(row.id)}
+                    aria-label={rowLabel(row) + &quot; 선택&quot;}
+                    checked={selected.has(row.id)}
+                    disabled={unavailable}
+                    onCheckedChange={(checked) =&gt; {
+                      const next = new Set(selected)
+                      if (checked === true) next.add(row.id)
+                      else next.delete(row.id)
+                      choose(next)
+                    }}
+                  /&gt;
+                &lt;/label&gt;
+              &lt;/TableCell&gt;
+              {columns.map((column) =&gt; (
+                &lt;TableCell key={column.id}&gt;
+                  {column.render ? (
+                    column.render(row)
+                  ) : column.id === &quot;status&quot; ? (
+                    &lt;Badge variant=&quot;secondary&quot;&gt;
+                      {String(column.value(row) ?? &quot;&quot;) || &quot;미지정&quot;}
+                    &lt;/Badge&gt;
+                  ) : (
+                    String(column.value(row) ?? &quot;&quot;)
+                  )}
+                &lt;/TableCell&gt;
+              ))}
+            &lt;/TableRow&gt;
+          ))}
+          {!shown.length &amp;&amp; (
+            &lt;TableRow&gt;
+              &lt;TableCell colSpan={columns.length + 1}&gt;
+                &lt;div className=&quot;team-table-empty&quot;&gt;
+                  &lt;Search aria-hidden=&quot;true&quot; /&gt;
+                  &lt;strong&gt;
+                    {loading
+                      ? loadingLabel
+                      : members.length
+                        ? &quot;일치하는 결과가 없습니다.&quot;
+                        : emptyLabel}
+                  &lt;/strong&gt;
+                  {!loading &amp;&amp; members.length &gt; 0 &amp;&amp; (
+                    &lt;Button
+                      type=&quot;button&quot;
+                      variant=&quot;outline&quot;
+                      disabled={disabled}
+                      onClick={clearFilters}
+                    &gt;
+                      필터 초기화
+                    &lt;/Button&gt;
+                  )}
+                &lt;/div&gt;
+              &lt;/TableCell&gt;
+            &lt;/TableRow&gt;
+          )}
+        &lt;/TableBody&gt;
+      &lt;/Table&gt;
+      &lt;footer className=&quot;team-table-footer&quot;&gt;
+        &lt;div&gt;
+          &lt;p role=&quot;status&quot;&gt;
+            총 {filtered.length}
+            {unit} · {filtered.length ? currentPage * size + 1 : 0}–
+            {Math.min((currentPage + 1) * size, filtered.length)} · 선택{&quot; &quot;}
+            {selected.size}
+            {unit}
+          &lt;/p&gt;
+          &lt;Button
+            type=&quot;button&quot;
+            variant=&quot;ghost&quot;
+            disabled={unavailable || !selected.size}
+            onClick={() =&gt; choose([])}
+          &gt;
+            선택 해제
+          &lt;/Button&gt;
+        &lt;/div&gt;
+        &lt;nav aria-label={title + &quot; 페이지&quot;}&gt;
+          &lt;Button
+            type=&quot;button&quot;
+            variant=&quot;outline&quot;
+            size=&quot;icon&quot;
+            aria-label=&quot;이전 페이지&quot;
+            disabled={unavailable || currentPage === 0}
+            onClick={() =&gt; setPage(currentPage - 1)}
+          &gt;
+            &lt;ChevronLeft aria-hidden=&quot;true&quot; /&gt;
+          &lt;/Button&gt;
+          &lt;span&gt;
+            {currentPage + 1} / {pages}
+          &lt;/span&gt;
+          &lt;Button
+            type=&quot;button&quot;
+            variant=&quot;outline&quot;
+            size=&quot;icon&quot;
+            aria-label=&quot;다음 페이지&quot;
+            disabled={unavailable || currentPage + 1 &gt;= pages}
+            onClick={() =&gt; setPage(currentPage + 1)}
+          &gt;
+            &lt;ChevronRight aria-hidden=&quot;true&quot; /&gt;
+          &lt;/Button&gt;
+        &lt;/nav&gt;
+      &lt;/footer&gt;
+      &lt;p className=&quot;team-table-note&quot;&gt;
+        선택은 검색·필터·페이지를 바꿔도 유지됩니다. CSV는 현재 검색 결과 전체를
+        내보냅니다.
+      &lt;/p&gt;
+    &lt;/TableExampleFrame&gt;
+  )
+}
+
+```
+
+### TableExampleFrame.tsx
+
+설치 위치: @components/nfunction/example-tables-0/TableExampleFrame.tsx
+
+```
+&quot;use client&quot;
+
+/** 선택한 표 TSX와 공통 구현, 이 공통 화면 틀, team-table.css, JSON을 함께 저장하세요.
+ * 공통 화면 틀과 전용 CSS도 필수입니다. 이 파일이 CSS를 import합니다.
+ */
+import type { ReactNode } from &quot;react&quot;
+import &quot;./team-table.css&quot;
+
+export function TableExampleFrame({
+  children,
+  compact = false,
+}: {
+  children: ReactNode
+  compact?: boolean
+}) {
+  return (
+    &lt;section
+      className=&quot;sul-team-table sul-client-table&quot;
+      data-compact={compact}
+    &gt;
+      {children}
+    &lt;/section&gt;
+  )
+}
+
+```
+
+### team-table.css
+
+설치 위치: @components/nfunction/example-tables-0/team-table.css
+
+```
+.sul-team-table {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  background: var(--card);
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: var(--font-14);
+  line-height: 1.6;
+  container-type: inline-size;
+  container-name: sul-team-table;
+}
+
+.sul-team-table *,
+.sul-team-table *::before,
+.sul-team-table *::after {
+  box-sizing: border-box;
+}
+
+.sul-team-table .team-table-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  padding: var(--space-20);
+}
+
+.sul-team-table .team-table-heading h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-18);
+  font-weight: 600;
+}
+
+.sul-team-table .team-table-heading p,
+.sul-team-table .team-table-person span {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-13);
+}
+
+.sul-team-table [data-slot=&quot;button&quot;],
+.sul-team-table [data-slot=&quot;input&quot;],
+.sul-team-table [data-slot=&quot;select-trigger&quot;] {
+  min-height: calc(var(--theme-control-height) * 44 / 36);
+  height: auto;
+  font-size: var(--font-14);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.sul-team-table .team-table-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(
+      var(--space-140),
+      var(--space-180)
+    );
+  gap: var(--space-12);
+  padding: 0 var(--space-20) var(--space-20);
+}
+
+.sul-team-table .team-table-toolbar [data-slot=&quot;select-trigger&quot;] {
+  width: 100%;
+}
+
+.sul-team-table .team-table-search {
+  position: relative;
+  min-width: 0;
+}
+
+.sul-team-table .team-table-search &gt; svg {
+  position: absolute;
+  top: var(--space-14);
+  left: var(--space-12);
+  width: var(--space-16);
+  height: var(--space-16);
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+
+.sul-team-table .team-table-search input {
+  padding-left: var(--space-36);
+}
+
+.sul-team-table [data-slot=&quot;table&quot;] {
+  min-width: var(--space-520);
+}
+
+.sul-team-table [data-slot=&quot;table&quot;]:focus-visible {
+  outline: var(--space-2) solid var(--ring);
+  outline-offset: calc(var(--space-2) * -1);
+}
+
+.sul-team-table [data-slot=&quot;table-cell&quot;] {
+  padding: var(--space-12);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.sul-team-table[data-compact=&quot;true&quot;] [data-slot=&quot;table-cell&quot;] {
+  padding-block: var(--space-4);
+}
+
+.sul-team-table .team-table-check-cell {
+  width: var(--space-60);
+  padding: var(--space-4) var(--space-8);
+}
+
+.sul-team-table .team-table-check-target {
+  display: inline-flex;
+  width: var(--space-44);
+  min-height: var(--space-44);
+  align-items: center;
+  justify-content: center;
+}
+
+.sul-team-table .team-table-person {
+  display: flex;
+  min-width: var(--space-180);
+  max-width: var(--space-300);
+  align-items: center;
+  gap: var(--space-10);
+}
+
+.sul-team-table .team-table-person &gt; div:last-child {
+  display: grid;
+  min-width: 0;
+}
+
+.sul-team-table .team-table-person strong {
+  font-weight: 500;
+}
+
+.sul-team-table .team-table-feedback {
+  margin: 0 var(--space-20) var(--space-20);
+}
+
+.sul-team-table .team-table-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-16);
+  padding: var(--space-28);
+}
+
+.sul-team-table .team-table-footer,
+.sul-team-table .team-table-footer &gt; div,
+.sul-team-table .team-table-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.sul-team-table .team-table-footer {
+  justify-content: space-between;
+  padding: var(--space-16) var(--space-20) var(--space-12);
+}
+
+.sul-team-table .team-table-footer p {
+  margin: 0;
+  font-size: var(--font-13);
+}
+
+.sul-team-table .team-table-footer nav [data-slot=&quot;button&quot;] {
+  min-width: var(--space-44);
+}
+
+.sul-team-table .team-table-note {
+  margin: 0;
+  padding: 0 var(--space-20) var(--space-20);
+  color: var(--muted-foreground);
+  font-size: var(--font-12);
+  overflow-wrap: anywhere;
+}
+
+.sul-team-table-popup [data-slot=&quot;select-item&quot;] {
+  min-height: calc(var(--theme-control-height) * 44 / 36);
+  font-size: var(--font-14);
+}
+
+@container sul-team-table (max-width: 480px) {
+  .sul-team-table .team-table-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sul-team-table .team-table-heading,
+  .sul-team-table .team-table-footer {
+    padding-inline: var(--space-16);
+  }
+
+  .sul-team-table .team-table-toolbar,
+  .sul-team-table .team-table-note {
+    padding-inline: var(--space-16);
+  }
+}
+
+.sul-team-table [data-state=&quot;selected&quot;] .team-table-person span {
+  color: var(--foreground);
+}
+
+.sul-team-table [data-slot=&quot;badge&quot;] {
+  max-width: var(--space-180);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.sul-team-table .client-table-record,
+.sul-team-table .client-table-number {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+}
+.sul-team-table .client-table-number {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.sul-team-table [data-row-muted] {
+  color: var(--muted-foreground);
+  font-size: var(--font-13);
+}
+.sul-team-table [data-state=&quot;selected&quot;] [data-row-muted] {
+  color: var(--foreground);
+}
+
+```
+
+### team-members.samples.json
+
+설치 위치: @components/nfunction/example-tables-0/team-members.samples.json
+
+```
+{
+  &quot;rows&quot;: [
+    {
+      &quot;id&quot;: &quot;member-0&quot;,
+      &quot;name&quot;: &quot;김지우&quot;,
+      &quot;email&quot;: &quot;jiwoo@acme.design&quot;,
+      &quot;role&quot;: &quot;관리자&quot;,
+      &quot;status&quot;: &quot;활성&quot;
+    },
+    {
+      &quot;id&quot;: &quot;member-1&quot;,
+      &quot;name&quot;: &quot;서하린&quot;,
+      &quot;email&quot;: &quot;harin@acme.design&quot;,
+      &quot;role&quot;: &quot;멤버&quot;,
+      &quot;status&quot;: &quot;활성&quot;
+    },
+    {
+      &quot;id&quot;: &quot;member-2&quot;,
+      &quot;name&quot;: &quot;민유진&quot;,
+      &quot;email&quot;: &quot;yujin@acme.design&quot;,
+      &quot;role&quot;: &quot;멤버&quot;,
+      &quot;status&quot;: &quot;초대 중&quot;
+    },
+    {
+      &quot;id&quot;: &quot;member-3&quot;,
+      &quot;name&quot;: &quot;이도윤&quot;,
+      &quot;email&quot;: &quot;doyun@acme.design&quot;,
+      &quot;role&quot;: &quot;뷰어&quot;,
+      &quot;status&quot;: &quot;활성&quot;
+    },
+    {
+      &quot;id&quot;: &quot;member-4&quot;,
+      &quot;name&quot;: &quot;박서준&quot;,
+      &quot;email&quot;: &quot;seojun@acme.design&quot;,
+      &quot;role&quot;: &quot;멤버&quot;,
+      &quot;status&quot;: &quot;활성&quot;
+    },
+    {
+      &quot;id&quot;: &quot;member-5&quot;,
+      &quot;name&quot;: &quot;정수아&quot;,
+      &quot;email&quot;: &quot;sua@acme.design&quot;,
+      &quot;role&quot;: &quot;관리자&quot;,
+      &quot;status&quot;: &quot;활성&quot;
+    },
+    {
+      &quot;id&quot;: &quot;member-6&quot;,
+      &quot;name&quot;: &quot;최아린&quot;,
+      &quot;email&quot;: &quot;arin@acme.design&quot;,
+      &quot;role&quot;: &quot;멤버&quot;,
+      &quot;status&quot;: &quot;초대 중&quot;
+    }
+  ]
+}
+
+```
+
+### team-members.schema.json
+
+설치 위치: @components/nfunction/example-tables-0/team-members.schema.json
+
+```
+{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;title&quot;: &quot;tables 0&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;rows&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;rows&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;additionalProperties&quot;: false,
+        &quot;required&quot;: [
+          &quot;id&quot;,
+          &quot;name&quot;,
+          &quot;email&quot;,
+          &quot;role&quot;,
+          &quot;status&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;id&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;name&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;email&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;role&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;status&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          }
+        }
+      }
+    }
+  }
+}
+
+```
+
+## Props 및 사용 계약
+
+```
+export type TeamMember = {
+  id: string
+  name: string
+  email: string
+  role: string
+  status: string
+}
+
+export type TeamMemberSort = &quot;none&quot; | &quot;ascending&quot; | &quot;descending&quot;
+
+export type TeamMembersViewProps = ClientTableStateProps&lt;TeamMember&gt;
+
+export type ClientRow = { id: string; status: string }
+
+export type ClientSort = {
+  columnId: string
+  direction: &quot;none&quot; | &quot;ascending&quot; | &quot;descending&quot;
+}
+
+export type ClientColumn&lt;Row&gt; = {
+  id: string
+  label: string
+  value: (row: Row) =&gt; string | number | null
+  render?: (row: Row) =&gt; ReactNode
+  sortable?: boolean
+  sortValue?: (row: Row) =&gt; string | number | null
+}
+
+export type ClientTableStateProps&lt;Row extends ClientRow&gt; = {
+  rows: readonly Row[]
+  compact?: boolean
+  pageSize?: number
+  selectedIds?: readonly string[]
+  onSelectionChange?: (ids: string[]) =&gt; void
+  onNotice?: (message: string) =&gt; void
+  disabled?: boolean
+  loading?: boolean
+  /** Supply a user-safe message, not a raw exception. No transport is implemented here. */
+  error?: string
+  onRetry?: () =&gt; void
+}
+```
+
+## 설치 파일
+
+- @components/nfunction/example-tables-0/TeamMembersTableExample.tsx
+- @components/nfunction/example-tables-0/client-table-shared.tsx
+- @components/nfunction/example-tables-0/TableExampleFrame.tsx
+- @components/nfunction/example-tables-0/team-table.css
+- @components/nfunction/example-tables-0/team-members.samples.json
+- @components/nfunction/example-tables-0/team-members.schema.json
+
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).
+</pre></article></html>

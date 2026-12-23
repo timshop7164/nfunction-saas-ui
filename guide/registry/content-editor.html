@@ -1,0 +1,191 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>콘텐츠 편집·발행 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 콘텐츠 편집·발행
+
+ID: content-editor
+
+Markdown 원고·미리보기·버전 충돌·발행 예약을 연결합니다.
+
+## 설치
+
+React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+
+```
+npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/content-editor.json
+```
+
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/content-editor.json
+
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+
+## 사용 예제
+
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+
+### Example.tsx
+
+설치 위치: @components/nfunction/content-editor/Example.tsx
+
+```
+&quot;use client&quot;
+
+import sampleData from &quot;./content-editor.samples.json&quot;
+
+import { useState } from 'react'
+import { SaasContentEditor, type SaasContentDocument } from '@/components/saas-ui-lab/content-editor'
+
+export default function EditorExample() {
+  const [value,setValue]=useState&lt;SaasContentDocument&gt;(structuredClone(sampleData.document) as SaasContentDocument)
+  return &lt;SaasContentEditor title={&quot;콘텐츠 편집·발행&quot;} readOnly={false} value={value} onSave={async(draft,original)=&gt;{
+    // Await your API. Check original.revision and return the canonical saved document.
+    // Demo only: no publication or scheduler is connected.
+    const saved={...draft,revision:original.revision+1}
+    setValue(saved);return saved
+  }}/&gt;
+}
+
+```
+
+### content-editor.samples.json
+
+설치 위치: @components/nfunction/content-editor/content-editor.samples.json
+
+```
+{
+  &quot;document&quot;: {
+    &quot;id&quot;: &quot;content-1&quot;,
+    &quot;title&quot;: &quot;Product update&quot;,
+    &quot;slug&quot;: &quot;product-update&quot;,
+    &quot;body&quot;: &quot;# Product update\n\nA clear **headline** and a short introduction.\n\n## What is new\n- Improved navigation\n- Accessible controls\n- A useful next step&quot;,
+    &quot;category&quot;: &quot;News&quot;,
+    &quot;tags&quot;: [
+      &quot;product&quot;,
+      &quot;ui&quot;
+    ],
+    &quot;coverUrl&quot;: &quot;&quot;,
+    &quot;status&quot;: &quot;draft&quot;,
+    &quot;publishAt&quot;: &quot;&quot;,
+    &quot;revision&quot;: 1
+  }
+}
+
+```
+
+### content-editor.schema.json
+
+설치 위치: @components/nfunction/content-editor/content-editor.schema.json
+
+```
+{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;title&quot;: &quot;content-editor sample data&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;document&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;document&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;additionalProperties&quot;: false,
+      &quot;required&quot;: [
+        &quot;id&quot;,
+        &quot;title&quot;,
+        &quot;slug&quot;,
+        &quot;body&quot;,
+        &quot;category&quot;,
+        &quot;tags&quot;,
+        &quot;coverUrl&quot;,
+        &quot;status&quot;,
+        &quot;publishAt&quot;,
+        &quot;revision&quot;
+      ],
+      &quot;properties&quot;: {
+        &quot;id&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;title&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;slug&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;body&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;category&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;tags&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          }
+        },
+        &quot;coverUrl&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;status&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;enum&quot;: [
+            &quot;draft&quot;,
+            &quot;scheduled&quot;,
+            &quot;published&quot;,
+            &quot;archived&quot;
+          ]
+        },
+        &quot;publishAt&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;revision&quot;: {
+          &quot;type&quot;: &quot;number&quot;
+        }
+      }
+    }
+  }
+}
+
+```
+
+## Props 및 사용 계약
+
+```
+export type SaasContentDocument = {
+  id: string
+  title: string
+  slug: string
+  body: string
+  category: string
+  tags: readonly string[]
+  coverUrl: string
+  status: 'draft' | 'scheduled' | 'published' | 'archived'
+  publishAt: string
+  revision: number
+}
+
+export type SaasContentEditorProps = {
+  value: SaasContentDocument
+  onSave?: (
+    draft: SaasContentDocument,
+    original: SaasContentDocument,
+  ) =&gt; Promise&lt;SaasContentDocument&gt; | SaasContentDocument
+  onDirtyChange?: (dirty: boolean) =&gt; void
+  readOnly?: boolean
+  loading?: boolean
+  error?: string
+  onRetry?: () =&gt; void
+  title?: string
+  className?: string
+}
+```
+
+## 설치 파일
+
+- @components/saas-ui-lab/content-editor.tsx
+- @components/saas-ui-lab/content-editor.css
+- @components/nfunction/content-editor/Example.tsx
+- @components/nfunction/content-editor/content-editor.samples.json
+- @components/nfunction/content-editor/content-editor.schema.json
+
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).
+</pre></article></html>

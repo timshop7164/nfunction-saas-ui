@@ -1,0 +1,361 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>콘텐츠 목록 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 콘텐츠 목록
+
+ID: content-manager
+
+초안·예약·공개·보관 콘텐츠를 검색하고 편집합니다.
+
+## 설치
+
+React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+
+```
+npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/content-manager.json
+```
+
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/content-manager.json
+
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+
+## 사용 예제
+
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+
+### Example.tsx
+
+설치 위치: @components/nfunction/content-manager/Example.tsx
+
+```
+&quot;use client&quot;
+
+import sampleData from &quot;./content-manager.samples.json&quot;
+
+import { useState } from 'react'
+import { SaasContentManager, type SaasContentItem } from '@/components/saas-ui-lab/content-manager'
+import { SaasContentEditor, type SaasContentDocument } from '@/components/saas-ui-lab/content-editor'
+import { Button } from '@/components/ui/button'
+
+export default function ContentExample() {
+  const [documents,setDocuments]=useState&lt;SaasContentDocument[]&gt;(structuredClone(sampleData.documents) as SaasContentDocument[])
+  const [editing,setEditing]=useState&lt;SaasContentDocument|null&gt;(null)
+  const [dirty,setDirty]=useState(false)
+  if(editing)return &lt;div&gt;&lt;Button variant=&quot;outline&quot; onClick={()=&gt;{if(!dirty||window.confirm('Discard unsaved edits?'))setEditing(null)}}&gt;Back to list&lt;/Button&gt;
+    &lt;SaasContentEditor key={editing.id} value={editing} readOnly={false} onDirtyChange={setDirty} onSave={async(draft,original)=&gt;{
+      // Await your API and compare original.revision before committing.
+      const saved={...draft,revision:original.revision+1}
+      setDocuments(previous=&gt;previous.some(item=&gt;item.id===saved.id)?previous.map(item=&gt;item.id===saved.id?saved:item):[saved,...previous])
+      setEditing(saved);return saved
+    }}/&gt;
+  &lt;/div&gt;
+  return &lt;SaasContentManager title={&quot;콘텐츠 목록&quot;} readOnly={false} items={documents.map((item,index)=&gt;({...item,author:sampleData.authors[index%sampleData.authors.length],updatedAt:'2026-11-11'})) as SaasContentItem[]}
+    onCreate={()=&gt;setEditing({id:crypto.randomUUID(),title:'',slug:'',body:'',category:'',tags:[],coverUrl:'',status:'draft',publishAt:'',revision:0})}
+    onEdit={item=&gt;setEditing(documents.find(document=&gt;document.id===item.id)??null)}
+    onStatusChange={async(ids,status,originals)=&gt;{
+      // Authorize every ID and compare original revisions on your server.
+      if(!originals.length)return
+      setDocuments(previous=&gt;previous.map(item=&gt;ids.includes(item.id)?{...item,status,publishAt:'',revision:item.revision+1}:item))
+    }}/&gt;
+}
+
+```
+
+### content-manager.samples.json
+
+설치 위치: @components/nfunction/content-manager/content-manager.samples.json
+
+```
+{
+  &quot;documents&quot;: [
+    {
+      &quot;id&quot;: &quot;content-1&quot;,
+      &quot;title&quot;: &quot;Product update&quot;,
+      &quot;slug&quot;: &quot;product-update&quot;,
+      &quot;body&quot;: &quot;# Product update\n\nA clear **headline** and a short introduction.\n\n## What is new\n- Improved navigation\n- Accessible controls\n- A useful next step&quot;,
+      &quot;category&quot;: &quot;News&quot;,
+      &quot;tags&quot;: [
+        &quot;product&quot;,
+        &quot;ui&quot;
+      ],
+      &quot;coverUrl&quot;: &quot;&quot;,
+      &quot;status&quot;: &quot;draft&quot;,
+      &quot;publishAt&quot;: &quot;&quot;,
+      &quot;revision&quot;: 1
+    },
+    {
+      &quot;id&quot;: &quot;content-2&quot;,
+      &quot;title&quot;: &quot;Getting started&quot;,
+      &quot;slug&quot;: &quot;getting-started&quot;,
+      &quot;body&quot;: &quot;# Getting started\n\nA clear **headline** and a short introduction.\n\n## What is new\n- Improved navigation\n- Accessible controls\n- A useful next step&quot;,
+      &quot;category&quot;: &quot;Guides&quot;,
+      &quot;tags&quot;: [
+        &quot;product&quot;,
+        &quot;ui&quot;
+      ],
+      &quot;coverUrl&quot;: &quot;&quot;,
+      &quot;status&quot;: &quot;published&quot;,
+      &quot;publishAt&quot;: &quot;&quot;,
+      &quot;revision&quot;: 2
+    },
+    {
+      &quot;id&quot;: &quot;content-3&quot;,
+      &quot;title&quot;: &quot;Workspace guide&quot;,
+      &quot;slug&quot;: &quot;workspace-guide&quot;,
+      &quot;body&quot;: &quot;# Workspace guide\n\nA clear **headline** and a short introduction.\n\n## What is new\n- Improved navigation\n- Accessible controls\n- A useful next step&quot;,
+      &quot;category&quot;: &quot;News&quot;,
+      &quot;tags&quot;: [
+        &quot;product&quot;,
+        &quot;ui&quot;
+      ],
+      &quot;coverUrl&quot;: &quot;&quot;,
+      &quot;status&quot;: &quot;published&quot;,
+      &quot;publishAt&quot;: &quot;&quot;,
+      &quot;revision&quot;: 3
+    },
+    {
+      &quot;id&quot;: &quot;content-4&quot;,
+      &quot;title&quot;: &quot;Release preview&quot;,
+      &quot;slug&quot;: &quot;release-preview&quot;,
+      &quot;body&quot;: &quot;# Release preview\n\nA clear **headline** and a short introduction.\n\n## What is new\n- Improved navigation\n- Accessible controls\n- A useful next step&quot;,
+      &quot;category&quot;: &quot;Guides&quot;,
+      &quot;tags&quot;: [
+        &quot;product&quot;,
+        &quot;ui&quot;
+      ],
+      &quot;coverUrl&quot;: &quot;&quot;,
+      &quot;status&quot;: &quot;scheduled&quot;,
+      &quot;publishAt&quot;: &quot;2040-12-01T01:00:00.000Z&quot;,
+      &quot;revision&quot;: 4
+    },
+    {
+      &quot;id&quot;: &quot;content-5&quot;,
+      &quot;title&quot;: &quot;Team handbook&quot;,
+      &quot;slug&quot;: &quot;team-handbook&quot;,
+      &quot;body&quot;: &quot;# Team handbook\n\nA clear **headline** and a short introduction.\n\n## What is new\n- Improved navigation\n- Accessible controls\n- A useful next step&quot;,
+      &quot;category&quot;: &quot;News&quot;,
+      &quot;tags&quot;: [
+        &quot;product&quot;,
+        &quot;ui&quot;
+      ],
+      &quot;coverUrl&quot;: &quot;&quot;,
+      &quot;status&quot;: &quot;published&quot;,
+      &quot;publishAt&quot;: &quot;&quot;,
+      &quot;revision&quot;: 5
+    },
+    {
+      &quot;id&quot;: &quot;content-6&quot;,
+      &quot;title&quot;: &quot;API notes&quot;,
+      &quot;slug&quot;: &quot;api-notes&quot;,
+      &quot;body&quot;: &quot;# API notes\n\nA clear **headline** and a short introduction.\n\n## What is new\n- Improved navigation\n- Accessible controls\n- A useful next step&quot;,
+      &quot;category&quot;: &quot;Guides&quot;,
+      &quot;tags&quot;: [
+        &quot;product&quot;,
+        &quot;ui&quot;
+      ],
+      &quot;coverUrl&quot;: &quot;&quot;,
+      &quot;status&quot;: &quot;draft&quot;,
+      &quot;publishAt&quot;: &quot;&quot;,
+      &quot;revision&quot;: 6
+    },
+    {
+      &quot;id&quot;: &quot;content-7&quot;,
+      &quot;title&quot;: &quot;Design checklist&quot;,
+      &quot;slug&quot;: &quot;design-checklist&quot;,
+      &quot;body&quot;: &quot;# Design checklist\n\nA clear **headline** and a short introduction.\n\n## What is new\n- Improved navigation\n- Accessible controls\n- A useful next step&quot;,
+      &quot;category&quot;: &quot;News&quot;,
+      &quot;tags&quot;: [
+        &quot;product&quot;,
+        &quot;ui&quot;
+      ],
+      &quot;coverUrl&quot;: &quot;&quot;,
+      &quot;status&quot;: &quot;published&quot;,
+      &quot;publishAt&quot;: &quot;&quot;,
+      &quot;revision&quot;: 7
+    },
+    {
+      &quot;id&quot;: &quot;content-8&quot;,
+      &quot;title&quot;: &quot;Migration story&quot;,
+      &quot;slug&quot;: &quot;migration-story&quot;,
+      &quot;body&quot;: &quot;# Migration story\n\nA clear **headline** and a short introduction.\n\n## What is new\n- Improved navigation\n- Accessible controls\n- A useful next step&quot;,
+      &quot;category&quot;: &quot;Guides&quot;,
+      &quot;tags&quot;: [
+        &quot;product&quot;,
+        &quot;ui&quot;
+      ],
+      &quot;coverUrl&quot;: &quot;&quot;,
+      &quot;status&quot;: &quot;scheduled&quot;,
+      &quot;publishAt&quot;: &quot;2040-12-01T01:00:00.000Z&quot;,
+      &quot;revision&quot;: 8
+    },
+    {
+      &quot;id&quot;: &quot;content-9&quot;,
+      &quot;title&quot;: &quot;Launch draft&quot;,
+      &quot;slug&quot;: &quot;launch-draft&quot;,
+      &quot;body&quot;: &quot;# Launch draft\n\nA clear **headline** and a short introduction.\n\n## What is new\n- Improved navigation\n- Accessible controls\n- A useful next step&quot;,
+      &quot;category&quot;: &quot;News&quot;,
+      &quot;tags&quot;: [
+        &quot;product&quot;,
+        &quot;ui&quot;
+      ],
+      &quot;coverUrl&quot;: &quot;&quot;,
+      &quot;status&quot;: &quot;draft&quot;,
+      &quot;publishAt&quot;: &quot;&quot;,
+      &quot;revision&quot;: 9
+    },
+    {
+      &quot;id&quot;: &quot;content-10&quot;,
+      &quot;title&quot;: &quot;Archived article&quot;,
+      &quot;slug&quot;: &quot;archived-article&quot;,
+      &quot;body&quot;: &quot;# Archived article\n\nA clear **headline** and a short introduction.\n\n## What is new\n- Improved navigation\n- Accessible controls\n- A useful next step&quot;,
+      &quot;category&quot;: &quot;Guides&quot;,
+      &quot;tags&quot;: [
+        &quot;product&quot;,
+        &quot;ui&quot;
+      ],
+      &quot;coverUrl&quot;: &quot;&quot;,
+      &quot;status&quot;: &quot;archived&quot;,
+      &quot;publishAt&quot;: &quot;&quot;,
+      &quot;revision&quot;: 10
+    }
+  ],
+  &quot;authors&quot;: [
+    &quot;Ari Lee&quot;,
+    &quot;Morgan Kim&quot;,
+    &quot;Casey Park&quot;
+  ]
+}
+
+```
+
+### content-manager.schema.json
+
+설치 위치: @components/nfunction/content-manager/content-manager.schema.json
+
+```
+{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;title&quot;: &quot;content-manager sample data&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;documents&quot;,
+    &quot;authors&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;documents&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;additionalProperties&quot;: false,
+        &quot;required&quot;: [
+          &quot;id&quot;,
+          &quot;title&quot;,
+          &quot;slug&quot;,
+          &quot;body&quot;,
+          &quot;category&quot;,
+          &quot;tags&quot;,
+          &quot;coverUrl&quot;,
+          &quot;status&quot;,
+          &quot;publishAt&quot;,
+          &quot;revision&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;id&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;title&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;slug&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;body&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;category&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;tags&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;type&quot;: &quot;string&quot;
+            }
+          },
+          &quot;coverUrl&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;status&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;enum&quot;: [
+              &quot;draft&quot;,
+              &quot;scheduled&quot;,
+              &quot;published&quot;,
+              &quot;archived&quot;
+            ]
+          },
+          &quot;publishAt&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;revision&quot;: {
+            &quot;type&quot;: &quot;number&quot;
+          }
+        }
+      }
+    },
+    &quot;authors&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;string&quot;
+      }
+    }
+  }
+}
+
+```
+
+## Props 및 사용 계약
+
+```
+export type SaasContentStatus = 'draft' | 'scheduled' | 'published' | 'archived'
+
+export type SaasContentItem = {
+  id: string
+  title: string
+  slug: string
+  category: string
+  author: string
+  status: SaasContentStatus
+  updatedAt: string
+  publishAt?: string
+  revision: number
+}
+
+export type SaasContentManagerProps = {
+  items: readonly SaasContentItem[]
+  onCreate?: () =&gt; void
+  onEdit?: (item: SaasContentItem) =&gt; void
+  onStatusChange?: (
+    ids: readonly string[],
+    status: 'archived' | 'draft',
+    originals: readonly SaasContentItem[],
+  ) =&gt; Promise&lt;void&gt; | void
+  pageSize?: number
+  readOnly?: boolean
+  loading?: boolean
+  error?: string
+  onRetry?: () =&gt; void
+  title?: string
+  className?: string
+}
+```
+
+## 설치 파일
+
+- @components/saas-ui-lab/content-manager.tsx
+- @components/saas-ui-lab/content-manager.css
+- @components/nfunction/content-manager/Example.tsx
+- @components/nfunction/content-manager/content-manager.samples.json
+- @components/nfunction/content-manager/content-manager.schema.json
+
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).
+</pre></article></html>

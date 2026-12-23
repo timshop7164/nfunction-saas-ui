@@ -1,0 +1,2223 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>온보딩 · 시작 체크리스트 — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><article><pre># NFunction — 온보딩 · 시작 체크리스트
+
+ID: example-onboarding-0
+
+Onboarding 첫 시작에서 첫 성취까지 자연스럽게. onboarding step wizard checklist tutorial 시작 안내 웰컴
+
+## 설치
+
+React·TypeScript·Tailwind v4 및 shadcn/Radix 초기화가 된 대상 프로젝트 폴더에서 실행하세요. 기존 파일은 덮어쓰기 전에 차이를 확인하세요.
+
+```
+npx shadcn@4.22.1 add https://timshop7164.github.io/nfunction-saas-ui/r/example-onboarding-0.json
+```
+
+Registry: https://timshop7164.github.io/nfunction-saas-ui/r/example-onboarding-0.json
+
+TSX·CSS·지원 파일을 함께 설치합니다. @components·@ui·@lib·@hooks는 components.json의 별칭입니다. src/theme.css를 호스트의 전역 CSS에서 import하여 공통 디자인 토큰을 적용하세요. 기존 테마와 충돌하면 차이를 확인하고 병합하세요.
+
+## 사용 예제
+
+아래 첫 TSX를 페이지에서 import해 렌더링하거나 기존 페이지에 연결하세요. 공개 기본 설정이며 라우터·데이터·API는 호스트에서 연결합니다.
+
+### GettingStartedChecklistExample.tsx
+
+설치 위치: @components/nfunction/example-onboarding-0/GettingStartedChecklistExample.tsx
+
+```
+&quot;use client&quot;
+
+/** 온보딩 · 시작 체크리스트
+ * GettingStartedChecklistExample.tsx는 선택한 예제 하나의 진입 파일입니다.
+ * 공통 구현·공통 화면 틀·CSS·JSON이 표시되면 함께 저장하세요.
+ */
+
+import { OnboardingView, type OnboardingViewProps } from &quot;./onboarding-shared&quot;
+import sampleData from &quot;./onboarding-demo.samples.json&quot;
+
+type Props = Omit&lt;OnboardingViewProps, &quot;variant&quot; | &quot;initialData&quot;&gt;
+
+export default function GettingStartedChecklistExample(props: Props = {}) {
+  // 시작 체크리스트 화면에만 연결합니다.
+  return (
+    &lt;OnboardingView
+      {...props}
+      variant={0}
+      initialData={sampleData}
+    /&gt;
+  )
+}
+export * from &quot;./onboarding-shared&quot;
+
+```
+
+### onboarding-shared.tsx
+
+설치 위치: @components/nfunction/example-onboarding-0/onboarding-shared.tsx
+
+```
+&quot;use client&quot;
+
+/** 공통 구현 파일입니다. 선택한 화면의 첫 TSX와 같은 폴더에 두세요.
+ * 화면에 표시되는 공통 틀·CSS·JSON도 함께 저장합니다.
+ * 아래의 공개 View와 타입은 서비스 연결에 재사용할 수 있습니다.
+ */
+import { useEffect, useId, useRef, useState } from &quot;react&quot;
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CheckCheck,
+  Layers2,
+  Plus,
+  Rocket,
+  Users,
+} from &quot;lucide-react&quot;
+import { Button } from &quot;@/components/ui/button&quot;
+import { Input } from &quot;@/components/ui/input&quot;
+import { Checkbox } from &quot;@/components/ui/checkbox&quot;
+import { Progress } from &quot;@/components/ui/progress&quot;
+import { Field, FieldLabel, FieldError } from &quot;@/components/ui/field&quot;
+import { RadioGroup, RadioGroupItem } from &quot;@/components/ui/radio-group&quot;
+import { ToggleGroup, ToggleGroupItem } from &quot;@/components/ui/toggle-group&quot;
+import { ContentState } from &quot;@/components/ui/content-state&quot;
+import {
+  WorkflowExampleFrame,
+  WorkflowNote,
+  WorkflowFeedback,
+  useWorkflowAction,
+} from &quot;./WorkflowExampleFrame&quot;
+import sampleData from &quot;./onboarding-demo.samples.json&quot;
+
+export type OnboardingData = Omit&lt;typeof sampleData, &quot;initialValue&quot;&gt; &amp; {
+  initialValue: {
+    checkedTaskIds: string[]
+    workspaceName: string
+    teamType: string
+    workspaceId: string
+    interestIds: string[]
+  }
+}
+export type OnboardingAction =
+  | { kind: &quot;checklist&quot;; taskIds: string[] }
+  | { kind: &quot;wizard&quot;; workspaceName: string; teamType: string }
+  | { kind: &quot;workspace&quot;; workspaceId: string }
+  | { kind: &quot;interests&quot;; interestIds: string[] }
+  | { kind: &quot;continue&quot; }
+  | { kind: &quot;start-project&quot; }
+export type OnboardingViewProps = {
+  variant: number
+  initialData: OnboardingData
+  onComplete?: (action: OnboardingAction) =&gt; Promise&lt;void&gt; | void
+  onNotice?: (message: string) =&gt; void
+  readOnly?: boolean
+}
+
+/** Initial values are local drafts. Change the React key when changing users/workspaces. */
+export function OnboardingView({
+  variant,
+  initialData,
+  onComplete,
+  onNotice,
+  readOnly = false,
+}: OnboardingViewProps) {
+  const id = useId(),
+    action = useWorkflowAction(),
+    nameInput = useRef&lt;HTMLInputElement&gt;(null),
+    stepHeading = useRef&lt;HTMLHeadingElement&gt;(null)
+  const moved = useRef(false)
+  const [checked, setChecked] = useState&lt;string[]&gt;(() =&gt;
+    [...new Set(initialData.initialValue.checkedTaskIds)].filter((key) =&gt;
+      initialData.tasks.some((task) =&gt; task.id === key),
+    ),
+  )
+  const [step, setStep] = useState(0),
+    [name, setName] = useState(initialData.initialValue.workspaceName)
+  const [teamType, setTeamType] = useState(initialData.initialValue.teamType),
+    [error, setError] = useState(&quot;&quot;)
+  const [workspaceId, setWorkspaceId] = useState(
+    initialData.initialValue.workspaceId,
+  )
+  const [interests, setInterests] = useState&lt;string[]&gt;(() =&gt;
+    [...new Set(initialData.initialValue.interestIds)].filter((key) =&gt;
+      initialData.interests.some((item) =&gt; item.id === key),
+    ),
+  )
+  const [completed, setCompleted] = useState(false),
+    [started, setStarted] = useState(false)
+  const locked = readOnly || action.busy,
+    tasks = initialData.tasks
+  const teamTypeLabel =
+    initialData.teamTypes.find((item) =&gt; item.value === teamType)?.label ??
+    teamType
+  const workspace = initialData.workspaces.find(
+    (item) =&gt; item.id === workspaceId,
+  )
+  const interestLabels = interests.map(
+    (key) =&gt;
+      initialData.interests.find((item) =&gt; item.id === key)?.label ?? key,
+  )
+  const progress = tasks.length
+    ? Math.round((checked.length / tasks.length) * 100)
+    : 0
+  useEffect(() =&gt; {
+    if (moved.current) {
+      stepHeading.current?.focus()
+      moved.current = false
+    }
+  }, [step])
+  async function finish(
+    value: OnboardingAction,
+    message: string,
+    apply: () =&gt; void = () =&gt; setCompleted(true),
+  ) {
+    if (readOnly) return
+    const ok = await action.run(
+      () =&gt; onComplete?.(structuredClone(value)),
+      message,
+    )
+    if (ok) {
+      apply()
+      onNotice?.(message)
+    }
+  }
+  function toggleTask(key: string, value: boolean) {
+    if (locked) return
+    const next = value
+      ? [...new Set([...checked, key])]
+      : checked.filter((item) =&gt; item !== key)
+    setChecked(next)
+    setCompleted(false)
+    action.reset()
+    if (tasks.length &gt; 0 &amp;&amp; next.length === tasks.length)
+      void finish(
+        { kind: &quot;checklist&quot;, taskIds: next },
+        &quot;모든 준비를 마쳤어요. 이제 시작해 볼까요?&quot;,
+      )
+  }
+  function moveStep(next: number) {
+    moved.current = true
+    setStep(next)
+    action.reset()
+  }
+  async function next() {
+    if (locked) return
+    if (step === 0 &amp;&amp; !name.trim()) {
+      setError(&quot;워크스페이스 이름을 입력해 주세요.&quot;)
+      requestAnimationFrame(() =&gt; nameInput.current?.focus())
+      return
+    }
+    if (
+      step === 1 &amp;&amp;
+      !initialData.teamTypes.some((item) =&gt; item.value === teamType)
+    ) {
+      setError(&quot;팀 유형을 선택해 주세요.&quot;)
+      return
+    }
+    setError(&quot;&quot;)
+    if (step &lt; 2) moveStep(step + 1)
+    else
+      await finish(
+        { kind: &quot;wizard&quot;, workspaceName: name.trim(), teamType },
+        &quot;단계별 설정을 완료했습니다.&quot;,
+      )
+  }
+  if (variant === 0)
+    return (
+      &lt;WorkflowExampleFrame
+        title=&quot;첫 성공까지, 한 걸음씩.&quot;
+        description=&quot;체크리스트를 완료하면 진행률이 올라갑니다.&quot;
+        icon={&lt;CheckCheck aria-hidden=&quot;true&quot; /&gt;}
+      &gt;
+        &lt;div className=&quot;checklist-progress&quot;&gt;
+          &lt;strong&gt;{progress}%&lt;/strong&gt;
+          &lt;span&gt;
+            {checked.length}/{tasks.length} 완료
+          &lt;/span&gt;
+        &lt;/div&gt;
+        &lt;Progress
+          value={progress}
+          aria-label=&quot;시작 체크리스트 진행률&quot;
+        /&gt;
+        {!tasks.length &amp;&amp; (
+          &lt;ContentState
+            state=&quot;empty&quot;
+            title=&quot;준비 항목이 없습니다.&quot;
+            description=&quot;호스트에서 시작할 항목을 전달하세요.&quot;
+          /&gt;
+        )}
+        &lt;div className=&quot;onboarding-checklist&quot;&gt;
+          {tasks.map((task, index) =&gt; (
+            &lt;label
+              key={task.id}
+              htmlFor={id + &quot;-task-&quot; + index}
+              className={checked.includes(task.id) ? &quot;done&quot; : &quot;&quot;}
+            &gt;
+              &lt;Checkbox
+                id={id + &quot;-task-&quot; + index}
+                checked={checked.includes(task.id)}
+                disabled={locked}
+                onCheckedChange={(value) =&gt; toggleTask(task.id, value === true)}
+              /&gt;
+              &lt;span&gt;{task.label}&lt;/span&gt;
+              &lt;small&gt;{task.duration}&lt;/small&gt;
+            &lt;/label&gt;
+          ))}
+        &lt;/div&gt;
+        &lt;WorkflowFeedback
+          action={action}
+          onRetry={() =&gt;
+            void finish(
+              { kind: &quot;checklist&quot;, taskIds: checked },
+              &quot;모든 준비를 마쳤어요. 이제 시작해 볼까요?&quot;,
+            )
+          }
+        /&gt;
+        &lt;WorkflowNote /&gt;
+      &lt;/WorkflowExampleFrame&gt;
+    )
+  if (variant === 1)
+    return (
+      &lt;WorkflowExampleFrame
+        title=&quot;우리 팀을 위한 공간을 준비해요.&quot;
+        description=&quot;이전 단계로 돌아가도 입력한 내용을 유지합니다.&quot;
+        icon={&lt;Rocket aria-hidden=&quot;true&quot; /&gt;}
+      &gt;
+        &lt;ol
+          className=&quot;wizard-steps&quot;
+          aria-label=&quot;설정 단계&quot;
+        &gt;
+          {initialData.steps.map((label, index) =&gt; (
+            &lt;li
+              key={label}
+              aria-current={step === index ? &quot;step&quot; : undefined}
+              className={step &gt;= index ? &quot;active&quot; : &quot;&quot;}
+            &gt;
+              &lt;span&gt;
+                {step &gt; index ? (
+                  &lt;Check
+                    size={12}
+                    aria-hidden=&quot;true&quot;
+                  /&gt;
+                ) : (
+                  index + 1
+                )}
+              &lt;/span&gt;
+              {label}
+            &lt;/li&gt;
+          ))}
+        &lt;/ol&gt;
+        {completed ? (
+          &lt;div className=&quot;auth-success&quot;&gt;
+            &lt;div className=&quot;success-orbit&quot;&gt;
+              &lt;Check
+                size={27}
+                aria-hidden=&quot;true&quot;
+              /&gt;
+            &lt;/div&gt;
+            &lt;h4&gt;{name.trim()} 준비 완료!&lt;/h4&gt;
+            &lt;p&gt;{teamTypeLabel} 워크스페이스 설정을 마쳤습니다.&lt;/p&gt;
+            &lt;Button
+              type=&quot;button&quot;
+              variant=&quot;outline&quot;
+              disabled={readOnly}
+              onClick={() =&gt; {
+                setCompleted(false)
+                moveStep(0)
+              }}
+            &gt;
+              다시 설정하기
+            &lt;/Button&gt;
+          &lt;/div&gt;
+        ) : (
+          &lt;&gt;
+            &lt;div className=&quot;wizard-body&quot;&gt;
+              &lt;h4
+                ref={stepHeading}
+                tabIndex={-1}
+                className=&quot;workflow-step-heading&quot;
+              &gt;
+                {initialData.steps[step]}
+              &lt;/h4&gt;
+              {step === 0 ? (
+                &lt;Field className=&quot;flow-field&quot;&gt;
+                  &lt;FieldLabel htmlFor={id + &quot;-name&quot;}&gt;
+                    워크스페이스 이름
+                  &lt;/FieldLabel&gt;
+                  &lt;Input
+                    ref={nameInput}
+                    id={id + &quot;-name&quot;}
+                    value={name}
+                    maxLength={80}
+                    disabled={locked}
+                    placeholder=&quot;예: Acme Studio&quot;
+                    aria-invalid={!!error}
+                    aria-describedby={error ? id + &quot;-name-error&quot; : undefined}
+                    onChange={(event) =&gt; {
+                      setName(event.target.value)
+                      setError(&quot;&quot;)
+                      action.reset()
+                    }}
+                  /&gt;
+                  {error &amp;&amp; (
+                    &lt;FieldError id={id + &quot;-name-error&quot;}&gt;{error}&lt;/FieldError&gt;
+                  )}
+                &lt;/Field&gt;
+              ) : step === 1 ? (
+                &lt;RadioGroup
+                  className=&quot;option-cards&quot;
+                  value={teamType}
+                  disabled={locked}
+                  onValueChange={(value) =&gt; {
+                    setTeamType(value)
+                    setError(&quot;&quot;)
+                  }}
+                  aria-label=&quot;팀 유형&quot;
+                &gt;
+                  {initialData.teamTypes.map((item, index) =&gt; (
+                    &lt;label
+                      key={item.value}
+                      htmlFor={id + &quot;-type-&quot; + index}
+                      data-selected={teamType === item.value}
+                    &gt;
+                      &lt;RadioGroupItem
+                        className=&quot;sr-only&quot;
+                        id={id + &quot;-type-&quot; + index}
+                        value={item.value}
+                      /&gt;
+                      &lt;span&gt;{item.label}&lt;/span&gt;
+                      &lt;small&gt;{item.description}&lt;/small&gt;
+                      {teamType === item.value &amp;&amp; (
+                        &lt;Check
+                          size={15}
+                          aria-hidden=&quot;true&quot;
+                        /&gt;
+                      )}
+                    &lt;/label&gt;
+                  ))}
+                &lt;/RadioGroup&gt;
+              ) : (
+                &lt;div className=&quot;review-summary&quot;&gt;
+                  &lt;h4&gt;설정을 확인해 주세요.&lt;/h4&gt;
+                  &lt;dl&gt;
+                    &lt;div&gt;
+                      &lt;dt&gt;워크스페이스&lt;/dt&gt;
+                      &lt;dd&gt;{name.trim()}&lt;/dd&gt;
+                    &lt;/div&gt;
+                    &lt;div&gt;
+                      &lt;dt&gt;사용 유형&lt;/dt&gt;
+                      &lt;dd&gt;{teamTypeLabel}&lt;/dd&gt;
+                    &lt;/div&gt;
+                  &lt;/dl&gt;
+                &lt;/div&gt;
+              )}
+            &lt;/div&gt;
+            &lt;div className=&quot;wizard-actions&quot;&gt;
+              &lt;Button
+                type=&quot;button&quot;
+                variant=&quot;outline&quot;
+                disabled={step === 0 || locked}
+                onClick={() =&gt; moveStep(step - 1)}
+              &gt;
+                &lt;ArrowLeft aria-hidden=&quot;true&quot; /&gt;
+                이전
+              &lt;/Button&gt;
+              &lt;Button
+                type=&quot;button&quot;
+                disabled={locked}
+                onClick={() =&gt; void next()}
+              &gt;
+                {action.busy ? &quot;처리 중…&quot; : step === 2 ? &quot;설정 완료&quot; : &quot;다음&quot;}
+                &lt;ArrowRight aria-hidden=&quot;true&quot; /&gt;
+              &lt;/Button&gt;
+            &lt;/div&gt;
+          &lt;/&gt;
+        )}
+        &lt;WorkflowFeedback
+          action={action}
+          onRetry={() =&gt; void next()}
+        /&gt;
+        &lt;WorkflowNote /&gt;
+      &lt;/WorkflowExampleFrame&gt;
+    )
+  if (variant === 2)
+    return (
+      &lt;WorkflowExampleFrame
+        title=&quot;어느 공간에서 시작할까요?&quot;
+        description=&quot;사용할 워크스페이스를 선택해 보세요.&quot;
+        icon={&lt;Layers2 aria-hidden=&quot;true&quot; /&gt;}
+      &gt;
+        {initialData.workspaces.length &gt; 0 &amp;&amp; (
+          &lt;RadioGroup
+            className=&quot;workspace-options&quot;
+            value={workspaceId}
+            disabled={locked}
+            aria-label=&quot;사용할 워크스페이스&quot;
+            onValueChange={(value) =&gt; {
+              setWorkspaceId(value)
+              setCompleted(false)
+              action.reset()
+            }}
+          &gt;
+            {initialData.workspaces.map((item, index) =&gt; (
+              &lt;label
+                key={item.id}
+                htmlFor={id + &quot;-workspace-&quot; + index}
+                data-selected={workspaceId === item.id}
+              &gt;
+                &lt;RadioGroupItem
+                  id={id + &quot;-workspace-&quot; + index}
+                  className=&quot;sr-only&quot;
+                  value={item.id}
+                /&gt;
+                &lt;span className={`workspace-symbol ws-${index}`}&gt;
+                  {Array.from(item.name)[0] ?? &quot;?&quot;}
+                &lt;/span&gt;
+                &lt;span&gt;
+                  &lt;strong&gt;{item.name}&lt;/strong&gt;
+                  &lt;small&gt;{item.memberCount}명의 멤버&lt;/small&gt;
+                &lt;/span&gt;
+                {workspaceId === item.id &amp;&amp; (
+                  &lt;Check
+                    size={17}
+                    aria-hidden=&quot;true&quot;
+                  /&gt;
+                )}
+              &lt;/label&gt;
+            ))}
+          &lt;/RadioGroup&gt;
+        )}
+        {!initialData.workspaces.length &amp;&amp; (
+          &lt;ContentState
+            state=&quot;empty&quot;
+            title=&quot;사용할 공간이 없습니다.&quot;
+            description=&quot;워크스페이스 목록을 호스트에서 전달하세요.&quot;
+          /&gt;
+        )}
+        &lt;Button
+          type=&quot;button&quot;
+          className=&quot;flow-primary&quot;
+          disabled={locked || !workspace}
+          onClick={() =&gt;
+            void finish(
+              { kind: &quot;workspace&quot;, workspaceId },
+              `${workspace?.name} 선택 완료`,
+            )
+          }
+        &gt;
+          선택한 공간으로 계속
+          &lt;ArrowRight aria-hidden=&quot;true&quot; /&gt;
+        &lt;/Button&gt;
+        &lt;WorkflowFeedback
+          action={action}
+          onRetry={() =&gt;
+            void finish(
+              { kind: &quot;workspace&quot;, workspaceId },
+              `${workspace?.name} 선택 완료`,
+            )
+          }
+        /&gt;
+        &lt;WorkflowNote /&gt;
+      &lt;/WorkflowExampleFrame&gt;
+    )
+  if (variant === 3)
+    return (
+      &lt;WorkflowExampleFrame
+        title=&quot;어떤 일에 관심이 있나요?&quot;
+        description=&quot;관심사를 하나 이상 골라 맞춤 시작 화면을 준비하세요.&quot;
+        icon={&lt;Users aria-hidden=&quot;true&quot; /&gt;}
+      &gt;
+        {!initialData.interests.length &amp;&amp; (
+          &lt;ContentState
+            state=&quot;empty&quot;
+            title=&quot;선택할 관심사가 없습니다.&quot;
+            description=&quot;관심사 목록을 호스트에서 전달하세요.&quot;
+          /&gt;
+        )}
+        &lt;ToggleGroup
+          type=&quot;multiple&quot;
+          value={interests}
+          disabled={locked}
+          className=&quot;interest-grid&quot;
+          aria-label=&quot;관심사&quot;
+          onValueChange={(value) =&gt; {
+            setInterests(value)
+            setCompleted(false)
+            action.reset()
+          }}
+        &gt;
+          {initialData.interests.map((item) =&gt; (
+            &lt;ToggleGroupItem
+              key={item.id}
+              value={item.id}
+            &gt;
+              {interests.includes(item.id) ? (
+                &lt;Check
+                  size={14}
+                  aria-hidden=&quot;true&quot;
+                /&gt;
+              ) : (
+                &lt;Plus
+                  size={14}
+                  aria-hidden=&quot;true&quot;
+                /&gt;
+              )}
+              &lt;span&gt;{item.label}&lt;/span&gt;
+            &lt;/ToggleGroupItem&gt;
+          ))}
+        &lt;/ToggleGroup&gt;
+        &lt;p
+          className=&quot;selection-count&quot;
+          role=&quot;status&quot;
+        &gt;
+          {interests.length}개 선택됨
+        &lt;/p&gt;
+        &lt;Button
+          type=&quot;button&quot;
+          className=&quot;flow-primary&quot;
+          disabled={locked || !interests.length}
+          onClick={() =&gt;
+            void finish(
+              { kind: &quot;interests&quot;, interestIds: interests },
+              `${interestLabels.join(&quot; · &quot;)} 중심으로 준비했어요.`,
+            )
+          }
+        &gt;
+          맞춤 설정 완료
+          &lt;ArrowRight aria-hidden=&quot;true&quot; /&gt;
+        &lt;/Button&gt;
+        &lt;WorkflowFeedback
+          action={action}
+          onRetry={() =&gt;
+            void finish(
+              { kind: &quot;interests&quot;, interestIds: interests },
+              `${interestLabels.join(&quot; · &quot;)} 중심으로 준비했어요.`,
+            )
+          }
+        /&gt;
+        &lt;WorkflowNote /&gt;
+      &lt;/WorkflowExampleFrame&gt;
+    )
+  return (
+    &lt;WorkflowExampleFrame
+      title={
+        started ? &quot;다음 아이디어가 시작되는 곳.&quot; : &quot;좋아요, 준비를 마쳤어요!&quot;
+      }
+      description={
+        started
+          ? &quot;설정 완료 후의 첫 화면 예시입니다.&quot;
+          : &quot;완료 화면에서 다음 행동으로 이어지는 흐름을 살펴보세요.&quot;
+      }
+      icon={&lt;Rocket aria-hidden=&quot;true&quot; /&gt;}
+    &gt;
+      {started ? (
+        &lt;div className=&quot;first-project&quot;&gt;
+          &lt;ContentState
+            state=&quot;empty&quot;
+            title=&quot;내 프로젝트&quot;
+            description=&quot;첫 프로젝트를 만들어 팀의 아이디어를 모아보세요.&quot;
+            actionLabel=&quot;새 프로젝트 시작&quot;
+            busy={locked}
+            onAction={() =&gt;
+              void finish(
+                { kind: &quot;start-project&quot; },
+                &quot;첫 프로젝트 시작 준비 완료&quot;,
+              )
+            }
+          /&gt;
+          &lt;WorkflowFeedback
+            action={action}
+            onRetry={() =&gt;
+              void finish(
+                { kind: &quot;start-project&quot; },
+                &quot;첫 프로젝트 시작 준비 완료&quot;,
+              )
+            }
+          /&gt;
+          &lt;Button
+            type=&quot;button&quot;
+            variant=&quot;ghost&quot;
+            disabled={locked}
+            onClick={() =&gt; {
+              setStarted(false)
+              setCompleted(false)
+              action.reset()
+            }}
+          &gt;
+            완료 화면으로 돌아가기
+          &lt;/Button&gt;
+        &lt;/div&gt;
+      ) : (
+        &lt;div className=&quot;completion-screen&quot;&gt;
+          &lt;div className=&quot;success-orbit&quot;&gt;
+            &lt;Check
+              size={30}
+              aria-hidden=&quot;true&quot;
+            /&gt;
+          &lt;/div&gt;
+          &lt;h4&gt;팀의 다음 챕터를 시작하세요.&lt;/h4&gt;
+          &lt;p&gt;프로필, 워크스페이스, 팀 설정이 준비되었습니다.&lt;/p&gt;
+          &lt;Button
+            type=&quot;button&quot;
+            disabled={locked}
+            onClick={() =&gt;
+              void finish(
+                { kind: &quot;continue&quot; },
+                &quot;프로젝트 화면으로 이동할 준비를 마쳤습니다.&quot;,
+                () =&gt; {
+                  setStarted(true)
+                  action.reset()
+                },
+              )
+            }
+          &gt;
+            프로젝트로 이동
+            &lt;ArrowRight aria-hidden=&quot;true&quot; /&gt;
+          &lt;/Button&gt;
+          &lt;span className=&quot;completion-detail&quot;&gt;
+            설정한 내용은 나중에도 바꿀 수 있어요.
+          &lt;/span&gt;
+          &lt;WorkflowFeedback
+            action={action}
+            onRetry={() =&gt;
+              void finish(
+                { kind: &quot;continue&quot; },
+                &quot;프로젝트 화면으로 이동할 준비를 마쳤습니다.&quot;,
+                () =&gt; {
+                  setStarted(true)
+                  action.reset()
+                },
+              )
+            }
+          /&gt;
+        &lt;/div&gt;
+      )}
+      &lt;WorkflowNote /&gt;
+    &lt;/WorkflowExampleFrame&gt;
+  )
+}
+
+/** This wrapper uses JSON samples and browser memory; callbacks connect a host service. */
+
+```
+
+### WorkflowExampleFrame.tsx
+
+설치 위치: @components/nfunction/example-onboarding-0/WorkflowExampleFrame.tsx
+
+```
+&quot;use client&quot;
+
+/** 공통 화면 틀입니다. SettingsExample/OnboardingExample과 같은 폴더에 두세요.
+ * 아래 workflow-example.css import가 화면의 간격·반응형·상태 표시를 담당합니다.
+ * 이 TSX와 CSS를 함께 제공하며, 사이트 전체 CSS나 내부 데모 도우미는 필요하지 않습니다.
+ */
+
+import { useEffect, useRef, useState, type ReactNode } from &quot;react&quot;
+import { Layers2 } from &quot;lucide-react&quot;
+import { FormFeedback } from &quot;@/components/ui/form-feedback&quot;
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from &quot;@/components/ui/select&quot;
+import &quot;./workflow-example.css&quot;
+
+export function WorkflowExampleFrame({
+  title,
+  description,
+  icon,
+  wide,
+  children,
+}: {
+  title: string
+  description: string
+  icon?: ReactNode
+  wide?: boolean
+  children: ReactNode
+}) {
+  return (
+    &lt;section
+      className={`sul-workflow-example flow-panel${wide ? &quot; flow-wide&quot; : &quot;&quot;}`}
+    &gt;
+      &lt;header className=&quot;flow-heading&quot;&gt;
+        &lt;div className=&quot;flow-icon&quot;&gt;
+          {icon ?? &lt;Layers2 aria-hidden=&quot;true&quot; /&gt;}
+        &lt;/div&gt;
+        &lt;h3&gt;{title}&lt;/h3&gt;
+        &lt;p&gt;{description}&lt;/p&gt;
+      &lt;/header&gt;
+      &lt;div className=&quot;flow-content&quot;&gt;{children}&lt;/div&gt;
+    &lt;/section&gt;
+  )
+}
+export function WorkflowNote({ children }: { children?: ReactNode }) {
+  return (
+    &lt;p className=&quot;demo-note&quot;&gt;
+      {children ??
+        &quot;샘플 데이터 · 변경 내용은 이 예제에서만 유지됩니다. 실제 저장은 호스트 콜백으로 연결하세요.&quot;}
+    &lt;/p&gt;
+  )
+}
+export function WorkflowSelect({
+  id,
+  label,
+  value,
+  options,
+  onValueChange,
+  disabled,
+  describedBy,
+}: {
+  id?: string
+  label: string
+  value: string
+  options: readonly { value: string; label: string }[]
+  onValueChange: (value: string) =&gt; void
+  disabled?: boolean
+  describedBy?: string
+}) {
+  return (
+    &lt;Select
+      value={value}
+      onValueChange={onValueChange}
+      disabled={disabled}
+    &gt;
+      &lt;SelectTrigger
+        id={id}
+        aria-label={label}
+        aria-describedby={describedBy}
+      &gt;
+        &lt;SelectValue /&gt;
+      &lt;/SelectTrigger&gt;
+      &lt;SelectContent&gt;
+        {options.map((option) =&gt; (
+          &lt;SelectItem
+            key={option.value}
+            value={option.value}
+          &gt;
+            {option.label}
+          &lt;/SelectItem&gt;
+        ))}
+      &lt;/SelectContent&gt;
+    &lt;/Select&gt;
+  )
+}
+export function useWorkflowAction() {
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState(&quot;&quot;),
+    [message, setMessage] = useState(&quot;&quot;)
+  const locked = useRef(false),
+    alive = useRef(false)
+  useEffect(() =&gt; {
+    alive.current = true
+    return () =&gt; {
+      alive.current = false
+    }
+  }, [])
+  async function run(work: () =&gt; Promise&lt;void&gt; | void, success: string) {
+    if (locked.current || !alive.current) return false
+    locked.current = true
+    setBusy(true)
+    setError(&quot;&quot;)
+    setMessage(&quot;&quot;)
+    try {
+      await work()
+      if (!alive.current) return false
+      setMessage(success)
+      return true
+    } catch (cause) {
+      if (alive.current)
+        setError(
+          cause instanceof Error &amp;&amp; cause.message.trim()
+            ? cause.message
+            : &quot;요청을 완료하지 못했습니다. 다시 시도해 주세요.&quot;,
+        )
+      return false
+    } finally {
+      locked.current = false
+      if (alive.current) setBusy(false)
+    }
+  }
+  function reset() {
+    if (!locked.current) {
+      setError(&quot;&quot;)
+      setMessage(&quot;&quot;)
+    }
+  }
+  return { busy, error, message, run, reset }
+}
+export function WorkflowFeedback({
+  action,
+  onRetry,
+}: {
+  action: ReturnType&lt;typeof useWorkflowAction&gt;
+  onRetry?: () =&gt; void
+}) {
+  return (
+    &lt;div className=&quot;workflow-feedback&quot;&gt;
+      {action.busy &amp;&amp; (
+        &lt;FormFeedback
+          tone=&quot;info&quot;
+          title=&quot;처리 중입니다. 잠시 기다려 주세요.&quot;
+        /&gt;
+      )}
+      {action.error &amp;&amp; (
+        &lt;FormFeedback
+          tone=&quot;error&quot;
+          title={action.error}
+          onRetry={onRetry}
+          busy={action.busy}
+        /&gt;
+      )}
+      {action.message &amp;&amp; (
+        &lt;FormFeedback
+          tone=&quot;success&quot;
+          title={action.message}
+        /&gt;
+      )}
+    &lt;/div&gt;
+  )
+}
+export function focusWorkflowError(root: HTMLElement | null) {
+  requestAnimationFrame(() =&gt;
+    root?.querySelector&lt;HTMLElement&gt;('[aria-invalid=&quot;true&quot;]')?.focus(),
+  )
+}
+
+```
+
+### workflow-example.css
+
+설치 위치: @components/nfunction/example-onboarding-0/workflow-example.css
+
+```
+/* 필수 동봉 스타일: WorkflowExampleFrame.tsx와 같은 폴더에 저장하세요.
+   공통 화면 틀이 이 CSS를 import합니다. 사이트 전체 CSS는 가져오지 않습니다.
+   모든 선택자는 .sul-workflow-example 범위에만 적용됩니다. */
+
+.sul-workflow-example.flow-panel {
+  background: var(--card);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  max-width: var(--space-430);
+  width: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+  box-shadow: var(--theme-shadow-detail-4);
+}
+
+.sul-workflow-example.flow-panel.flow-wide {
+  max-width: 100%;
+}
+
+.sul-workflow-example .flow-heading {
+  padding: var(--space-26) var(--space-26) var(--space-18);
+}
+
+.sul-workflow-example .flow-heading h3 {
+  font-size: var(--font-22);
+  line-height: 1.45;
+  font-weight: 600;
+  letter-spacing: calc(var(--font-0_9) * -1);
+  margin: var(--space-15) 0 var(--space-9);
+}
+
+.sul-workflow-example .flow-heading p {
+  font-size: var(--font-12);
+  line-height: 1.85;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+
+.sul-workflow-example .flow-icon {
+  width: var(--space-37);
+  height: var(--space-37);
+  border-radius: calc(var(--radius) * 9 / 8);
+  background: color-mix(in srgb, var(--primary), transparent 93%);
+  display: grid;
+  place-items: center;
+  color: var(--primary);
+}
+
+.sul-workflow-example .flow-icon &gt; svg {
+  width: var(--space-20);
+  height: var(--space-20);
+}
+
+.sul-workflow-example .flow-content {
+  padding: 0 var(--space-26) var(--space-12);
+}
+
+.sul-workflow-example .flow-content h4 {
+  font-size: var(--font-16);
+  line-height: 1.5;
+  font-weight: 600;
+  letter-spacing: calc(var(--font-0_5) * -1);
+  margin: 0 0 var(--space-10);
+}
+
+.sul-workflow-example .flow-content p {
+  line-height: 1.8;
+}
+
+.sul-workflow-example .flow-content .flow-primary {
+  width: 100%;
+  font-size: var(--font-12);
+  height: var(--space-38);
+  margin-top: var(--space-7);
+}
+
+.sul-workflow-example .flow-content [data-slot=&quot;button&quot;] {
+  font-size: var(--font-12);
+}
+
+.sul-workflow-example .flow-content [data-slot=&quot;input&quot;] {
+  font-size: var(--font-12);
+  min-height: calc(var(--theme-control-height) * 38 / 36);
+  background: var(--card);
+}
+
+.sul-workflow-example .flow-field {
+  margin-bottom: var(--space-20);
+}
+
+.sul-workflow-example .flow-field &gt; label,
+.sul-workflow-example .field-label {
+  font-size: var(--font-12);
+  font-weight: 500;
+  display: block;
+  margin-bottom: var(--space-9);
+}
+
+.sul-workflow-example .flow-field select {
+  height: calc(var(--theme-control-height) * 38 / 36);
+  font-size: var(--font-12);
+}
+
+.sul-workflow-example .flow-content textarea:not([data-slot]) {
+  width: 100%;
+  resize: vertical;
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--font-12);
+  line-height: 1.8;
+  border: var(--theme-border-width) solid var(--input);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  padding: var(--space-9) var(--space-11);
+}
+
+.sul-workflow-example .flow-content textarea:not([data-slot]):focus-visible {
+  outline: var(--space-2) solid var(--primary);
+  outline-offset: var(--space-2);
+}
+
+.sul-workflow-example .char-count {
+  font-size: var(--font-12);
+  display: block;
+  text-align: right;
+  color: var(--muted-foreground);
+  margin-top: var(--space-5);
+}
+
+.sul-workflow-example .flow-error {
+  font-size: var(--font-12);
+  color: var(--destructive);
+  margin: var(--space-7) 0;
+  line-height: 1.7;
+}
+
+.sul-workflow-example .demo-note {
+  font-size: var(--font-12);
+  color: var(--muted-foreground);
+  line-height: 1.8;
+  margin: var(--space-20) 0 0;
+  padding: var(--space-13) 0 var(--space-2);
+  border-top: var(--theme-border-width) solid var(--border);
+}
+
+.sul-workflow-example .flow-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex-wrap: wrap;
+}
+
+.sul-workflow-example .flow-content [data-slot=&quot;progress&quot;] {
+  height: var(--space-7);
+  border-radius: calc(var(--radius) * 10 / 8);
+}
+
+.sul-workflow-example .auth-success,
+.sul-workflow-example .completion-screen,
+.sul-workflow-example .first-project {
+  text-align: center;
+  padding: var(--space-16) 0 var(--space-10);
+}
+
+.sul-workflow-example .auth-success h4,
+.sul-workflow-example .completion-screen h4,
+.sul-workflow-example .first-project h4 {
+  font-size: var(--font-19);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.sul-workflow-example .auth-success p,
+.sul-workflow-example .completion-screen p,
+.sul-workflow-example .first-project p {
+  font-size: var(--font-12);
+  color: var(--muted-foreground);
+  margin: 0 0 var(--space-23);
+}
+
+.sul-workflow-example .success-orbit {
+  width: var(--space-69);
+  height: var(--space-69);
+  background: color-mix(in srgb, var(--foreground), transparent 92%);
+  color: var(--foreground);
+  border-radius: 50%;
+  border: var(--theme-border-width) solid
+    color-mix(in srgb, var(--foreground), transparent 78%);
+  display: grid;
+  place-items: center;
+  margin: 0 auto var(--space-24);
+  box-shadow: var(--theme-shadow-detail-5);
+}
+
+.sul-workflow-example .checklist-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: var(--space-3) 0 var(--space-13);
+}
+
+.sul-workflow-example .checklist-progress strong {
+  font-size: var(--font-27);
+  font-weight: 500;
+  letter-spacing: calc(var(--font-1) * -1);
+}
+
+.sul-workflow-example .checklist-progress &gt; span {
+  font-size: var(--font-12);
+  color: var(--muted-foreground);
+}
+
+.sul-workflow-example .onboarding-checklist {
+  margin-top: var(--space-22);
+}
+
+.sul-workflow-example .onboarding-checklist label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  padding: var(--space-16) 0;
+  border-bottom: var(--theme-border-width) solid var(--border);
+  cursor: pointer;
+  font-size: var(--font-12);
+}
+
+.sul-workflow-example .onboarding-checklist small {
+  margin-left: auto;
+  color: var(--muted-foreground);
+  font-size: var(--font-12);
+}
+
+.sul-workflow-example .onboarding-checklist .done &gt; span {
+  text-decoration: line-through;
+  color: var(--muted-foreground);
+}
+
+.sul-workflow-example .wizard-steps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  padding: 0;
+  margin: var(--space-1) 0 var(--space-26);
+  gap: var(--space-5);
+}
+
+.sul-workflow-example .wizard-steps li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-7);
+  font-size: var(--font-12);
+  color: var(--muted-foreground);
+}
+
+.sul-workflow-example .wizard-steps li &gt; span {
+  width: var(--space-23);
+  height: var(--space-23);
+  display: grid;
+  place-items: center;
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: 50%;
+  font-size: var(--font-12);
+  flex-shrink: 0;
+}
+
+.sul-workflow-example .wizard-steps li.active {
+  color: var(--primary);
+}
+
+.sul-workflow-example .wizard-steps li.active &gt; span {
+  background: color-mix(in srgb, var(--primary), transparent 93%);
+  border-color: var(--primary);
+}
+
+.sul-workflow-example .wizard-body {
+  min-height: var(--space-175);
+}
+
+.sul-workflow-example .wizard-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-15);
+}
+
+.sul-workflow-example .option-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.sul-workflow-example .option-cards button {
+  position: relative;
+  text-align: left;
+  border: var(--theme-border-width) solid var(--border);
+  padding: var(--space-13) var(--space-15);
+  border-radius: calc(var(--radius) * 6 / 8);
+}
+
+.sul-workflow-example .option-cards button &gt; span {
+  font-size: var(--font-12);
+  display: block;
+}
+
+.sul-workflow-example .option-cards button &gt; small {
+  font-size: var(--font-12);
+  color: var(--muted-foreground);
+  display: block;
+  margin-top: var(--space-5);
+}
+
+.sul-workflow-example .option-cards button &gt; svg {
+  position: absolute;
+  top: var(--space-20);
+  right: var(--space-15);
+  color: var(--primary);
+}
+
+.sul-workflow-example .option-cards button[aria-pressed=&quot;true&quot;] {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary), transparent 97%);
+}
+
+.sul-workflow-example .review-summary {
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: calc(var(--radius) * 6 / 8);
+  padding: var(--space-20) var(--space-16);
+}
+
+.sul-workflow-example .review-summary h4 {
+  font-size: var(--font-15);
+}
+
+.sul-workflow-example .review-summary dl {
+  font-size: var(--font-12);
+  margin: var(--space-20) 0 0;
+}
+
+.sul-workflow-example .review-summary dl &gt; div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-15);
+  margin-top: var(--space-14);
+}
+
+.sul-workflow-example .review-summary dt {
+  color: var(--muted-foreground);
+}
+
+.sul-workflow-example .review-summary dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.sul-workflow-example .workspace-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-9);
+  margin-bottom: var(--space-17);
+}
+
+.sul-workflow-example .workspace-options &gt; button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-13);
+  padding: var(--space-14) var(--space-13);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: calc(var(--radius) * 7 / 8);
+  text-align: left;
+}
+
+.sul-workflow-example .workspace-options &gt; button[aria-pressed=&quot;true&quot;] {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary), transparent 97%);
+}
+
+.sul-workflow-example .workspace-options &gt; button &gt; svg {
+  margin-left: auto;
+  color: var(--primary);
+}
+
+.sul-workflow-example .workspace-symbol {
+  width: var(--space-33);
+  height: var(--space-33);
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--primary), transparent 93%);
+  color: var(--primary);
+  font-size: var(--font-16);
+  font-weight: 600;
+  border-radius: calc(var(--radius) * 6 / 8);
+  flex-shrink: 0;
+}
+
+.sul-workflow-example .workspace-symbol.ws-1 {
+  background: var(--theme-color-e5e5e5);
+  color: var(--theme-color-7c7c7c);
+}
+
+.sul-workflow-example .workspace-symbol.ws-2 {
+  background: var(--theme-color-e4e4e4);
+  color: var(--theme-color-767676);
+}
+
+.sul-workflow-example .workspace-options strong {
+  font-size: var(--font-12);
+  display: block;
+  font-weight: 500;
+}
+
+.sul-workflow-example .workspace-options small {
+  font-size: var(--font-12);
+  display: block;
+  color: var(--muted-foreground);
+  margin-top: var(--space-5);
+}
+
+.sul-workflow-example .interest-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-10);
+}
+
+.sul-workflow-example .interest-grid button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-9);
+  padding: var(--space-15) var(--space-12);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: calc(var(--radius) * 6 / 8);
+  font-size: var(--font-12);
+  text-align: left;
+}
+
+.sul-workflow-example .interest-grid button[aria-pressed=&quot;true&quot;] {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary), transparent 93%);
+}
+
+.sul-workflow-example .selection-count {
+  font-size: var(--font-12);
+  color: var(--muted-foreground);
+  text-align: right;
+  margin: var(--space-11) 0 var(--space-17);
+}
+
+.sul-workflow-example .completion-detail {
+  display: block;
+  font-size: var(--font-12);
+  color: var(--muted-foreground);
+  margin-top: var(--space-16);
+}
+
+.sul-workflow-example .first-project &gt; svg {
+  color: var(--primary);
+  margin: var(--space-5) auto var(--space-22);
+}
+
+.sul-workflow-example .first-project &gt; [data-slot=&quot;button&quot;]:last-child {
+  display: flex;
+  margin: var(--space-13) auto 0;
+  font-size: var(--font-12);
+}
+
+.sul-workflow-example .profile-avatar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-13);
+  padding: 0 0 var(--space-22);
+}
+
+.sul-workflow-example .profile-avatar [data-slot=&quot;avatar&quot;] {
+  height: var(--space-43);
+  width: var(--space-43);
+}
+
+.sul-workflow-example .profile-avatar [data-slot=&quot;avatar-fallback&quot;] {
+  font-size: var(--font-14);
+  background: color-mix(in srgb, var(--primary), transparent 93%);
+  color: var(--primary);
+}
+
+.sul-workflow-example .profile-avatar strong {
+  font-size: var(--font-13);
+  font-weight: 500;
+  display: block;
+}
+
+.sul-workflow-example .profile-avatar small {
+  font-size: var(--font-12);
+  display: block;
+  margin-top: var(--space-5);
+  color: var(--muted-foreground);
+}
+
+.sul-workflow-example .preferences-list {
+  margin-bottom: var(--space-18);
+}
+
+.sul-workflow-example .preferences-list label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-20);
+  padding: var(--space-19) 0;
+  border-bottom: var(--theme-border-width) solid var(--border);
+  cursor: pointer;
+}
+
+.sul-workflow-example .preferences-list label:first-child {
+  padding-top: var(--space-5);
+}
+
+.sul-workflow-example .preferences-list strong {
+  font-size: var(--font-12);
+  font-weight: 500;
+  display: block;
+}
+
+.sul-workflow-example .preferences-list small {
+  font-size: var(--font-12);
+  color: var(--muted-foreground);
+  line-height: 1.8;
+  display: block;
+  margin-top: var(--space-7);
+}
+
+.sul-workflow-example .invite-form {
+  display: flex;
+  gap: var(--space-8);
+  margin-bottom: var(--space-16);
+}
+
+.sul-workflow-example .invite-form &gt; input {
+  flex: 1;
+  min-width: 0;
+}
+
+.sul-workflow-example .invite-form &gt; button {
+  font-size: var(--font-12);
+  flex-shrink: 0;
+}
+
+.sul-workflow-example .team-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  padding: var(--space-17) 0;
+  border-bottom: var(--theme-border-width) solid var(--border);
+}
+
+.sul-workflow-example .team-row [data-slot=&quot;avatar&quot;] {
+  height: var(--space-30);
+  width: var(--space-30);
+  flex-shrink: 0;
+}
+
+.sul-workflow-example .team-row [data-slot=&quot;avatar-fallback&quot;] {
+  font-size: var(--font-12);
+  background: var(--secondary);
+}
+
+.sul-workflow-example .team-row &gt; span:not([data-slot=&quot;avatar&quot;]) {
+  min-width: 0;
+  flex: 1;
+}
+
+.sul-workflow-example .team-row strong {
+  font-size: var(--font-12);
+  font-weight: 500;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sul-workflow-example .team-row small {
+  font-size: var(--font-12);
+  color: var(--muted-foreground);
+  display: block;
+  margin-top: var(--space-5);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sul-workflow-example .team-row select {
+  font-size: var(--font-12);
+  width: var(--space-77);
+  flex-shrink: 0;
+  padding: var(--space-6);
+  line-height: 1.5;
+}
+
+.sul-workflow-example .team-row select:disabled {
+  opacity: 0.45;
+}
+
+.sul-workflow-example .team-row &gt; [data-slot=&quot;button&quot;] {
+  height: calc(var(--theme-control-height) * 27 / 36);
+  width: calc(var(--theme-control-height) * 27 / 36);
+  flex-shrink: 0;
+}
+
+.sul-workflow-example .team-row &gt; [data-slot=&quot;button&quot;] svg {
+  width: var(--space-13);
+  height: var(--space-13);
+}
+
+.sul-workflow-example .permission-matrix {
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: calc(var(--radius) * 6 / 8);
+  overflow: hidden;
+}
+
+.sul-workflow-example .permission-matrix &gt; div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-15) var(--space-16);
+  font-size: var(--font-12);
+}
+
+.sul-workflow-example .permission-matrix &gt; div + div {
+  border-top: var(--theme-border-width) solid var(--border);
+}
+
+.sul-workflow-example .permission-matrix &gt; div &gt; span:last-child {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  font-size: var(--font-12);
+}
+
+.sul-workflow-example .permission-matrix .allowed {
+  color: var(--foreground);
+}
+
+.sul-workflow-example .permission-matrix .denied {
+  color: var(--muted-foreground);
+}
+
+.sul-workflow-example .permission-summary {
+  margin-top: var(--space-17);
+  padding: var(--space-11);
+  background: var(--muted);
+  text-align: center;
+  font-size: var(--font-12);
+  color: var(--muted-foreground);
+  border-radius: calc(var(--radius) * 5 / 8);
+}
+
+.sul-workflow-example .appearance-sample {
+  background: var(--theme-color-fbfbfb);
+  border: var(--theme-border-width) solid var(--theme-color-dfdfdf);
+  border-radius: calc(var(--radius) * 7 / 8);
+  padding: var(--space-17);
+  color: var(--theme-color-363636);
+  margin-bottom: var(--space-20);
+}
+
+.sul-workflow-example .appearance-sample &gt; strong {
+  font-size: var(--font-12);
+  font-weight: 600;
+  display: block;
+  margin-bottom: var(--space-13);
+}
+
+.sul-workflow-example .appearance-sample &gt; div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-14) 0;
+  border-top: var(--theme-border-width) solid var(--theme-color-dfdfdf);
+  font-size: var(--font-12);
+  gap: var(--space-10);
+}
+
+.sul-workflow-example .appearance-sample &gt; div &gt; span:last-child {
+  font-size: var(--font-12);
+  color: var(--theme-color-929292);
+}
+
+.sul-workflow-example .appearance-sample.sample-dark {
+  background: var(--theme-color-2b2b2b);
+  color: var(--theme-color-e6e6e6);
+  border-color: var(--theme-color-484848);
+}
+
+.sul-workflow-example .appearance-sample.sample-dark &gt; div {
+  border-color: var(--theme-color-484848);
+}
+
+.sul-workflow-example .appearance-sample.sample-compact &gt; div {
+  padding: var(--space-8) 0;
+}
+
+@container sul-workflow (max-width:540px) {
+  .sul-workflow-example .flow-wide .flow-heading {
+    padding-left: var(--space-21);
+    padding-right: var(--space-21);
+  }
+
+  .sul-workflow-example .flow-wide .flow-content {
+    padding-left: var(--space-21);
+    padding-right: var(--space-21);
+  }
+
+  .sul-workflow-example .team-row {
+    gap: var(--space-8);
+  }
+
+  .sul-workflow-example .team-row [data-slot=&quot;avatar&quot;] {
+    height: var(--space-26);
+    width: var(--space-26);
+  }
+
+  .sul-workflow-example .team-row select {
+    width: var(--space-67);
+  }
+
+  .sul-workflow-example .team-row small {
+    font-size: var(--font-12);
+  }
+}
+
+@container sul-workflow (max-width:350px) {
+  .sul-workflow-example .flow-heading {
+    padding: var(--space-23) var(--space-19) var(--space-17);
+  }
+
+  .sul-workflow-example .flow-content {
+    padding: 0 var(--space-19) var(--space-10);
+  }
+
+  .sul-workflow-example .flow-heading h3 {
+    font-size: var(--font-20);
+  }
+
+  .sul-workflow-example .flow-heading p {
+    font-size: var(--font-12);
+  }
+
+  .sul-workflow-example .flow-wide .flow-heading {
+    padding-left: var(--space-17);
+    padding-right: var(--space-17);
+  }
+
+  .sul-workflow-example .flow-wide .flow-content {
+    padding-left: var(--space-17);
+    padding-right: var(--space-17);
+  }
+
+  .sul-workflow-example .team-row {
+    flex-wrap: wrap;
+    padding: var(--space-16) 0;
+    gap: var(--space-8);
+  }
+
+  .sul-workflow-example .team-row &gt; span:not([data-slot=&quot;avatar&quot;]) {
+    flex: 1;
+    min-width: var(--space-125);
+  }
+
+  .sul-workflow-example .team-row select {
+    margin-left: var(--space-34);
+    width: calc(100% - var(--space-74));
+  }
+
+  .sul-workflow-example .team-row &gt; [data-slot=&quot;button&quot;] {
+    width: var(--space-26);
+  }
+
+  .sul-workflow-example .invite-form {
+    flex-direction: column;
+  }
+
+  .sul-workflow-example .invite-form &gt; button {
+    width: 100%;
+  }
+
+  .sul-workflow-example .flow-content .flow-actions [data-slot=&quot;button&quot;] {
+    font-size: var(--font-12);
+  }
+
+  .sul-workflow-example .wizard-steps {
+    gap: var(--space-4);
+  }
+
+  .sul-workflow-example .wizard-steps li {
+    font-size: var(--font-12);
+    gap: var(--space-5);
+  }
+
+  .sul-workflow-example .interest-grid button {
+    font-size: var(--font-12);
+    padding: var(--space-13) var(--space-10);
+  }
+}
+
+@media (max-width: 600px) {
+  .sul-workflow-example.flow-panel {
+    border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  }
+}
+.sul-workflow-example {
+  min-width: 0;
+  color: var(--foreground);
+  font-family: inherit;
+  line-height: 1.7;
+  container-type: inline-size;
+  container-name: sul-workflow;
+}
+
+.sul-workflow-example *,
+.sul-workflow-example *::before,
+.sul-workflow-example *::after {
+  box-sizing: border-box;
+}
+
+.sul-workflow-example .flow-content [data-slot=&quot;input&quot;],
+.sul-workflow-example .flow-content [data-slot=&quot;select-trigger&quot;],
+.sul-workflow-example .flow-content [data-slot=&quot;button&quot;],
+.sul-workflow-example [data-slot=&quot;toggle-group-item&quot;] {
+  min-height: calc(var(--theme-control-height) * 44 / 36);
+  font-size: var(--font-14);
+}
+
+.sul-workflow-example .flow-primary {
+  height: auto;
+  white-space: normal;
+}
+
+.sul-workflow-example .flow-field {
+  gap: var(--space-8);
+  margin-block: 0 var(--space-20);
+}
+
+.sul-workflow-example .flow-field &gt; [data-slot=&quot;field-label&quot;] {
+  margin: 0;
+  font-size: var(--font-14);
+}
+
+.sul-workflow-example .flow-content [data-slot=&quot;field-error&quot;] {
+  margin: 0;
+  font-size: var(--font-13);
+}
+
+.sul-workflow-example .workflow-feedback {
+  margin-block: var(--space-16);
+  text-align: start;
+}
+
+.sul-workflow-example .workflow-feedback:empty {
+  display: none;
+}
+
+.sul-workflow-example .workflow-feedback [data-slot=&quot;form-feedback&quot;] {
+  width: 100%;
+  min-width: 0;
+}
+
+.sul-workflow-example .workflow-step-heading {
+  margin-bottom: var(--space-16);
+}
+
+.sul-workflow-example .option-cards label {
+  position: relative;
+  min-height: var(--space-64);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  padding: var(--space-13) var(--space-40) var(--space-13) var(--space-15);
+  cursor: pointer;
+}
+
+.sul-workflow-example .option-cards label &gt; span {
+  display: block;
+  font-size: var(--font-14);
+}
+
+.sul-workflow-example .option-cards label &gt; small {
+  display: block;
+  margin-top: var(--space-5);
+  color: var(--muted-foreground);
+  font-size: var(--font-12);
+}
+
+.sul-workflow-example .option-cards label &gt; svg {
+  position: absolute;
+  top: var(--space-20);
+  right: var(--space-15);
+}
+
+.sul-workflow-example .option-cards label[data-selected=&quot;true&quot;],
+.sul-workflow-example .workspace-options label[data-selected=&quot;true&quot;] {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary), transparent 93%);
+}
+
+.sul-workflow-example label:has([data-slot=&quot;radio-group-item&quot;]:focus-visible) {
+  outline: var(--space-2) solid var(--ring);
+  outline-offset: var(--space-3);
+}
+
+.sul-workflow-example label:has([data-disabled]) {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.sul-workflow-example .workspace-options label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-13);
+  min-height: var(--space-72);
+  padding: var(--space-14) var(--space-13);
+  border: var(--theme-border-width) solid var(--border);
+  border-radius: var(--radius, calc(var(--radius) * 8 / 8));
+  cursor: pointer;
+}
+
+.sul-workflow-example .workspace-options label &gt; svg {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.sul-workflow-example .workspace-symbol.ws-1,
+.sul-workflow-example .workspace-symbol.ws-2 {
+  color: var(--theme-color-525252);
+}
+
+.sul-workflow-example .interest-grid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.sul-workflow-example .interest-grid button {
+  width: 100%;
+  justify-content: flex-start;
+  height: auto;
+  white-space: normal;
+}
+
+.sul-workflow-example .team-role {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.sul-workflow-example .team-role [data-slot=&quot;select-trigger&quot;] {
+  width: var(--space-120);
+}
+
+.sul-workflow-example .team-row &gt; [data-slot=&quot;button&quot;] {
+  min-width: var(--space-44);
+  min-height: calc(var(--theme-control-height) * 44 / 36);
+}
+
+.sul-workflow-example .appearance-sample &gt; div &gt; span:last-child {
+  color: var(--theme-color-626262);
+  font-size: var(--font-12);
+}
+
+.sul-workflow-example .appearance-sample.sample-dark &gt; div &gt; span:last-child {
+  color: var(--theme-color-b0b0b0);
+}
+
+.sul-workflow-example .first-project [data-slot=&quot;content-state&quot;] {
+  border: 0;
+  padding: var(--space-8) 0;
+}
+
+.sul-workflow-example [data-slot=&quot;button&quot;] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@container sul-workflow (max-width: 420px) {
+  .sul-workflow-example .flow-heading {
+    padding: var(--space-22) var(--space-20) var(--space-18);
+  }
+
+  .sul-workflow-example .flow-content {
+    padding-inline: var(--space-20);
+  }
+
+  .sul-workflow-example .team-row {
+    display: grid;
+    grid-template-columns: var(--space-32) minmax(0, 1fr) var(--space-44);
+    align-items: start;
+  }
+
+  .sul-workflow-example .team-role {
+    grid-column: 2 / 3;
+    grid-row: 2;
+  }
+
+  .sul-workflow-example .team-row &gt; [data-slot=&quot;button&quot;] {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .sul-workflow-example .team-role [data-slot=&quot;select-trigger&quot;] {
+    width: 100%;
+  }
+
+  .sul-workflow-example .team-identity small,
+  .sul-workflow-example .team-identity strong {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .sul-workflow-example .invite-form {
+    flex-direction: column;
+  }
+}
+
+.sul-workflow-example {
+  font-size: var(--font-14);
+}
+
+.sul-workflow-example.workflow-remove-dialog [data-slot=&quot;button&quot;],
+.sul-workflow-example.workflow-remove-dialog [data-slot=&quot;dialog-close&quot;] {
+  min-height: calc(var(--theme-control-height) * 44 / 36);
+}
+
+.sul-workflow-example.workflow-remove-dialog [data-slot=&quot;dialog-close&quot;] {
+  min-width: var(--space-44);
+}
+
+```
+
+### onboarding-demo.samples.json
+
+설치 위치: @components/nfunction/example-onboarding-0/onboarding-demo.samples.json
+
+```
+{
+  &quot;tasks&quot;: [
+    {
+      &quot;id&quot;: &quot;profile&quot;,
+      &quot;label&quot;: &quot;프로필 작성하기&quot;,
+      &quot;duration&quot;: &quot;1분&quot;
+    },
+    {
+      &quot;id&quot;: &quot;workspace&quot;,
+      &quot;label&quot;: &quot;워크스페이스 만들기&quot;,
+      &quot;duration&quot;: &quot;2분&quot;
+    },
+    {
+      &quot;id&quot;: &quot;team&quot;,
+      &quot;label&quot;: &quot;팀원 초대하기&quot;,
+      &quot;duration&quot;: &quot;1분&quot;
+    },
+    {
+      &quot;id&quot;: &quot;project&quot;,
+      &quot;label&quot;: &quot;첫 프로젝트 시작하기&quot;,
+      &quot;duration&quot;: &quot;3분&quot;
+    }
+  ],
+  &quot;steps&quot;: [
+    &quot;이름&quot;,
+    &quot;팀 유형&quot;,
+    &quot;확인&quot;
+  ],
+  &quot;teamTypes&quot;: [
+    {
+      &quot;value&quot;: &quot;personal&quot;,
+      &quot;label&quot;: &quot;개인&quot;,
+      &quot;description&quot;: &quot;나의 아이디어를 위한 공간&quot;
+    },
+    {
+      &quot;value&quot;: &quot;team&quot;,
+      &quot;label&quot;: &quot;팀&quot;,
+      &quot;description&quot;: &quot;함께 만드는 프로젝트&quot;
+    },
+    {
+      &quot;value&quot;: &quot;enterprise&quot;,
+      &quot;label&quot;: &quot;기업&quot;,
+      &quot;description&quot;: &quot;여러 팀과 협업하는 공간&quot;
+    }
+  ],
+  &quot;workspaces&quot;: [
+    {
+      &quot;id&quot;: &quot;acme&quot;,
+      &quot;name&quot;: &quot;Acme Studio&quot;,
+      &quot;memberCount&quot;: 6
+    },
+    {
+      &quot;id&quot;: &quot;design&quot;,
+      &quot;name&quot;: &quot;Design Lab&quot;,
+      &quot;memberCount&quot;: 3
+    },
+    {
+      &quot;id&quot;: &quot;personal&quot;,
+      &quot;name&quot;: &quot;Personal&quot;,
+      &quot;memberCount&quot;: 1
+    }
+  ],
+  &quot;interests&quot;: [
+    {
+      &quot;id&quot;: &quot;design&quot;,
+      &quot;label&quot;: &quot;디자인&quot;
+    },
+    {
+      &quot;id&quot;: &quot;development&quot;,
+      &quot;label&quot;: &quot;개발&quot;
+    },
+    {
+      &quot;id&quot;: &quot;product&quot;,
+      &quot;label&quot;: &quot;제품 기획&quot;
+    },
+    {
+      &quot;id&quot;: &quot;marketing&quot;,
+      &quot;label&quot;: &quot;마케팅&quot;
+    },
+    {
+      &quot;id&quot;: &quot;data&quot;,
+      &quot;label&quot;: &quot;데이터&quot;
+    },
+    {
+      &quot;id&quot;: &quot;operations&quot;,
+      &quot;label&quot;: &quot;운영&quot;
+    }
+  ],
+  &quot;initialValue&quot;: {
+    &quot;checkedTaskIds&quot;: [],
+    &quot;workspaceName&quot;: &quot;&quot;,
+    &quot;teamType&quot;: &quot;team&quot;,
+    &quot;workspaceId&quot;: &quot;acme&quot;,
+    &quot;interestIds&quot;: []
+  }
+}
+
+```
+
+### onboarding-demo.schema.json
+
+설치 위치: @components/nfunction/example-onboarding-0/onboarding-demo.schema.json
+
+```
+{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;title&quot;: &quot;onboarding-demo portable workflow samples&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;tasks&quot;,
+    &quot;steps&quot;,
+    &quot;teamTypes&quot;,
+    &quot;workspaces&quot;,
+    &quot;interests&quot;,
+    &quot;initialValue&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;tasks&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;additionalProperties&quot;: false,
+        &quot;required&quot;: [
+          &quot;id&quot;,
+          &quot;label&quot;,
+          &quot;duration&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;id&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;label&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;duration&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          }
+        }
+      }
+    },
+    &quot;steps&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;string&quot;
+      }
+    },
+    &quot;teamTypes&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;additionalProperties&quot;: false,
+        &quot;required&quot;: [
+          &quot;value&quot;,
+          &quot;label&quot;,
+          &quot;description&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;value&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;label&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;description&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          }
+        }
+      }
+    },
+    &quot;workspaces&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;additionalProperties&quot;: false,
+        &quot;required&quot;: [
+          &quot;id&quot;,
+          &quot;name&quot;,
+          &quot;memberCount&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;id&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;name&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;memberCount&quot;: {
+            &quot;type&quot;: &quot;integer&quot;
+          }
+        }
+      }
+    },
+    &quot;interests&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;additionalProperties&quot;: false,
+        &quot;required&quot;: [
+          &quot;id&quot;,
+          &quot;label&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;id&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;label&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          }
+        }
+      }
+    },
+    &quot;initialValue&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;additionalProperties&quot;: false,
+      &quot;required&quot;: [
+        &quot;checkedTaskIds&quot;,
+        &quot;workspaceName&quot;,
+        &quot;teamType&quot;,
+        &quot;workspaceId&quot;,
+        &quot;interestIds&quot;
+      ],
+      &quot;properties&quot;: {
+        &quot;checkedTaskIds&quot;: {
+          &quot;type&quot;: &quot;array&quot;
+        },
+        &quot;workspaceName&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;teamType&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;workspaceId&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;interestIds&quot;: {
+          &quot;type&quot;: &quot;array&quot;
+        }
+      }
+    }
+  }
+}
+
+```
+
+## Props 및 사용 계약
+
+```
+export type OnboardingData = Omit&lt;typeof sampleData, &quot;initialValue&quot;&gt; &amp; {
+  initialValue: {
+    checkedTaskIds: string[]
+    workspaceName: string
+    teamType: string
+    workspaceId: string
+    interestIds: string[]
+  }
+}
+
+export type OnboardingAction =
+  | { kind: &quot;checklist&quot;; taskIds: string[] }
+  | { kind: &quot;wizard&quot;; workspaceName: string; teamType: string }
+  | { kind: &quot;workspace&quot;; workspaceId: string }
+  | { kind: &quot;interests&quot;; interestIds: string[] }
+  | { kind: &quot;continue&quot; }
+  | { kind: &quot;start-project&quot; }
+
+export type OnboardingViewProps = {
+  variant: number
+  initialData: OnboardingData
+  onComplete?: (action: OnboardingAction) =&gt; Promise&lt;void&gt; | void
+  onNotice?: (message: string) =&gt; void
+  readOnly?: boolean
+}
+```
+
+## 설치 파일
+
+- @components/nfunction/example-onboarding-0/GettingStartedChecklistExample.tsx
+- @components/nfunction/example-onboarding-0/onboarding-shared.tsx
+- @components/nfunction/example-onboarding-0/WorkflowExampleFrame.tsx
+- @components/nfunction/example-onboarding-0/workflow-example.css
+- @components/nfunction/example-onboarding-0/onboarding-demo.samples.json
+- @components/nfunction/example-onboarding-0/onboarding-demo.schema.json
+
+MCP 없이도 위 설치 명령과 예제로 사용할 수 있습니다. 실제 실행하지 않은 검사를 통과했다고 말하지 마세요.
+
+원본 버전: nfunction-saas-ui-mcp@0.1.0-beta.1 (MIT).
+</pre></article></html>
