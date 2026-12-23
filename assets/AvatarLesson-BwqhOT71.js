@@ -1,1 +1,0 @@
-import{d as e,p as t,t as n}from"./jsx-runtime-DKX6WpEO.js";import{n as r,t as i}from"./avatar-BnifvwEi.js";var a=n();function o(){return(0,a.jsxs)(`div`,{className:`flex items-center gap-3`,children:[(0,a.jsx)(i,{"aria-label":t(`김개발 사용자`),children:(0,a.jsx)(r,{children:e(`김`)})}),(0,a.jsx)(`span`,{children:e(`김개발 · 개발팀`)})]})}export{o as default};

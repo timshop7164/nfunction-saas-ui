@@ -1,1 +1,0 @@
-import{g as e,n as t}from"./jsx-runtime-DKX6WpEO.js";var n=e(t(),1);function r(){let[e,t]=(0,n.useState)(0),[r,i]=(0,n.useState)(!1);return(0,n.useEffect)(()=>{if(!r)return;let e=0,n=setInterval(()=>{e=Math.min(100,e+20),t(e),e===100&&(clearInterval(n),i(!1))},180);return()=>clearInterval(n)},[r]),{progress:e,running:r,start(){r||(t(0),i(!0))},reset(){i(!1),t(0)}}}export{r as t};
