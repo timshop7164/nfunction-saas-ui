@@ -1,13 +1,13 @@
 name: Publish public npm Registry
 on:
   push:
-    branches: [main]
+    branches: [test/registry-bundle-deploy-gate]
     paths: [publish-registry.mjs, write-registry-bundles.mjs, verify-registry-bundle-release.mjs, .github/workflows/registry.yml]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
-  group: public-gallery
+  group: test-registry-bundle-deploy-gate
   cancel-in-progress: false
 jobs:
   publish:
@@ -15,6 +15,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Generate the pinned Registry and verify all bundles before publishing
         run: |
           npm pack nfunction-saas-ui-mcp@0.1.0-beta.2 --ignore-scripts --pack-destination "$RUNNER_TEMP" --silent

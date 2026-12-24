@@ -80,7 +80,9 @@ async function checkItem(output, item, sourceVersion, cli, scratch) {
   const file = resolve(project, 'modified-bundle.json')
   await writeFile(file, JSON.stringify({
     ...bundle,
-    files: bundle.files.map(entry => entry === bundledSource ? { ...entry, content: edited } : entry),
+    files: bundle.files.map(entry => entry === bundledSource
+      ? { ...entry, content: edited, path: id === 'button' ? 'src/components/ui/unregistered-button.tsx' : entry.path }
+      : entry),
   }))
   const preview = await run('apply-bundle', file)
   assert.equal(preview.preview, true)
