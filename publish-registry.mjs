@@ -3,18 +3,20 @@ import { readFile, writeFile, mkdir, copyFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { writeRegistryBundles } from './write-registry-bundles.mjs'
+import { verifyRegistryBundleRelease } from './verify-registry-bundle-release.mjs'
 
 const [packagePath, outputPath] = process.argv.slice(2)
 if (!packagePath || !outputPath) throw Error('Usage: node build-registry-from-package.mjs <extracted-package> <output>')
 const packageRoot = resolve(packagePath), output = resolve(outputPath)
 const pkg = JSON.parse(await readFile(resolve(packageRoot, 'package.json'), 'utf8'))
-if (pkg.name !== 'nfunction-saas-ui-mcp' || pkg.version !== '0.1.0-beta.2') throw Error('Unexpected package')
+if (pkg.name !== 'nfunction-saas-ui-mcp' || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(pkg.version)) throw Error('Unexpected package')
 const { loadCatalog } = await import(pathToFileURL(resolve(packageRoot, 'lib/catalog.mjs')).href)
 const catalog = await loadCatalog()
 const entries = [...catalog.entries.values()].filter(e => ['registry:block','registry:ui','registry:style','library:ui','library:example'].includes(e.type))
 const names = new Set(entries.map(e => e.name))
 const origin = 'https://timshop7164.github.io/nfunction-saas-ui'
 const installerPackage = 'nfunction-saas-ui-mcp@0.1.0-beta.3'
+const installerIntegrity = 'sha512-/eCaUj41YKEOdxgm/q6J5YKFurnFbYC/7ZmWAixCD0IS1fISLcQbN3hdxuy9aiia4XWUdq8cVzA++AmBq5tyBQ=='
 const bundleUsage = (id) => {
   const file = `nfunction-${id}-modified-bundle.json`
   const preview = `npx ${installerPackage} apply-bundle "${file}"`
@@ -129,5 +131,10 @@ const indexPath=resolve(output,'index.html')
 await writeFile(indexPath,(await readFile(indexPath,'utf8')).replace('<ul>','<p><a href="guide/local-mcp.html">로컬 MCP 설치·연결 안내 — Codex · Cursor · Claude Desktop · VS Code</a></p><ul>').replace(/(<a href="r\/)([a-z0-9-]+)(\.json">Registry<\/a>)/g, '$1$2$3 · <a href="r/bundles/$2.json">원본 묶음</a>'))
 await copyFile(indexPath, resolve(output, 'registry.html'))
 for (const file of ['LICENSE','THIRD-PARTY-NOTICES.md','SHADCN-LICENSE.md']) await copyFile(resolve(packageRoot,file),resolve(output,file))
-if (items.length !== 173) throw Error('Unexpected registry item count')
-console.log(JSON.stringify({items:items.length,blocks:20,examples:108,source:'nfunction-saas-ui-mcp@0.1.0-beta.2'}))
+const [name, version] = installerPackage.split('@')
+await verifyRegistryBundleRelease({
+  output,
+  sourceVersion: pkg.version,
+  installer: { name, version, integrity: installerIntegrity },
+})
+console.log(JSON.stringify({items:items.length,source:`${pkg.name}@${pkg.version}`,installer:installerPackage,bundleVerification:'passed'}))

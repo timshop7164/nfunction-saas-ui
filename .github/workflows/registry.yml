@@ -2,7 +2,7 @@ name: Publish public npm Registry
 on:
   push:
     branches: [main]
-    paths: [publish-registry.mjs, write-registry-bundles.mjs, .github/workflows/registry.yml]
+    paths: [publish-registry.mjs, write-registry-bundles.mjs, verify-registry-bundle-release.mjs, .github/workflows/registry.yml]
   workflow_dispatch:
 permissions:
   contents: write
@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch the pinned public npm source without lifecycle scripts
+      - name: Generate the pinned Registry and verify all bundles before publishing
         run: |
           npm pack nfunction-saas-ui-mcp@0.1.0-beta.2 --ignore-scripts --pack-destination "$RUNNER_TEMP" --silent
           node --input-type=module -e 'import fs from "node:fs"; import crypto from "node:crypto"; const actual=crypto.createHash("sha512").update(fs.readFileSync(process.argv[1])).digest("base64"); if(actual!=="YUJ4FEvUkr4eXYAYTP6xKyeHaYhQqCB798j5JwyNw00yn74SdoTFFp5hjsGXbxtqqgkn/6zl7F0kkg09edMlvg==") throw Error("Unexpected npm archive integrity")' "$RUNNER_TEMP/nfunction-saas-ui-mcp-0.1.0-beta.2.tgz"
@@ -32,10 +32,8 @@ jobs:
             git worktree add --detach "$RUNNER_TEMP/registry-deploy" HEAD
             git -C "$RUNNER_TEMP/registry-deploy" switch --orphan gh-pages
           fi
-          # Keep an existing full gallery and its assets when refreshing Registry docs.
-          if [ -d "$RUNNER_TEMP/registry-deploy/assets" ]; then
-            mv "$RUNNER_TEMP/public-registry/index.html" "$RUNNER_TEMP/public-registry/registry.html"
-          fi
+          test ! -d "$RUNNER_TEMP/public-registry/assets"
+          test ! -d "$RUNNER_TEMP/registry-deploy/assets"
           rsync -a --exclude=.git "$RUNNER_TEMP/public-registry/" "$RUNNER_TEMP/registry-deploy/"
           git -C "$RUNNER_TEMP/registry-deploy" add --all
           if git -C "$RUNNER_TEMP/registry-deploy" diff --cached --quiet; then exit 0; fi
