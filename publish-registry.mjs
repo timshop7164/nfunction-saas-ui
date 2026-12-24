@@ -17,6 +17,9 @@ const names = new Set(entries.map(e => e.name))
 const origin = 'https://timshop7164.github.io/nfunction-saas-ui'
 const installerPackage = 'nfunction-saas-ui-mcp@0.1.0-beta.3'
 const installerIntegrity = 'sha512-/eCaUj41YKEOdxgm/q6J5YKFurnFbYC/7ZmWAixCD0IS1fISLcQbN3hdxuy9aiia4XWUdq8cVzA++AmBq5tyBQ=='
+const [name, version] = installerPackage.split('@')
+const npmReleaseUrl = `https://www.npmjs.com/package/${name}/v/${version}`
+const quickStartPreview = `npx ${installerPackage} apply-bundle "수정한.json"`
 const bundleUsage = (id) => {
   const file = `nfunction-${id}-modified-bundle.json`
   const preview = `npx ${installerPackage} apply-bundle "${file}"`
@@ -126,12 +129,36 @@ await writeRegistryBundles(output, origin, items, pkg.version)
 await writeFile(resolve(output,'r/registry.json'),JSON.stringify({$schema:'https://ui.shadcn.com/schema/registry.json',name:'nfunction-saas-ui',homepage:origin,items},null,2)+'\n')
 await writeFile(resolve(output,'.nojekyll'),'')
 await writeFile(resolve(output,'guide/local-mcp.html'),'<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>로컬 MCP 설치·연결 안내 — NFunction</title><style>body{font:16px/1.7 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 monospace}</style><p><a href="../">공개 UI Registry</a></p><pre>'+escape(mcpGuideText)+'</pre></html>')
-await writeFile(resolve(output,'index.html'),'<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFunction 공개 UI Registry</title><style>body{font:16px/1.7 system-ui;max-width:960px;margin:auto;padding:32px}li{margin:12px 0}code{overflow-wrap:anywhere}</style><h1>NFunction 공개 UI Registry</h1><p>NFunction 전용 도구 '+installerPackage+'가 npm에 공개되었습니다. 각 항목의 사용법에서 ChatGPT 수정 묶음 미리보기·적용 명령을 확인하세요. ZIP·직접 코드 복사 방식도 유지합니다.</p><p>MCP 없이 설치하는 UI 원본·스타일·사용 예제입니다. React·TypeScript·Tailwind v4 프로젝트에서 NFunction 자체 설치 도구로 사용하세요. 기존 shadcn Registry 호환 형식도 유지합니다.</p><p>설치: <code>npx '+installerPackage+' add sidebar-layout</code></p><p>공개 npm 원본: nfunction-saas-ui-mcp@'+pkg.version+' · MIT</p><ul>'+entries.map(e=>'<li>'+escape(e.title)+' — <a href="r/'+e.name+'.json">Registry</a> · <a href="guide/registry/'+e.name+'.html">사용법</a></li>').join('')+'</ul></html>')
 const indexPath=resolve(output,'index.html')
-await writeFile(indexPath,(await readFile(indexPath,'utf8')).replace('<ul>','<p><a href="guide/local-mcp.html">로컬 MCP 설치·연결 안내 — Codex · Cursor · Claude Desktop · VS Code</a></p><ul>').replace(/(<a href="r\/)([a-z0-9-]+)(\.json">Registry<\/a>)/g, '$1$2$3 · <a href="r/bundles/$2.json">원본 묶음</a>'))
+await writeFile(indexPath,`<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NFunction 공개 UI Registry</title>
+<style>body{font:16px/1.7 system-ui;max-width:960px;margin:auto;padding:32px}li{margin:12px 0}code{overflow-wrap:anywhere}pre{white-space:pre-wrap;margin:6px 0 12px}</style>
+<main>
+  <h1>NFunction 공개 UI Registry</h1>
+  <section aria-labelledby="quick-start">
+    <h2 id="quick-start">수정 묶음 빠른 시작</h2>
+    <p><a href="${npmReleaseUrl}">npm ${version} 시험판 바로가기</a></p>
+    <p>Node.js 22.13 이상이 설치된 React·TypeScript·Tailwind v4 프로젝트 폴더에서 실행하세요.</p>
+    <ol>
+      <li><strong>시험판 설치</strong><pre><code>npm install ${escape(installerPackage)}</code></pre>명령의 버전을 포함해서 복사하세요.</li>
+      <li><strong>변경 파일 미리보기</strong><p>아래 목록에서 원본 묶음을 받아 ChatGPT에 첨부하고 원하는 변경을 요청하세요. 돌려받은 전체 JSON을 프로젝트 폴더에 저장하고 명령에서 실제 파일명을 사용하세요.</p><pre><code>${escape(quickStartPreview)}</code></pre></li>
+      <li><strong>검토한 변경 적용</strong><p>미리보기 출력의 <code>review</code> 값으로 <code>REVIEW_CODE</code>를 바꿔 실행하세요.</p><pre><code>${escape(quickStartPreview + ' --confirm REVIEW_CODE')}</code></pre></li>
+    </ol>
+    <p>미리보기는 파일을 변경하지 않습니다. 기존 수정과 충돌하면 적용이 중단됩니다. 적용에는 MCP 연결이 필요하지 않습니다. <a href="guide/registry/button.html">버튼 사용 안내</a>에서 예를 볼 수 있습니다.</p>
+  </section>
+  <h2>Registry 항목</h2>
+  <p>UI 원본·스타일·사용 예제를 제공합니다. ZIP·직접 코드 복사와 shadcn Registry 호환 형식도 제공됩니다.</p>
+  <p>새 항목을 그대로 설치하는 예시 <code>npx ${escape(installerPackage)} add sidebar-layout</code></p>
+  <p>공개 npm 원본 ${escape(pkg.name + '@' + pkg.version)} · MIT</p>
+  <p><a href="guide/local-mcp.html">로컬 MCP 설치·연결 안내</a></p>
+  <ul>${entries.map(e=>`<li>${escape(e.title)} — <a href="r/${e.name}.json">Registry</a> · <a href="r/bundles/${e.name}.json">원본 묶음</a> · <a href="guide/registry/${e.name}.html">사용법</a></li>`).join('')}</ul>
+</main>
+</html>`)
 await copyFile(indexPath, resolve(output, 'registry.html'))
 for (const file of ['LICENSE','THIRD-PARTY-NOTICES.md','SHADCN-LICENSE.md']) await copyFile(resolve(packageRoot,file),resolve(output,file))
-const [name, version] = installerPackage.split('@')
 await verifyRegistryBundleRelease({
   output,
   sourceVersion: pkg.version,

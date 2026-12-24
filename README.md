@@ -1,5 +1,27 @@
 # NFunction 공개 UI Registry
 
+## 수정 묶음 빠른 시작
+
+[npm 0.1.0-beta.3 시험판 바로가기](https://www.npmjs.com/package/nfunction-saas-ui-mcp/v/0.1.0-beta.3)
+
+Node.js 22.13 이상이 설치된 React·TypeScript·Tailwind v4 프로젝트 폴더에서 실행하세요.
+
+1. **시험판 설치**
+
+   `npm install nfunction-saas-ui-mcp@0.1.0-beta.3`
+2. **변경 파일 미리보기**
+
+   [공개 Registry](https://timshop7164.github.io/nfunction-saas-ui/)에서 원본 묶음을 받아 ChatGPT에 첨부하고 변경을 요청하세요. 돌려받은 전체 JSON을 프로젝트 폴더에 저장하고 아래 명령에서 실제 파일명을 사용하세요.
+
+   `npx nfunction-saas-ui-mcp@0.1.0-beta.3 apply-bundle "수정한.json"`
+3. **검토한 변경 적용**
+
+   미리보기에서 추가·변경·보존·충돌 파일을 확인하고 출력의 `review` 값으로 `REVIEW_CODE`를 바꿔 실행하세요.
+
+   `npx nfunction-saas-ui-mcp@0.1.0-beta.3 apply-bundle "수정한.json" --confirm REVIEW_CODE`
+
+미리보기는 파일을 변경하지 않습니다. 기존 수정과 충돌하면 적용이 중단됩니다. 적용에는 MCP 연결이 필요하지 않습니다.
+
 이 저장소는 GitHub Pages에 Registry JSON, 원본 묶음과 사용 안내를 게시합니다. 갤러리는 SaaS UI 프로젝트에서 로컬로 실행합니다.
 
 Registry 항목을 추가하거나 수정하면 공개 npm 원본 시험판을 게시한 뒤 `.github/workflows/registry.yml`의 원본 버전과 무결성 값을 갱신합니다. `publish-registry.mjs`에서 고정한 설치 도구는 해당 원본 묶음을 적용할 수 있어야 합니다. 설치 도구 버전을 바꿀 때는 같은 파일의 무결성 값도 함께 갱신합니다.
