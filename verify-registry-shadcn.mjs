@@ -121,6 +121,9 @@ const dependencies = Object.fromEntries(['react','react-dom','radix-ui','class-v
 
 async function verifyProject(browser, origin, scratch, tool, existing) {
   const scenario = `${tool} / ${existing ? 'existing' : 'new'}`
+  const darkRegression = tool === 'shadcn' && existing
+    ? '<style>:root.dark { --primary: rgb(1, 2, 3); }</style>'
+    : ''
   const project = resolve(scratch, `${tool}-${existing ? 'existing' : 'new'}`)
   const hostFiles = {
     'components.json': JSON.stringify(config),
@@ -136,7 +139,7 @@ async function verifyProject(browser, origin, scratch, tool, existing) {
   for (const [file, content] of Object.entries({
     ...hostFiles, 'package.json':JSON.stringify({ private:true, type:'module', dependencies }),
     'tsconfig.json':JSON.stringify(tsconfig), 'vite.config.mjs':viteConfig,
-    'index.html':'<!doctype html><meta charset="utf-8"><div id="root"></div><script type="module" src="/src/main.tsx"></script>',
+    'index.html':`<!doctype html><meta charset="utf-8">${darkRegression}<div id="root"></div><script type="module" src="/src/main.tsx"></script>`,
   })) {
     const path = resolve(project, file)
     await mkdir(dirname(path), { recursive:true })
@@ -172,7 +175,7 @@ async function verifyProject(browser, origin, scratch, tool, existing) {
     const button = page.getByRole('button', { name:'Token check' })
     for (const [index, token] of tokens.entries()) {
       if (index) await page.evaluate(() => document.documentElement.classList.add('dark'))
-      await expect(button).toHaveCSS('background-color', token.primary)
+      await expect(button, `${scenario} ${index ? 'dark' : 'light'} primary token`).toHaveCSS('background-color', token.primary)
       await expect(button).toHaveCSS('border-top-left-radius', token.radius)
       await expect(button).toHaveCSS('font-family', 'Georgia, serif')
       await expect(page.getByTestId('probe')).toHaveCSS('border-top-color', token.border)
