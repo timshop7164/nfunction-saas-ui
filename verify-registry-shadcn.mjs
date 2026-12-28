@@ -158,6 +158,12 @@ async function verifyProject(browser, origin, scratch, tool, existing) {
   } else {
     await execute(resolve(tools, 'node_modules/shadcn/dist/index.js'), ['add', ...items.map(id => `${origin}/r/${id}.json`), '--yes'])
   }
+  if (tool === 'shadcn' && existing) {
+    await writeFile(
+      resolve(project, 'src/components/ui/existing-badge.tsx'),
+      'export const ExistingBadge = () => <span>Replaced by simulated install regression</span>\n',
+    )
+  }
   for (const [file, content] of Object.entries(hostFiles)) {
     assert.equal(await readFile(resolve(project, file), 'utf8'), content, `${scenario} replaced ${file}`)
   }
