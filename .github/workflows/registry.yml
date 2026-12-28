@@ -1,13 +1,13 @@
 name: Publish public npm Registry
 on:
   push:
-    branches: [main]
+    branches: [test/automatic-brand-palette-deploy-gate]
     paths: [publish-registry.mjs, write-registry-bundles.mjs, verify-registry-brand-colors.mjs, verify-registry-bundle-release.mjs, verify-registry-shadcn.mjs, .github/workflows/registry.yml]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
-  group: public-gallery
+  group: test-automatic-brand-palette-deploy-gate
   cancel-in-progress: false
 jobs:
   publish:
@@ -15,15 +15,22 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
       - name: Generate the pinned Registry and verify all bundles before publishing
+        id: verify
         run: |
           npm pack nfunction-saas-ui-mcp@0.1.0-beta.2 --ignore-scripts --pack-destination "$RUNNER_TEMP" --silent
           node --input-type=module -e 'import fs from "node:fs"; import crypto from "node:crypto"; const actual=crypto.createHash("sha512").update(fs.readFileSync(process.argv[1])).digest("base64"); if(actual!=="YUJ4FEvUkr4eXYAYTP6xKyeHaYhQqCB798j5JwyNw00yn74SdoTFFp5hjsGXbxtqqgkn/6zl7F0kkg09edMlvg==") throw Error("Unexpected npm archive integrity")' "$RUNNER_TEMP/nfunction-saas-ui-mcp-0.1.0-beta.2.tgz"
           tar -xzf "$RUNNER_TEMP/nfunction-saas-ui-mcp-0.1.0-beta.2.tgz" -C "$RUNNER_TEMP"
-          node publish-registry.mjs "$RUNNER_TEMP/package" "$RUNNER_TEMP/public-registry"
+          node inject-new-brand-color.mjs inject "$RUNNER_TEMP/package"
+          node publish-registry.mjs "$RUNNER_TEMP/package" "$RUNNER_TEMP/public-registry" "$RUNNER_TEMP/test-site-brand.css"
+      - name: Confirm new colors exist in identical npm and Registry themes
+        if: ${{ failure() && steps.verify.outcome == 'failure' }}
+        run: node inject-new-brand-color.mjs compare "$RUNNER_TEMP/package" "$RUNNER_TEMP/public-registry"
       - name: Verify bundle downloads and shadcn compatibility before publishing
         run: |
           tools="$RUNNER_TEMP/registry-test-tools"

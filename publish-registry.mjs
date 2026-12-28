@@ -6,8 +6,9 @@ import { writeRegistryBundles } from './write-registry-bundles.mjs'
 import { verifyRegistryBundleRelease } from './verify-registry-bundle-release.mjs'
 import { verifyRegistryBrandColors } from './verify-registry-brand-colors.mjs'
 
-const [packagePath, outputPath] = process.argv.slice(2)
-if (!packagePath || !outputPath) throw Error('Usage: node build-registry-from-package.mjs <extracted-package> <output>')
+const [packagePath, outputPath, brandPath] = process.argv.slice(2)
+if (!packagePath || !outputPath) throw Error('Usage: node build-registry-from-package.mjs <extracted-package> <output> [site-brand.css]')
+const brandCss = await readFile(brandPath ?? new URL('../src/site-brand.css', import.meta.url), 'utf8')
 const packageRoot = resolve(packagePath), output = resolve(outputPath)
 const pkg = JSON.parse(await readFile(resolve(packageRoot, 'package.json'), 'utf8'))
 if (pkg.name !== 'nfunction-saas-ui-mcp' || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(pkg.version)) throw Error('Unexpected package')
@@ -164,6 +165,7 @@ for (const file of ['LICENSE','THIRD-PARTY-NOTICES.md','SHADCN-LICENSE.md']) awa
 await verifyRegistryBrandColors({
   output,
   npmTheme: catalog.get('saas-ui-theme').files.find(file => file.path === 'src/theme.css')?.content,
+  brandCss,
 })
 await verifyRegistryBundleRelease({
   output,
