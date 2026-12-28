@@ -1,15 +1,8 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
-// Site-only palette from src/site-brand.css. Shared neutral white is a standard
-// theme color, so it is intentionally excluded from this policy.
-export const siteOnlyBrandColors = Object.freeze([
-  '#f8faff', '#101a3a', '#eef2fb', '#56607c', '#ebf0ff', '#dfe5f2', '#8390ac',
-  '#1238d6', '#d97a00', '#0b1020', '#f1f4fd', '#131a30', '#1e2743', '#a9b4d0',
-  '#1d2a55', '#2d3857', '#6f7ea6', '#10172b', '#9db4ff', '#0b1433', '#ffb44d',
-])
-const siteOnly = new Set(siteOnlyBrandColors)
 const themePath = 'src/theme.css'
 
 function rgbHex(value) {
@@ -25,7 +18,7 @@ function rgbHex(value) {
   return '#' + rgb.map(channel => Math.round(channel).toString(16).padStart(2, '0')).join('')
 }
 
-export function findSiteBrandColors(css) {
+function literalColors(css) {
   const found = new Set()
   const source = css.replace(/\/\*[\s\S]*?\*\//g, '')
   for (const match of source.matchAll(/#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})(?![\w-])|\brgba?\(([^()]*)\)/gi)) {
@@ -36,12 +29,35 @@ export function findSiteBrandColors(css) {
     } else {
       color = rgbHex(match[2])
     }
-    if (siteOnly.has(color)) found.add(color)
+    if (color) found.add(color)
   }
-  return [...found].sort()
+  return found
 }
 
-export async function verifyRegistryBrandColors({ output, npmTheme }) {
+export function readSiteOnlyColors(brandCss) {
+  const colors = literalColors(brandCss)
+  // Shared neutral white is a standard theme color.
+  colors.delete('#ffffff')
+  assert(colors.size > 0, 'Site brand stylesheet has no supported site-only color values')
+  return colors
+}
+
+const fingerprint = color => createHash('sha256').update(color).digest('hex')
+
+export function createBrandPolicy(brandCss, sourceVersion) {
+  return {
+    sourceVersion,
+    colorFingerprints: [...readSiteOnlyColors(brandCss)].map(fingerprint).sort(),
+  }
+}
+
+export async function verifyRegistryBrandColors({ output, npmTheme, sourceVersion, policy }) {
+  assert.equal(policy?.sourceVersion, sourceVersion, 'Generate the brand color policy for the selected npm source version')
+  const values = policy.colorFingerprints
+  assert(Array.isArray(values) && values.length > 0 && values.every(value => /^[a-f0-9]{64}$/.test(value)),
+    'Missing or invalid site color policy')
+  const siteOnly = new Set(values)
+  const countMatches = css => [...literalColors(css)].filter(color => siteOnly.has(fingerprint(color))).length
   const json = async path => JSON.parse(await readFile(resolve(output, path), 'utf8'))
   const locate = item => item?.files.find(file => file.target === themePath)?.content
   const [index, item, names] = await Promise.all([
@@ -58,11 +74,11 @@ export async function verifyRegistryBrandColors({ output, npmTheme }) {
   ]))
   assert(bundles.some(([name, css]) => name === 'saas-ui-theme.json' && typeof css === 'string'), 'Missing Registry theme bundle')
   const problems = themes.flatMap(([location, css]) => {
-    const colors = findSiteBrandColors(css)
-    return colors.length ? [`${location}: ${colors.join(', ')}`] : []
+    const matches = countMatches(css)
+    return matches ? [`${location}: ${matches} site-only color value(s)`] : []
   })
-  const affected = bundles.filter(([, css]) => css && findSiteBrandColors(css).length)
+  const affected = bundles.filter(([, css]) => css && countMatches(css))
   if (affected.length) problems.push(`Registry bundles with site-only colors in src/theme.css: ${affected.length}`)
   if (problems.length) throw Error('Site-only brand colors found in the release theme:\n' + problems.join('\n'))
-  console.log('Brand color check passed: npm source and generated Registry theme files')
+  console.log(`Brand color check passed: npm source and generated Registry theme files (${siteOnly.size} site color fingerprints)`)
 }
