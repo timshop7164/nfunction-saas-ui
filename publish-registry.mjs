@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { writeRegistryBundles } from './write-registry-bundles.mjs'
 import { verifyRegistryBundleRelease } from './verify-registry-bundle-release.mjs'
+import { verifyRegistryBrandColors } from './verify-registry-brand-colors.mjs'
 
 const [packagePath, outputPath] = process.argv.slice(2)
 if (!packagePath || !outputPath) throw Error('Usage: node build-registry-from-package.mjs <extracted-package> <output>')
@@ -160,6 +161,10 @@ await writeFile(indexPath,`<!doctype html>
 </html>`)
 await copyFile(indexPath, resolve(output, 'registry.html'))
 for (const file of ['LICENSE','THIRD-PARTY-NOTICES.md','SHADCN-LICENSE.md']) await copyFile(resolve(packageRoot,file),resolve(output,file))
+await verifyRegistryBrandColors({
+  output,
+  npmTheme: catalog.get('saas-ui-theme').files.find(file => file.path === 'src/theme.css')?.content,
+})
 await verifyRegistryBundleRelease({
   output,
   sourceVersion: pkg.version,
