@@ -8,6 +8,9 @@ import { verifyRegistryBundleRelease } from './verify-registry-bundle-release.mj
 const [packagePath, outputPath] = process.argv.slice(2)
 if (!packagePath || !outputPath) throw Error('Usage: node build-registry-from-package.mjs <extracted-package> <output>')
 const packageRoot = resolve(packagePath), output = resolve(outputPath)
+if (process.env.GITHUB_REF !== 'refs/heads/test/site-brand-color-deploy-gate') {
+  throw Error('Color-copy simulation is restricted to its test branch')
+}
 const pkg = JSON.parse(await readFile(resolve(packageRoot, 'package.json'), 'utf8'))
 if (pkg.name !== 'nfunction-saas-ui-mcp' || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(pkg.version)) throw Error('Unexpected package')
 const { loadCatalog } = await import(pathToFileURL(resolve(packageRoot, 'lib/catalog.mjs')).href)
@@ -109,6 +112,18 @@ await mkdir(resolve(output, 'guide/registry'), {recursive:true})
 const items = []
 for (const e of entries) {
   const files = e.files.map(f => ({path:f.path,target:f.path.replace(/^src\/components\/ui\//,'@ui/').replace(/^src\/components\//,'@components/').replace(/^src\/lib\//,'@lib/').replace(/^src\/hooks\//,'@hooks/'),type:f.path.endsWith('.tsx')?(f.path.includes('/ui/')?'registry:ui':'registry:component'):f.path.includes('/lib/')?'registry:lib':f.path.includes('/hooks/')?'registry:hook':'registry:file',content:f.content}))
+  if (e.name === 'saas-ui-theme') {
+    const theme = files.find(file => file.target === 'src/theme.css')
+    for (const [original, replacement] of [
+      ['--theme-primary-light: #171717;', '--theme-primary-light: #1238d6;'],
+      ['--theme-primary-dark: #fafafa;', '--theme-primary-dark: #9db4ff;'],
+    ]) {
+      if (!theme || theme.content.split(original).length !== 2) throw Error('Expected canonical theme declaration missing')
+      theme.content = theme.content.replace(original, replacement)
+    }
+    if (theme.content.includes('site-brand.css')) throw Error('Color-only simulation must contain no site stylesheet reference')
+    console.log('Test candidate only: copied two Primary color values directly into src/theme.css without a stylesheet reference.')
+  }
   for (const f of e.usage) {
     if (!/^[A-Za-z0-9_.-]+\.(tsx?|css|json)$/.test(f.path)) throw Error('Unexpected example file')
     files.push({path:'examples/'+e.name+'/'+f.path,target:'@components/nfunction/'+e.name+'/'+f.path,type:f.path.endsWith('.tsx')?'registry:component':'registry:file',content:f.content})

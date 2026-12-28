@@ -1,13 +1,13 @@
 name: Publish public npm Registry
 on:
   push:
-    branches: [main]
+    branches: [test/site-brand-color-deploy-gate]
     paths: [publish-registry.mjs, write-registry-bundles.mjs, verify-registry-bundle-release.mjs, verify-registry-shadcn.mjs, .github/workflows/registry.yml]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
-  group: public-gallery
+  group: test-site-brand-color-deploy-gate
   cancel-in-progress: false
 jobs:
   publish:
@@ -15,6 +15,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
