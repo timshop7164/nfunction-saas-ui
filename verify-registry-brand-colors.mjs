@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
@@ -41,12 +42,22 @@ export function readSiteOnlyColors(brandCss) {
   return colors
 }
 
-export function findSiteBrandColors(css, siteOnly) {
-  return [...literalColors(css)].filter(color => siteOnly.has(color)).sort()
+const fingerprint = color => createHash('sha256').update(color).digest('hex')
+
+export function createBrandPolicy(brandCss, sourceVersion) {
+  return {
+    sourceVersion,
+    colorFingerprints: [...readSiteOnlyColors(brandCss)].map(fingerprint).sort(),
+  }
 }
 
-export async function verifyRegistryBrandColors({ output, npmTheme, brandCss }) {
-  const siteOnly = readSiteOnlyColors(brandCss)
+export async function verifyRegistryBrandColors({ output, npmTheme, sourceVersion, policy }) {
+  assert.equal(policy?.sourceVersion, sourceVersion, 'Generate the brand color policy for the selected npm source version')
+  const values = policy.colorFingerprints
+  assert(Array.isArray(values) && values.length > 0 && values.every(value => /^[a-f0-9]{64}$/.test(value)),
+    'Missing or invalid site color policy')
+  const siteOnly = new Set(values)
+  const countMatches = css => [...literalColors(css)].filter(color => siteOnly.has(fingerprint(color))).length
   const json = async path => JSON.parse(await readFile(resolve(output, path), 'utf8'))
   const locate = item => item?.files.find(file => file.target === themePath)?.content
   const [index, item, names] = await Promise.all([
@@ -63,11 +74,11 @@ export async function verifyRegistryBrandColors({ output, npmTheme, brandCss }) 
   ]))
   assert(bundles.some(([name, css]) => name === 'saas-ui-theme.json' && typeof css === 'string'), 'Missing Registry theme bundle')
   const problems = themes.flatMap(([location, css]) => {
-    const colors = findSiteBrandColors(css, siteOnly)
-    return colors.length ? [`${location}: ${colors.length} site-only color value(s)`] : []
+    const matches = countMatches(css)
+    return matches ? [`${location}: ${matches} site-only color value(s)`] : []
   })
-  const affected = bundles.filter(([, css]) => css && findSiteBrandColors(css, siteOnly).length)
+  const affected = bundles.filter(([, css]) => css && countMatches(css))
   if (affected.length) problems.push(`Registry bundles with site-only colors in src/theme.css: ${affected.length}`)
   if (problems.length) throw Error('Site-only brand colors found in the release theme:\n' + problems.join('\n'))
-  console.log(`Brand color check passed: npm source and generated Registry theme files (${siteOnly.size} colors read from the site stylesheet)`)
+  console.log(`Brand color check passed: npm source and generated Registry theme files (${siteOnly.size} site color fingerprints)`)
 }

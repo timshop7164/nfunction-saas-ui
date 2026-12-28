@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { createBrandPolicy } from './verify-registry-brand-colors.mjs'
 
 const [, , action, packagePath, outputPath] = process.argv
 assert.equal(process.env.GITHUB_REF, 'refs/heads/test/automatic-brand-palette-deploy-gate')
@@ -36,10 +37,14 @@ if (action === 'inject') {
   const manifest = await json(manifestPath)
   manifest.catalogSha256 = createHash('sha256').update(encoded).digest('hex')
   await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n')
-  await writeFile(resolve(process.env.RUNNER_TEMP, 'test-site-brand.css'), `
+  const brandCss = `
 :root { --primary: #5638d7; --accent: #1238d6; }
 .dark { --primary: #854dbf; }
-`)
+`
+  const { version } = await json(resolve(packagePath, 'package.json'))
+  const policy = createBrandPolicy(brandCss, version)
+  assert.equal(policy.colorFingerprints.length, 3)
+  await writeFile(resolve(process.env.RUNNER_TEMP, 'registry-brand-policy.json'), JSON.stringify(policy))
   console.log('Test fixture only: added two new palette colors to the site stylesheet and extracted npm theme.')
 } else if (action === 'compare') {
   assert.equal(resolve(outputPath), resolve(process.env.RUNNER_TEMP, 'public-registry'))

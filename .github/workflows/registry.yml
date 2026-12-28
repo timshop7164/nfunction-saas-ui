@@ -27,7 +27,7 @@ jobs:
           node --input-type=module -e 'import fs from "node:fs"; import crypto from "node:crypto"; const actual=crypto.createHash("sha512").update(fs.readFileSync(process.argv[1])).digest("base64"); if(actual!=="YUJ4FEvUkr4eXYAYTP6xKyeHaYhQqCB798j5JwyNw00yn74SdoTFFp5hjsGXbxtqqgkn/6zl7F0kkg09edMlvg==") throw Error("Unexpected npm archive integrity")' "$RUNNER_TEMP/nfunction-saas-ui-mcp-0.1.0-beta.2.tgz"
           tar -xzf "$RUNNER_TEMP/nfunction-saas-ui-mcp-0.1.0-beta.2.tgz" -C "$RUNNER_TEMP"
           node inject-new-brand-color.mjs inject "$RUNNER_TEMP/package"
-          node publish-registry.mjs "$RUNNER_TEMP/package" "$RUNNER_TEMP/public-registry" "$RUNNER_TEMP/test-site-brand.css"
+          node publish-registry.mjs "$RUNNER_TEMP/package" "$RUNNER_TEMP/public-registry" "$RUNNER_TEMP/registry-brand-policy.json"
       - name: Confirm new colors exist in identical npm and Registry themes
         if: ${{ failure() && steps.verify.outcome == 'failure' }}
         run: node inject-new-brand-color.mjs compare "$RUNNER_TEMP/package" "$RUNNER_TEMP/public-registry"
