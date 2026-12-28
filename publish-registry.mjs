@@ -103,6 +103,7 @@ const dependency = value => {
 }
 const fence = text => { const ticks = '`'.repeat(Math.max(3, ...[...text.matchAll(/`+/g)].map(m => m[0].length + 1))); return ticks + '\n' + text + '\n' + ticks }
 const escape = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const bundleDownload = (id, prefix = '') => `<a href="${prefix}r/bundles/${id}.json" download="nfunction-${id}-bundle.json">원본 JSON 다운로드</a>`
 await mkdir(resolve(output, 'r'), {recursive:true})
 await mkdir(resolve(output, 'guide/registry'), {recursive:true})
 const items = []
@@ -123,7 +124,7 @@ for (const e of entries) {
   const bundleGuide = `\n## 원본 묶음\n\n${origin}/${bundlePath}\n\nTSX·CSS·JSON·테마·공통 UI를 한 파일에서 받습니다. dependencies에 나열된 외부 런타임 패키지는 프로젝트에 준비되어 있어야 합니다.\n`
   const guide = docs + bundleGuide + bundleUsage(e.name)
   await writeFile(resolve(output,'guide/registry',e.name+'.md'),guide)
-  await writeFile(resolve(output,'guide/registry',e.name+'.html'),'<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(e.title)+' — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><p><a href="../../'+bundlePath+'">원본·CSS·의존 파일 묶음</a></p><article><pre>'+escape(guide)+'</pre></article></html>')
+  await writeFile(resolve(output,'guide/registry',e.name+'.html'),'<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(e.title)+' — NFunction 사용법</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}</style><p>'+bundleDownload(e.name,'../../')+'</p><article><pre>'+escape(guide)+'</pre></article></html>')
 }
 await writeRegistryBundles(output, origin, items, pkg.version)
 await writeFile(resolve(output,'r/registry.json'),JSON.stringify({$schema:'https://ui.shadcn.com/schema/registry.json',name:'nfunction-saas-ui',homepage:origin,items},null,2)+'\n')
@@ -144,7 +145,7 @@ await writeFile(indexPath,`<!doctype html>
     <p>Node.js 22.13 이상이 설치된 React·TypeScript·Tailwind v4 프로젝트 폴더에서 실행하세요.</p>
     <ol>
       <li><strong>시험판 설치</strong><pre><code>npm install ${escape(installerPackage)}</code></pre>명령의 버전을 포함해서 복사하세요.</li>
-      <li><strong>변경 파일 미리보기</strong><p>아래 목록에서 원본 묶음을 받아 ChatGPT에 첨부하고 원하는 변경을 요청하세요. 돌려받은 전체 JSON을 프로젝트 폴더에 저장하고 명령에서 실제 파일명을 사용하세요.</p><pre><code>${escape(quickStartPreview)}</code></pre></li>
+      <li><strong>변경 파일 미리보기</strong><p>아래 목록에서 ‘원본 JSON 다운로드’를 눌러 받은 파일을 ChatGPT에 첨부하고 원하는 변경을 요청하세요. 돌려받은 전체 JSON을 프로젝트 폴더에 저장하고 명령에서 실제 파일명을 사용하세요.</p><pre><code>${escape(quickStartPreview)}</code></pre></li>
       <li><strong>검토한 변경 적용</strong><p>미리보기 출력의 <code>review</code> 값으로 <code>REVIEW_CODE</code>를 바꿔 실행하세요.</p><pre><code>${escape(quickStartPreview + ' --confirm REVIEW_CODE')}</code></pre></li>
     </ol>
     <p>미리보기는 파일을 변경하지 않습니다. 기존 수정과 충돌하면 적용이 중단됩니다. 적용에는 MCP 연결이 필요하지 않습니다. <a href="guide/registry/button.html">버튼 사용 안내</a>에서 예를 볼 수 있습니다.</p>
@@ -154,7 +155,7 @@ await writeFile(indexPath,`<!doctype html>
   <p>새 항목을 그대로 설치하는 예시 <code>npx ${escape(installerPackage)} add sidebar-layout</code></p>
   <p>공개 npm 원본 ${escape(pkg.name + '@' + pkg.version)} · MIT</p>
   <p><a href="guide/local-mcp.html">로컬 MCP 설치·연결 안내</a></p>
-  <ul>${entries.map(e=>`<li>${escape(e.title)} — <a href="r/${e.name}.json">Registry</a> · <a href="r/bundles/${e.name}.json">원본 묶음</a> · <a href="guide/registry/${e.name}.html">사용법</a></li>`).join('')}</ul>
+  <ul>${entries.map(e=>`<li>${escape(e.title)} — <a href="r/${e.name}.json">Registry</a> · ${bundleDownload(e.name)} · <a href="guide/registry/${e.name}.html">사용법</a></li>`).join('')}</ul>
 </main>
 </html>`)
 await copyFile(indexPath, resolve(output, 'registry.html'))
